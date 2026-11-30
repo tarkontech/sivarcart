@@ -109,9 +109,10 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
   `catalog.view`, `customers.view`, `settings.view`), and the writing goes through the routes
   of the panel: moving an order asks `orders.update` and saving the settings asks
   `settings.update`
-- **reading and writing are different permissions**: `catalog.update` writes the catalog,
-  `orders.update` moves and refunds the orders, `settings.update` writes the settings and their
-  images, `roles.update` writes the permissions of the roles and `staff.update` writes the staff.
+- **reading and writing are different permissions**: `catalog.update` writes the catalog and the
+  images of its products and of its brands, `orders.update` moves and refunds the orders,
+  `settings.update` writes the settings and their images, `roles.update` writes the permissions
+  of the roles and `staff.update` writes the staff.
   The panel hides the buttons the staff cannot use, and the routes refuse them anyway
 - **taking a member of the staff off does not delete the user of the application**: it takes the
   roles of the store away, so they stop seeing the panel. The users belong to the application
@@ -368,6 +369,12 @@ $media->delete($image);
 - a file the store does not accept raises `InvalidMediaFile`, and nothing is written
 - the image of a variant **belongs to the product too**: the gallery of a product holds them
   and numbers them in the same order
+- the admin panel writes the media too: the "Imágenes" card of the form of a product uploads
+  the images of the product and of its variants, makes one of them the main one and removes
+  the ones that are not wanted; the form of a brand uploads its logo. It asks for the
+  `catalog.update` permission
+- `MediaService::validate()` checks a file without writing it, so a batch of files that holds
+  one the store does not accept is refused whole
 - the disk, the maximum size, the kinds of file and the map of thumbnails come from the
   `media` section of `config/sivarcart.php`
 - the store API returns the images with their path, their disk and their text, and also

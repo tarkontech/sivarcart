@@ -161,11 +161,14 @@ class Product extends Model implements HasMedia
     /**
      * The images of this product.
      *
+     * The gallery holds the images of the product and the ones of its
+     * variants, and it is shown in the order of the position of each image.
+     *
      * @return HasMany<ProductImage, $this>
      */
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class);
+        return $this->hasMany(ProductImage::class)->orderBy('position');
     }
 
     /**

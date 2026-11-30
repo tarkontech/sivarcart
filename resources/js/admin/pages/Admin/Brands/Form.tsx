@@ -2,6 +2,7 @@ import { Head, useForm, usePage } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 
 import { Field, FormActions } from '@/components/Form'
+import { ImageUpload } from '@/components/ImageUpload'
 import { LinkButton } from '@/components/LinkButton'
 import { PageHeader } from '@/components/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -139,6 +140,24 @@ export default function BrandsForm({
                     </FormActions>
                 ) : null}
             </form>
+
+            {brand !== null && canUpdate ? (
+                <Card className="max-w-2xl">
+                    <CardHeader>
+                        <CardTitle>{text.brands.logo}</CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                        <ImageUpload
+                            name="logo"
+                            label={text.brands.logo}
+                            hint={text.brands.logo_hint}
+                            url={brand.logo}
+                            action={`${base}/${brand.id}/logo`}
+                        />
+                    </CardContent>
+                </Card>
+            ) : null}
         </PanelLayout>
     )
 }

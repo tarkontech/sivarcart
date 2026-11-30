@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Tarkontech\SivarCart\Http\Controllers\Admin\AdminAssetController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\AdminPageController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\BrandController;
+use Tarkontech\SivarCart\Http\Controllers\Admin\BrandMediaController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\CategoryController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\LoginController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderController;
@@ -13,6 +14,7 @@ use Tarkontech\SivarCart\Http\Controllers\Admin\OrderRefundController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderStatusController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\PaymentMethodController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\ProductController;
+use Tarkontech\SivarCart\Http\Controllers\Admin\ProductMediaController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\RoleController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\SettingsController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\SetupController;
@@ -158,6 +160,27 @@ Route::prefix($prefix)->middleware(array_merge($web, ['sivarcart.admin', HandleA
         ->middleware('store.permission:catalog.update')
         ->name('sivarcart.admin.products.destroy');
 
+    /*
+    | The images of the products are files, so they travel as files and not as
+    | the body of a form. They are written with the permission that writes the
+    | catalog: the images are part of the product.
+    */
+    Route::post('products/{product}/images', [ProductMediaController::class, 'store'])
+        ->middleware('store.permission:catalog.update')
+        ->name('sivarcart.admin.products.images.store');
+
+    Route::post('products/{product}/variants/{variant}/images', [ProductMediaController::class, 'storeVariant'])
+        ->middleware('store.permission:catalog.update')
+        ->name('sivarcart.admin.products.variants.images.store');
+
+    Route::post('products/{product}/images/{image}/primary', [ProductMediaController::class, 'primary'])
+        ->middleware('store.permission:catalog.update')
+        ->name('sivarcart.admin.products.images.primary');
+
+    Route::delete('products/{product}/images/{image}', [ProductMediaController::class, 'destroy'])
+        ->middleware('store.permission:catalog.update')
+        ->name('sivarcart.admin.products.images.destroy');
+
     Route::get('categories/create', [CategoryController::class, 'create'])
         ->middleware('store.permission:catalog.view')
         ->name('sivarcart.admin.categories.create');
@@ -197,6 +220,14 @@ Route::prefix($prefix)->middleware(array_merge($web, ['sivarcart.admin', HandleA
     Route::delete('brands/{brand}', [BrandController::class, 'destroy'])
         ->middleware('store.permission:catalog.update')
         ->name('sivarcart.admin.brands.destroy');
+
+    /*
+    | The logo of a brand is a file, so it travels as a file and not as the
+    | body of a form.
+    */
+    Route::post('brands/{brand}/logo', [BrandMediaController::class, 'store'])
+        ->middleware('store.permission:catalog.update')
+        ->name('sivarcart.admin.brands.logo');
 
     Route::get('shipping-methods/create', [ShippingMethodController::class, 'create'])
         ->middleware('store.permission:catalog.view')

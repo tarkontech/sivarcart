@@ -123,7 +123,7 @@ class ProductVariant extends Model implements HasMedia
      */
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class);
+        return $this->hasMany(ProductImage::class)->orderBy('position');
     }
 
     /**

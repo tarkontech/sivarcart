@@ -14,6 +14,7 @@ use Tarkontech\SivarCart\Models\Customer;
 use Tarkontech\SivarCart\Models\Order;
 use Tarkontech\SivarCart\Models\PaymentMethod;
 use Tarkontech\SivarCart\Models\Product;
+use Tarkontech\SivarCart\Models\ProductImage;
 use Tarkontech\SivarCart\Models\ProductVariant;
 use Tarkontech\SivarCart\Models\ShippingMethod;
 use Tarkontech\SivarCart\Models\StoreRole;
@@ -123,7 +124,7 @@ final class AdminPresenter
     /**
      * One product of the catalog of the panel.
      *
-     * @return array{uuid: string, name: string, sku: string|null, price_min: float|null, price_max: float|null, stock: int, status: array{value: string, label: string, tone: string}}
+     * @return array{uuid: string, name: string, sku: string|null, price_min: float|null, price_max: float|null, stock: int, status: array{value: string, label: string, tone: string}, thumbnail: string|null}
      */
     public static function productListItem(Product $product): array
     {
@@ -138,6 +139,7 @@ final class AdminPresenter
             'price_max' => $range === null ? null : (float) $range['max'],
             'stock' => $variant === null ? 0 : (int) $variant->stock_quantity,
             'status' => self::state($product->status->value, $product->status->label()),
+            'thumbnail' => self::fileUrl($product->thumbnail_path),
         ];
     }
 
@@ -147,7 +149,7 @@ final class AdminPresenter
      * A product that does not exist yet is an empty form, so the screen of
      * "new product" and the screen of "edit product" are the same one.
      *
-     * @return array{uuid: string|null, name: string, slug: string, short_description: string, description: string, status: string, type: string, is_featured: bool, is_virtual: bool, brand_id: int|null, weight: float|null, categories: list<int>, variants: list<array{uuid: string|null, name: string, sku: string, barcode: string, price: string, compare_at_price: string, cost_price: string, stock_quantity: int, low_stock_threshold: int|null, is_default: bool, is_active: bool}>}
+     * @return array{uuid: string|null, name: string, slug: string, short_description: string, description: string, status: string, type: string, is_featured: bool, is_virtual: bool, brand_id: int|null, weight: float|null, categories: list<int>, variants: list<array{uuid: string|null, name: string, sku: string, barcode: string, price: string, compare_at_price: string, cost_price: string, stock_quantity: int, low_stock_threshold: int|null, is_default: bool, is_active: bool, images: list<array{uuid: string, url: string, thumb: string, alt: string|null, is_primary: bool, position: int, variant_uuid: string|null, variant_name: string|null}>}>, images: list<array{uuid: string, url: string, thumb: string, alt: string|null, is_primary: bool, position: int, variant_uuid: string|null, variant_name: string|null}>}
      */
     public static function productForm(?Product $product): array
     {
@@ -166,6 +168,7 @@ final class AdminPresenter
                 'weight' => null,
                 'categories' => [],
                 'variants' => [self::emptyVariant()],
+                'images' => [],
             ];
         }
 
@@ -195,13 +198,14 @@ final class AdminPresenter
             'weight' => $product->weight === null ? null : (float) $product->weight,
             'categories' => $categories,
             'variants' => $variants,
+            'images' => self::images($product->images),
         ];
     }
 
     /**
      * One variant of the form of the panel.
      *
-     * @return array{uuid: string|null, name: string, sku: string, barcode: string, price: string, compare_at_price: string, cost_price: string, stock_quantity: int, low_stock_threshold: int|null, is_default: bool, is_active: bool}
+     * @return array{uuid: string|null, name: string, sku: string, barcode: string, price: string, compare_at_price: string, cost_price: string, stock_quantity: int, low_stock_threshold: int|null, is_default: bool, is_active: bool, images: list<array{uuid: string, url: string, thumb: string, alt: string|null, is_primary: bool, position: int, variant_uuid: string|null, variant_name: string|null}>}
      */
     public static function variant(ProductVariant $variant): array
     {
@@ -217,6 +221,7 @@ final class AdminPresenter
             'low_stock_threshold' => $variant->low_stock_threshold === null ? null : (int) $variant->low_stock_threshold,
             'is_default' => (bool) $variant->is_default,
             'is_active' => (bool) $variant->is_active,
+            'images' => self::images($variant->images),
         ];
     }
 
@@ -226,7 +231,7 @@ final class AdminPresenter
      * A product always owns a sellable unit, so the form of a new product
      * starts with one.
      *
-     * @return array{uuid: string|null, name: string, sku: string, barcode: string, price: string, compare_at_price: string, cost_price: string, stock_quantity: int, low_stock_threshold: int|null, is_default: bool, is_active: bool}
+     * @return array{uuid: string|null, name: string, sku: string, barcode: string, price: string, compare_at_price: string, cost_price: string, stock_quantity: int, low_stock_threshold: int|null, is_default: bool, is_active: bool, images: list<array{uuid: string, url: string, thumb: string, alt: string|null, is_primary: bool, position: int, variant_uuid: string|null, variant_name: string|null}>}
      */
     public static function emptyVariant(): array
     {
@@ -242,6 +247,52 @@ final class AdminPresenter
             'low_stock_threshold' => null,
             'is_default' => true,
             'is_active' => true,
+            'images' => [],
+        ];
+    }
+
+    /**
+     * The images of a gallery of the panel.
+     *
+     * @param  iterable<ProductImage>  $images
+     * @return list<array{uuid: string, url: string, thumb: string, alt: string|null, is_primary: bool, position: int, variant_uuid: string|null, variant_name: string|null}>
+     */
+    public static function images(iterable $images): array
+    {
+        $list = [];
+
+        foreach ($images as $image) {
+            $list[] = self::productImage($image);
+        }
+
+        return $list;
+    }
+
+    /**
+     * One image of a gallery of the panel.
+     *
+     * The gallery of a product holds the images of the product and the ones
+     * of its variants, so the image says which variant it is of.
+     *
+     * @return array{uuid: string, url: string, thumb: string, alt: string|null, is_primary: bool, position: int, variant_uuid: string|null, variant_name: string|null}
+     */
+    public static function productImage(ProductImage $image): array
+    {
+        $thumbnail = Media::firstThumbnailName();
+
+        $variant = $image->product_variant_id === null ? null : $image->variant;
+
+        return [
+            'uuid' => (string) $image->uuid,
+            'url' => $image->getUrl(),
+            'thumb' => $thumbnail === null || ! $image->hasGeneratedConversion($thumbnail)
+                ? $image->getUrl()
+                : $image->getUrl($thumbnail),
+            'alt' => $image->alt === null ? null : (string) $image->alt,
+            'is_primary' => (bool) $image->is_primary,
+            'position' => (int) $image->position,
+            'variant_uuid' => $variant instanceof ProductVariant ? (string) $variant->uuid : null,
+            'variant_name' => $variant instanceof ProductVariant ? ($variant->name === null ? null : (string) $variant->name) : null,
         ];
     }
 

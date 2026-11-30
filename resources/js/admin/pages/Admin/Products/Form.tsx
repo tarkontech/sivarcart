@@ -2,6 +2,7 @@ import { Head, useForm, usePage } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 
 import { Field, FormActions } from '@/components/Form'
+import { ImageGallery } from '@/components/ImageGallery'
 import { LinkButton } from '@/components/LinkButton'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ import type {
     CategoryItem,
     PanelSharedProps,
     ProductForm,
+    ProductImageItem,
     State,
     VariantForm,
 } from '@/types'
@@ -50,6 +52,15 @@ export default function ProductsForm({
     const { nav, text } = usePage<PanelSharedProps>().props
 
     const base = nav.find((item) => item.key === 'products')?.url ?? window.location.pathname
+
+    /*
+    | The gallery of the images lives under the product, so it needs a product
+    | that already exists. A product that is being written does not have an
+    | address yet.
+    */
+    const galleryBase = product.uuid === null ? null : `${base}/${product.uuid}/images`
+
+    const variantsBase = product.uuid === null ? null : `${base}/${product.uuid}/variants`
 
     const { data, setData, post, put, processing, errors } = useForm({
         name: product.name,
@@ -106,6 +117,7 @@ export default function ProductsForm({
                 low_stock_threshold: null,
                 is_default: false,
                 is_active: true,
+                images: [],
             },
         ])
     }
@@ -134,6 +146,17 @@ export default function ProductsForm({
                 is_default: position === index ? !variant.is_default : false,
             })),
         )
+    }
+
+    /*
+    | The images of a variant are read from the props and not from the form:
+    | the form holds what the staff is writing, and the gallery holds what the
+    | store already has.
+    */
+    const imagesOfVariant = (uuid: string): ProductImageItem[] => {
+        const variant = product.variants.find((item) => item.uuid === uuid)
+
+        return variant?.images ?? []
     }
 
     return (
@@ -352,6 +375,28 @@ export default function ProductsForm({
 
                 <Card className="max-w-3xl">
                     <CardHeader>
+                        <CardTitle>{text.products.images}</CardTitle>
+                    </CardHeader>
+
+                    <CardContent className="flex flex-col gap-4">
+                        <p className="text-sm text-muted-foreground">
+                            {text.products.images_hint}
+                        </p>
+
+                        {galleryBase !== null ? (
+                            <ImageGallery
+                                uploadUrl={galleryBase}
+                                primaryUrl={(uuid) => `${galleryBase}/${uuid}/primary`}
+                                destroyUrl={(uuid) => `${galleryBase}/${uuid}`}
+                                images={product.images}
+                                canUpdate={canUpdate}
+                            />
+                        ) : null}
+                    </CardContent>
+                </Card>
+
+                <Card className="max-w-3xl">
+                    <CardHeader>
                         <CardTitle>{text.products.variants}</CardTitle>
                     </CardHeader>
 
@@ -550,6 +595,19 @@ export default function ProductsForm({
                                         </Button>
                                     ) : null}
                                 </div>
+
+                                {variant.uuid !== null &&
+                                galleryBase !== null &&
+                                variantsBase !== null ? (
+                                    <ImageGallery
+                                        uploadUrl={`${variantsBase}/${variant.uuid}/images`}
+                                        primaryUrl={(uuid) => `${galleryBase}/${uuid}/primary`}
+                                        destroyUrl={(uuid) => `${galleryBase}/${uuid}`}
+                                        images={imagesOfVariant(variant.uuid)}
+                                        canUpdate={canUpdate}
+                                        title={text.products.variant_images}
+                                    />
+                                ) : null}
                             </div>
                         ))}
 

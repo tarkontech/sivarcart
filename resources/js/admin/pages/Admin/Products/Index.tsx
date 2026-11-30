@@ -69,6 +69,7 @@ export default function ProductsIndex({
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead>{text.products.image}</TableHead>
                                 <TableHead>{text.products.name}</TableHead>
                                 <TableHead>{text.products.sku}</TableHead>
                                 <TableHead>{text.products.price}</TableHead>
@@ -83,6 +84,17 @@ export default function ProductsIndex({
                         <TableBody>
                             {products.data.map((product) => (
                                 <TableRow key={product.uuid}>
+                                    <TableCell>
+                                        {product.thumbnail ? (
+                                            <img
+                                                src={product.thumbnail}
+                                                alt={product.name}
+                                                className="size-10 rounded-md border border-border object-cover"
+                                            />
+                                        ) : (
+                                            <span className="text-muted-foreground">—</span>
+                                        )}
+                                    </TableCell>
                                     <TableCell>
                                         {canUpdate ? (
                                             <LinkButton

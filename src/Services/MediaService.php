@@ -33,6 +33,20 @@ use Throwable;
 final class MediaService
 {
     /**
+     * Find an image of the store by its uuid.
+     *
+     * The variant of the image comes with it, because the panel shows which
+     * variant an image is of.
+     */
+    public function find(string $uuid): ?ProductImage
+    {
+        return ProductImage::query()
+            ->with('variant')
+            ->where('uuid', $uuid)
+            ->first();
+    }
+
+    /**
      * Store an image of a product.
      *
      * The image belongs to the product and, when it is the main one, it
@@ -44,7 +58,7 @@ final class MediaService
         ?string $alt = null,
         bool $isPrimary = false,
     ): ProductImage {
-        $this->guard($file);
+        $this->validate($file);
 
         $image = $this->store($product, $file, 'images', ['alt' => $alt], [
             'product_id' => $product->getKey(),
@@ -72,7 +86,7 @@ final class MediaService
         UploadedFile $file,
         ?string $alt = null,
     ): ProductImage {
-        $this->guard($file);
+        $this->validate($file);
 
         return $this->store($variant, $file, 'images', ['alt' => $alt], [
             'product_id' => $variant->product_id,
@@ -89,7 +103,7 @@ final class MediaService
      */
     public function storeBrandLogo(Brand $brand, UploadedFile $file): ProductImage
     {
-        $this->guard($file);
+        $this->validate($file);
 
         $image = $this->store($brand, $file, 'logo', [], [
             'product_id' => null,
@@ -109,7 +123,7 @@ final class MediaService
      */
     public function storeStoreLogo(Store $store, UploadedFile $file): ProductImage
     {
-        $this->guard($file);
+        $this->validate($file);
 
         $image = $this->store($store, $file, 'logo', [], [
             'product_id' => null,
@@ -129,7 +143,7 @@ final class MediaService
      */
     public function storeStoreFavicon(Store $store, UploadedFile $file): ProductImage
     {
-        $this->guard($file);
+        $this->validate($file);
 
         $image = $this->store($store, $file, 'favicon', [], [
             'product_id' => null,
@@ -282,8 +296,13 @@ final class MediaService
      *
      * The check happens before anything is written, so a file that does not
      * pass leaves no trace.
+     *
+     * The check is public because whoever writes several files at once has to
+     * be able to check all of them before saving the first one: a batch that
+     * holds a file the store does not accept is refused whole, and it leaves
+     * nothing behind.
      */
-    private function guard(UploadedFile $file): void
+    public function validate(UploadedFile $file): void
     {
         $maxSize = Media::maxSize();
         $size = $file->getSize();

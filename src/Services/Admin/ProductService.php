@@ -51,7 +51,7 @@ final class ProductService
     public function find(string $uuid): ?Product
     {
         return Product::query()
-            ->with(['brand', 'categories', 'variants', 'images'])
+            ->with(['brand', 'categories', 'variants.images', 'images.variant'])
             ->where('uuid', $uuid)
             ->first();
     }

@@ -624,6 +624,18 @@ $media->delete($image);         // Borra la imagen y su archivo.
 Un archivo que la tienda no acepta lanza `InvalidMediaFile`, y **no deja nada atrás**: ni
 fila en la base ni archivo en el disco.
 
+El **panel de administración** escribe los medios con las mismas reglas: la tarjeta «Imágenes»
+del formulario de un producto sube sus imágenes y las de sus variantes, elige cuál es la
+principal y quita las que sobran; el formulario de una marca sube su logo. El panel pide el
+permiso `catalog.update` y esconde los botones al personal que no lo tiene, pero la ruta lo
+niega igual.
+
+```php
+// Comprueba un archivo antes de guardarlo: una tanda con un archivo que la
+// tienda no acepta se rechaza entera.
+$media->validate($request->file('foto'));
+```
+
 Cada modelo que guarda medios declara sus colecciones, y el logo de una marca o de la
 tienda es siempre un archivo solo: el nuevo reemplaza al viejo.
 
@@ -1227,7 +1239,7 @@ panel esconde los botones al personal que no los tiene, pero la ruta los negarí
 
 | Permiso | Qué deja escribir |
 |---|---|
-| `catalog.update` | Los productos y sus variantes, las categorías, las marcas, los métodos de envío y los de pago |
+| `catalog.update` | Los productos y sus variantes, sus imágenes, las categorías, las marcas, los métodos de envío y los de pago |
 | `orders.update` | Mover un pedido, reembolsarlo y registrar su devolución |
 | `settings.update` | Los ajustes de la tienda, su logo y su favicon |
 | `roles.update` | Los permisos que da cada rol de la tienda |

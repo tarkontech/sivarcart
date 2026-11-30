@@ -119,6 +119,19 @@ export interface ProductListItem {
     price_max: number | null
     stock: number
     status: State
+    thumbnail: string | null
+}
+
+/** One image of the gallery of a product. */
+export interface ProductImageItem {
+    uuid: string
+    url: string
+    thumb: string
+    alt: string | null
+    is_primary: boolean
+    position: number
+    variant_uuid: string | null
+    variant_name: string | null
 }
 
 /** One variant of a product, as the form of the panel carries it. */
@@ -134,6 +147,7 @@ export interface VariantForm {
     low_stock_threshold: number | null
     is_default: boolean
     is_active: boolean
+    images: ProductImageItem[]
 }
 
 /** The product the form of the panel writes. */
@@ -151,6 +165,7 @@ export interface ProductForm {
     weight: number | null
     categories: number[]
     variants: VariantForm[]
+    images: ProductImageItem[]
 }
 
 /** One category of the catalog of the panel. */
@@ -344,6 +359,18 @@ export interface PanelText {
         barcode: string
         not_found: string
         delete_confirm: string
+        images: string
+        image: string
+        images_hint: string
+        upload_images: string
+        image_alt: string
+        image_primary_option: string
+        make_primary: string
+        primary_badge: string
+        remove_image: string
+        remove_image_confirm: string
+        no_images: string
+        variant_images: string
     }
     categories: {
         title: string
@@ -387,6 +414,8 @@ export interface PanelText {
         cancel: string
         not_found: string
         delete_confirm: string
+        logo: string
+        logo_hint: string
     }
     shipping_methods: {
         title: string

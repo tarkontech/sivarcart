@@ -13,17 +13,24 @@ import type { PanelSharedProps } from '@/types'
  * sends it the way the browser knows how to send it. The name of the field
  * is the name the server expects, so the logo and the favicon do not need a
  * screen of their own.
+ *
+ * The address of the upload is the one of the screen when it is not given:
+ * the screen of the settings writes its files one address away. A screen that
+ * writes its files somewhere else —the logo of a brand, for example— gives
+ * the address and the component uses it.
  */
 export function ImageUpload({
     name,
     label,
     hint,
     url,
+    action,
 }: {
     name: string
     label: string
     hint: string
     url: string | null
+    action?: string
 }) {
     const { text } = usePage<PanelSharedProps>().props
 
@@ -46,9 +53,10 @@ export function ImageUpload({
             return
         }
 
-        post(`${window.location.pathname}/${name}`, {
+        post(action ?? `${window.location.pathname}/${name}`, {
             forceFormData: true,
             preserveScroll: true,
+            preserveState: true,
             onSuccess: () => {
                 setData(name, null)
 
