@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { SearchInput } from '@/components/SearchInput'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
     Table,
     TableBody,
@@ -63,79 +63,77 @@ export default function CategoriesIndex({
                 />
             </div>
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    {categories.data.length === 0 ? (
-                        <EmptyState>{text.categories.empty}</EmptyState>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{text.categories.name}</TableHead>
-                                    <TableHead>{text.categories.parent}</TableHead>
-                                    <TableHead>{text.categories.products}</TableHead>
-                                    <TableHead>{text.categories.active}</TableHead>
-                                    {canUpdate ? (
-                                        <TableHead>{text.categories.actions}</TableHead>
-                                    ) : null}
-                                </TableRow>
-                            </TableHeader>
+            <Card className="gap-0 overflow-hidden py-0">
+                {categories.data.length === 0 ? (
+                    <EmptyState>{text.categories.empty}</EmptyState>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.categories.name}</TableHead>
+                                <TableHead>{text.categories.parent}</TableHead>
+                                <TableHead>{text.categories.products}</TableHead>
+                                <TableHead>{text.categories.active}</TableHead>
+                                {canUpdate ? (
+                                    <TableHead>{text.categories.actions}</TableHead>
+                                ) : null}
+                            </TableRow>
+                        </TableHeader>
 
-                            <TableBody>
-                                {categories.data.map((category) => (
-                                    <TableRow key={category.uuid}>
+                        <TableBody>
+                            {categories.data.map((category) => (
+                                <TableRow key={category.uuid}>
+                                    <TableCell>
+                                        {canUpdate ? (
+                                            <LinkButton
+                                                href={`${base}/${category.uuid}/edit`}
+                                                variant="link"
+                                                size="sm"
+                                                className="h-auto p-0"
+                                            >
+                                                {category.name}
+                                            </LinkButton>
+                                        ) : (
+                                            category.name
+                                        )}
+                                    </TableCell>
+                                    <TableCell>
+                                        {category.parent_id === null
+                                            ? text.categories.no_parent
+                                            : (parents.get(category.parent_id) ?? '—')}
+                                    </TableCell>
+                                    <TableCell>{category.products}</TableCell>
+                                    <TableCell>
+                                        <Badge tone={category.is_active ? 'success' : 'danger'}>
+                                            {category.is_active ? '✓' : '—'}
+                                        </Badge>
+                                    </TableCell>
+                                    {canUpdate ? (
                                         <TableCell>
-                                            {canUpdate ? (
+                                            <div className="flex items-center gap-1">
                                                 <LinkButton
                                                     href={`${base}/${category.uuid}/edit`}
-                                                    variant="link"
+                                                    variant="ghost"
                                                     size="sm"
-                                                    className="h-auto p-0"
                                                 >
-                                                    {category.name}
+                                                    {text.categories.edit}
                                                 </LinkButton>
-                                            ) : (
-                                                category.name
-                                            )}
-                                        </TableCell>
-                                        <TableCell>
-                                            {category.parent_id === null
-                                                ? text.categories.no_parent
-                                                : (parents.get(category.parent_id) ?? '—')}
-                                        </TableCell>
-                                        <TableCell>{category.products}</TableCell>
-                                        <TableCell>
-                                            <Badge tone={category.is_active ? 'success' : 'danger'}>
-                                                {category.is_active ? '✓' : '—'}
-                                            </Badge>
-                                        </TableCell>
-                                        {canUpdate ? (
-                                            <TableCell>
-                                                <div className="flex items-center gap-1">
-                                                    <LinkButton
-                                                        href={`${base}/${category.uuid}/edit`}
-                                                        variant="ghost"
-                                                        size="sm"
-                                                    >
-                                                        {text.categories.edit}
-                                                    </LinkButton>
 
-                                                    <DeleteButton
-                                                        url={`${base}/${category.uuid}`}
-                                                        label={text.categories.delete_confirm}
-                                                        confirm={text.categories.delete_confirm}
-                                                    />
-                                                </div>
-                                            </TableCell>
-                                        ) : null}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
+                                                <DeleteButton
+                                                    url={`${base}/${category.uuid}`}
+                                                    label={text.categories.delete_confirm}
+                                                    confirm={text.categories.delete_confirm}
+                                                />
+                                            </div>
+                                        </TableCell>
+                                    ) : null}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
 
-                    <Pagination meta={categories.meta} only={['categories']} />
-                </CardContent>
+                <Pagination meta={categories.meta} only={['categories']} />
             </Card>
         </PanelLayout>
     )

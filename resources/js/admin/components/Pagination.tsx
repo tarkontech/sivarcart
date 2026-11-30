@@ -33,7 +33,7 @@ export function Pagination({
 
     return (
         <nav
-            className="flex items-center justify-between gap-4 border-t border-border pt-4"
+            className="flex items-center justify-between gap-4 border-t border-border px-6 pt-4 pb-6"
             aria-label={text.pagination.label}
         >
             <span className="text-sm text-muted-foreground">

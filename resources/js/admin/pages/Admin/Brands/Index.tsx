@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { SearchInput } from '@/components/SearchInput'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
     Table,
     TableBody,
@@ -58,73 +58,71 @@ export default function BrandsIndex({
                 />
             </div>
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    {brands.data.length === 0 ? (
-                        <EmptyState>{text.brands.empty}</EmptyState>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{text.brands.name}</TableHead>
-                                    <TableHead>{text.brands.products}</TableHead>
-                                    <TableHead>{text.brands.active}</TableHead>
-                                    {canUpdate ? (
-                                        <TableHead>{text.brands.actions}</TableHead>
-                                    ) : null}
-                                </TableRow>
-                            </TableHeader>
+            <Card className="gap-0 overflow-hidden py-0">
+                {brands.data.length === 0 ? (
+                    <EmptyState>{text.brands.empty}</EmptyState>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.brands.name}</TableHead>
+                                <TableHead>{text.brands.products}</TableHead>
+                                <TableHead>{text.brands.active}</TableHead>
+                                {canUpdate ? (
+                                    <TableHead>{text.brands.actions}</TableHead>
+                                ) : null}
+                            </TableRow>
+                        </TableHeader>
 
-                            <TableBody>
-                                {brands.data.map((brand) => (
-                                    <TableRow key={brand.id}>
+                        <TableBody>
+                            {brands.data.map((brand) => (
+                                <TableRow key={brand.id}>
+                                    <TableCell>
+                                        {canUpdate ? (
+                                            <LinkButton
+                                                href={`${base}/${brand.id}/edit`}
+                                                variant="link"
+                                                size="sm"
+                                                className="h-auto p-0"
+                                            >
+                                                {brand.name}
+                                            </LinkButton>
+                                        ) : (
+                                            brand.name
+                                        )}
+                                    </TableCell>
+                                    <TableCell>{brand.products}</TableCell>
+                                    <TableCell>
+                                        <Badge tone={brand.is_active ? 'success' : 'danger'}>
+                                            {brand.is_active ? '✓' : '—'}
+                                        </Badge>
+                                    </TableCell>
+                                    {canUpdate ? (
                                         <TableCell>
-                                            {canUpdate ? (
+                                            <div className="flex items-center gap-1">
                                                 <LinkButton
                                                     href={`${base}/${brand.id}/edit`}
-                                                    variant="link"
+                                                    variant="ghost"
                                                     size="sm"
-                                                    className="h-auto p-0"
                                                 >
-                                                    {brand.name}
+                                                    {text.brands.edit}
                                                 </LinkButton>
-                                            ) : (
-                                                brand.name
-                                            )}
-                                        </TableCell>
-                                        <TableCell>{brand.products}</TableCell>
-                                        <TableCell>
-                                            <Badge tone={brand.is_active ? 'success' : 'danger'}>
-                                                {brand.is_active ? '✓' : '—'}
-                                            </Badge>
-                                        </TableCell>
-                                        {canUpdate ? (
-                                            <TableCell>
-                                                <div className="flex items-center gap-1">
-                                                    <LinkButton
-                                                        href={`${base}/${brand.id}/edit`}
-                                                        variant="ghost"
-                                                        size="sm"
-                                                    >
-                                                        {text.brands.edit}
-                                                    </LinkButton>
 
-                                                    <DeleteButton
-                                                        url={`${base}/${brand.id}`}
-                                                        label={text.brands.delete_confirm}
-                                                        confirm={text.brands.delete_confirm}
-                                                    />
-                                                </div>
-                                            </TableCell>
-                                        ) : null}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
+                                                <DeleteButton
+                                                    url={`${base}/${brand.id}`}
+                                                    label={text.brands.delete_confirm}
+                                                    confirm={text.brands.delete_confirm}
+                                                />
+                                            </div>
+                                        </TableCell>
+                                    ) : null}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
 
-                    <Pagination meta={brands.meta} only={['brands']} />
-                </CardContent>
+                <Pagination meta={brands.meta} only={['brands']} />
             </Card>
         </PanelLayout>
     )

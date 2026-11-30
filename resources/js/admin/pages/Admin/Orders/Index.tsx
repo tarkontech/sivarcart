@@ -6,7 +6,7 @@ import { Pagination } from '@/components/Pagination'
 import { SearchInput } from '@/components/SearchInput'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
     Table,
     TableBody,
@@ -81,53 +81,51 @@ export default function OrdersIndex({
                 </Select>
             </div>
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    {orders.data.length === 0 ? (
-                        <EmptyState>{text.orders.empty}</EmptyState>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{text.orders.number}</TableHead>
-                                    <TableHead>{text.orders.customer}</TableHead>
-                                    <TableHead>{text.orders.date}</TableHead>
-                                    <TableHead>{text.orders.total}</TableHead>
-                                    <TableHead>{text.orders.status}</TableHead>
-                                    <TableHead>{text.orders.payment}</TableHead>
+            <Card className="gap-0 overflow-hidden py-0">
+                {orders.data.length === 0 ? (
+                    <EmptyState>{text.orders.empty}</EmptyState>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.orders.number}</TableHead>
+                                <TableHead>{text.orders.customer}</TableHead>
+                                <TableHead>{text.orders.date}</TableHead>
+                                <TableHead>{text.orders.total}</TableHead>
+                                <TableHead>{text.orders.status}</TableHead>
+                                <TableHead>{text.orders.payment}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+
+                        <TableBody>
+                            {orders.data.map((order) => (
+                                <TableRow key={order.uuid}>
+                                    <TableCell>
+                                        <Link
+                                            href={`/sivarcart/admin/orders/${order.uuid}`}
+                                            className="font-medium text-primary underline-offset-4 hover:underline"
+                                        >
+                                            {order.number}
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>{order.customer}</TableCell>
+                                    <TableCell>{order.date ?? '—'}</TableCell>
+                                    <TableCell>
+                                        {moneyWithCurrency(order.total, order.currency, locale)}
+                                    </TableCell>
+                                    <TableCell>
+                                        <StatusBadge state={order.status} />
+                                    </TableCell>
+                                    <TableCell>
+                                        <StatusBadge state={order.payment} />
+                                    </TableCell>
                                 </TableRow>
-                            </TableHeader>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
 
-                            <TableBody>
-                                {orders.data.map((order) => (
-                                    <TableRow key={order.uuid}>
-                                        <TableCell>
-                                            <Link
-                                                href={`/sivarcart/admin/orders/${order.uuid}`}
-                                                className="font-medium text-primary underline-offset-4 hover:underline"
-                                            >
-                                                {order.number}
-                                            </Link>
-                                        </TableCell>
-                                        <TableCell>{order.customer}</TableCell>
-                                        <TableCell>{order.date ?? '—'}</TableCell>
-                                        <TableCell>
-                                            {moneyWithCurrency(order.total, order.currency, locale)}
-                                        </TableCell>
-                                        <TableCell>
-                                            <StatusBadge state={order.status} />
-                                        </TableCell>
-                                        <TableCell>
-                                            <StatusBadge state={order.payment} />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-
-                    <Pagination meta={orders.meta} only={['orders']} />
-                </CardContent>
+                <Pagination meta={orders.meta} only={['orders']} />
             </Card>
         </PanelLayout>
     )

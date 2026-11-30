@@ -4,6 +4,9 @@ import { cn } from '@/lib/utils'
 
 /**
  * The notice of a list that has nothing to show.
+ *
+ * The list lives in a card that the table fills, so the notice keeps its own
+ * padding: the card has none.
  */
 export function EmptyState({
     children,
@@ -13,7 +16,7 @@ export function EmptyState({
     className?: string
 }) {
     return (
-        <p className={cn('py-10 text-center text-sm text-muted-foreground', className)}>
+        <p className={cn('px-6 py-10 text-center text-sm text-muted-foreground', className)}>
             {children}
         </p>
     )

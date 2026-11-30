@@ -139,34 +139,32 @@ export default function RolesIndex({
                 </Card>
             ) : null}
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{text.roles.name}</TableHead>
-                                <TableHead>{text.roles.slug}</TableHead>
-                                <TableHead>{text.roles.permissions}</TableHead>
-                                <TableHead>{text.roles.staff}</TableHead>
-                                {canUpdate ? (
-                                    <TableHead>{text.products.actions}</TableHead>
-                                ) : null}
-                            </TableRow>
-                        </TableHeader>
+            <Card className="gap-0 overflow-hidden py-0">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>{text.roles.name}</TableHead>
+                            <TableHead>{text.roles.slug}</TableHead>
+                            <TableHead>{text.roles.permissions}</TableHead>
+                            <TableHead>{text.roles.staff}</TableHead>
+                            {canUpdate ? (
+                                <TableHead>{text.products.actions}</TableHead>
+                            ) : null}
+                        </TableRow>
+                    </TableHeader>
 
-                        <TableBody>
-                            {roles.map((role) => (
-                                <RoleRow
-                                    key={role.slug}
-                                    role={role}
-                                    permissions={permissions}
-                                    base={base}
-                                    canUpdate={canUpdate}
-                                />
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
+                    <TableBody>
+                        {roles.map((role) => (
+                            <RoleRow
+                                key={role.slug}
+                                role={role}
+                                permissions={permissions}
+                                base={base}
+                                canUpdate={canUpdate}
+                            />
+                        ))}
+                    </TableBody>
+                </Table>
             </Card>
         </PanelLayout>
     )

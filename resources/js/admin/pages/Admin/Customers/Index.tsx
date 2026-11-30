@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { SearchInput } from '@/components/SearchInput'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
     Table,
     TableBody,
@@ -44,36 +44,34 @@ export default function CustomersIndex({
                 />
             </div>
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    {customers.data.length === 0 ? (
-                        <EmptyState>{text.customers.empty}</EmptyState>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{text.customers.name}</TableHead>
-                                    <TableHead>{text.customers.email}</TableHead>
-                                    <TableHead>{text.customers.phone}</TableHead>
-                                    <TableHead>{text.customers.orders}</TableHead>
+            <Card className="gap-0 overflow-hidden py-0">
+                {customers.data.length === 0 ? (
+                    <EmptyState>{text.customers.empty}</EmptyState>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.customers.name}</TableHead>
+                                <TableHead>{text.customers.email}</TableHead>
+                                <TableHead>{text.customers.phone}</TableHead>
+                                <TableHead>{text.customers.orders}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+
+                        <TableBody>
+                            {customers.data.map((customer) => (
+                                <TableRow key={customer.email}>
+                                    <TableCell>{customer.name || '—'}</TableCell>
+                                    <TableCell>{customer.email || '—'}</TableCell>
+                                    <TableCell>{customer.phone || '—'}</TableCell>
+                                    <TableCell>{customer.orders}</TableCell>
                                 </TableRow>
-                            </TableHeader>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
 
-                            <TableBody>
-                                {customers.data.map((customer) => (
-                                    <TableRow key={customer.email}>
-                                        <TableCell>{customer.name || '—'}</TableCell>
-                                        <TableCell>{customer.email || '—'}</TableCell>
-                                        <TableCell>{customer.phone || '—'}</TableCell>
-                                        <TableCell>{customer.orders}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-
-                    <Pagination meta={customers.meta} only={['customers']} />
-                </CardContent>
+                <Pagination meta={customers.meta} only={['customers']} />
             </Card>
         </PanelLayout>
     )

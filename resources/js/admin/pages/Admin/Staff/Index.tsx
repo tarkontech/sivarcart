@@ -187,40 +187,38 @@ export default function StaffIndex({
                 </Card>
             ) : null}
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    {staff.data.length === 0 ? (
-                        <EmptyState>{text.staff.empty}</EmptyState>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{text.staff.name}</TableHead>
-                                    <TableHead>{text.staff.email}</TableHead>
-                                    <TableHead>{text.staff.roles}</TableHead>
-                                    {canUpdate ? (
-                                        <TableHead>{text.staff.actions}</TableHead>
-                                    ) : null}
-                                </TableRow>
-                            </TableHeader>
+            <Card className="gap-0 overflow-hidden py-0">
+                {staff.data.length === 0 ? (
+                    <EmptyState>{text.staff.empty}</EmptyState>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.staff.name}</TableHead>
+                                <TableHead>{text.staff.email}</TableHead>
+                                <TableHead>{text.staff.roles}</TableHead>
+                                {canUpdate ? (
+                                    <TableHead>{text.staff.actions}</TableHead>
+                                ) : null}
+                            </TableRow>
+                        </TableHeader>
 
-                            <TableBody>
-                                {staff.data.map((member) => (
-                                    <StaffRow
-                                        key={member.id}
-                                        member={member}
-                                        roles={roles}
-                                        base={base}
-                                        canUpdate={canUpdate}
-                                        onSave={(slugs) => saveRoles(member, slugs)}
-                                    />
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
+                        <TableBody>
+                            {staff.data.map((member) => (
+                                <StaffRow
+                                    key={member.id}
+                                    member={member}
+                                    roles={roles}
+                                    base={base}
+                                    canUpdate={canUpdate}
+                                    onSave={(slugs) => saveRoles(member, slugs)}
+                                />
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
 
-                    <Pagination meta={staff.meta} only={['staff']} />
-                </CardContent>
+                <Pagination meta={staff.meta} only={['staff']} />
             </Card>
         </PanelLayout>
     )

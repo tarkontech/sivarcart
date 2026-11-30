@@ -8,6 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table'
 import { PanelLayout } from '@/layouts/PanelLayout'
 import { money, moneyWithCurrency } from '@/lib/format'
 import type { OrderDetail, PanelSharedProps, State } from '@/types'
@@ -115,42 +123,34 @@ export default function OrderShow({
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-                <Card>
-                    <CardHeader>
+                <Card className="gap-0 overflow-hidden py-0">
+                    <CardHeader className="px-6 pt-6 pb-4">
                         <CardTitle>{text.orders.items}</CardTitle>
                     </CardHeader>
 
-                    <CardContent className="flex flex-col gap-4">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b">
-                                    <th className="py-2 text-left font-medium text-muted-foreground">
-                                        {text.orders.item}
-                                    </th>
-                                    <th className="py-2 text-left font-medium text-muted-foreground">
-                                        {text.orders.quantity}
-                                    </th>
-                                    <th className="py-2 text-left font-medium text-muted-foreground">
-                                        {text.orders.price}
-                                    </th>
-                                    <th className="py-2 text-left font-medium text-muted-foreground">
-                                        {text.orders.line_total}
-                                    </th>
-                                </tr>
-                            </thead>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.orders.item}</TableHead>
+                                <TableHead>{text.orders.quantity}</TableHead>
+                                <TableHead>{text.orders.price}</TableHead>
+                                <TableHead>{text.orders.line_total}</TableHead>
+                            </TableRow>
+                        </TableHeader>
 
-                            <tbody>
-                                {order.items.map((item, index) => (
-                                    <tr key={`${item.name}-${index}`} className="border-b last:border-0">
-                                        <td className="py-2 pr-2">{item.name}</td>
-                                        <td className="py-2 pr-2">{item.quantity}</td>
-                                        <td className="py-2 pr-2">{money(item.unit_price, locale)}</td>
-                                        <td className="py-2">{money(item.line_total, locale)}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <TableBody>
+                            {order.items.map((item, index) => (
+                                <TableRow key={`${item.name}-${index}`}>
+                                    <TableCell>{item.name}</TableCell>
+                                    <TableCell>{item.quantity}</TableCell>
+                                    <TableCell>{money(item.unit_price, locale)}</TableCell>
+                                    <TableCell>{money(item.line_total, locale)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
 
+                    <CardContent className="flex flex-col gap-4 px-6 pt-4 pb-6">
                         <dl className="flex flex-col gap-2 text-sm">
                             <div className="flex justify-between">
                                 <dt className="text-muted-foreground">{text.orders.subtotal}</dt>

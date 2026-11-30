@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { SearchInput } from '@/components/SearchInput'
 import { StatusBadge } from '@/components/StatusBadge'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
     Table,
     TableBody,
@@ -62,77 +62,75 @@ export default function ProductsIndex({
                 />
             </div>
 
-            <Card>
-                <CardContent className="flex flex-col gap-4">
-                    {products.data.length === 0 ? (
-                        <EmptyState>{text.products.empty}</EmptyState>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{text.products.name}</TableHead>
-                                    <TableHead>{text.products.sku}</TableHead>
-                                    <TableHead>{text.products.price}</TableHead>
-                                    <TableHead>{text.products.stock}</TableHead>
-                                    <TableHead>{text.products.status}</TableHead>
-                                    {canUpdate ? (
-                                        <TableHead>{text.products.actions}</TableHead>
-                                    ) : null}
-                                </TableRow>
-                            </TableHeader>
+            <Card className="gap-0 overflow-hidden py-0">
+                {products.data.length === 0 ? (
+                    <EmptyState>{text.products.empty}</EmptyState>
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{text.products.name}</TableHead>
+                                <TableHead>{text.products.sku}</TableHead>
+                                <TableHead>{text.products.price}</TableHead>
+                                <TableHead>{text.products.stock}</TableHead>
+                                <TableHead>{text.products.status}</TableHead>
+                                {canUpdate ? (
+                                    <TableHead>{text.products.actions}</TableHead>
+                                ) : null}
+                            </TableRow>
+                        </TableHeader>
 
-                            <TableBody>
-                                {products.data.map((product) => (
-                                    <TableRow key={product.uuid}>
+                        <TableBody>
+                            {products.data.map((product) => (
+                                <TableRow key={product.uuid}>
+                                    <TableCell>
+                                        {canUpdate ? (
+                                            <LinkButton
+                                                href={`${base}/${product.uuid}/edit`}
+                                                variant="link"
+                                                size="sm"
+                                                className="h-auto p-0"
+                                            >
+                                                {product.name}
+                                            </LinkButton>
+                                        ) : (
+                                            product.name
+                                        )}
+                                    </TableCell>
+                                    <TableCell>{product.sku ?? '—'}</TableCell>
+                                    <TableCell>
+                                        {moneyRange(product.price_min, product.price_max, locale)}
+                                    </TableCell>
+                                    <TableCell>{product.stock}</TableCell>
+                                    <TableCell>
+                                        <StatusBadge state={product.status} />
+                                    </TableCell>
+                                    {canUpdate ? (
                                         <TableCell>
-                                            {canUpdate ? (
+                                            <div className="flex items-center gap-1">
                                                 <LinkButton
                                                     href={`${base}/${product.uuid}/edit`}
-                                                    variant="link"
+                                                    variant="ghost"
                                                     size="sm"
-                                                    className="h-auto p-0"
                                                 >
-                                                    {product.name}
+                                                    {text.products.edit}
                                                 </LinkButton>
-                                            ) : (
-                                                product.name
-                                            )}
-                                        </TableCell>
-                                        <TableCell>{product.sku ?? '—'}</TableCell>
-                                        <TableCell>
-                                            {moneyRange(product.price_min, product.price_max, locale)}
-                                        </TableCell>
-                                        <TableCell>{product.stock}</TableCell>
-                                        <TableCell>
-                                            <StatusBadge state={product.status} />
-                                        </TableCell>
-                                        {canUpdate ? (
-                                            <TableCell>
-                                                <div className="flex items-center gap-1">
-                                                    <LinkButton
-                                                        href={`${base}/${product.uuid}/edit`}
-                                                        variant="ghost"
-                                                        size="sm"
-                                                    >
-                                                        {text.products.edit}
-                                                    </LinkButton>
 
-                                                    <DeleteButton
-                                                        url={`${base}/${product.uuid}`}
-                                                        label={text.products.delete_confirm}
-                                                        confirm={text.products.delete_confirm}
-                                                    />
-                                                </div>
-                                            </TableCell>
-                                        ) : null}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
+                                                <DeleteButton
+                                                    url={`${base}/${product.uuid}`}
+                                                    label={text.products.delete_confirm}
+                                                    confirm={text.products.delete_confirm}
+                                                />
+                                            </div>
+                                        </TableCell>
+                                    ) : null}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
 
-                    <Pagination meta={products.meta} only={['products']} />
-                </CardContent>
+                <Pagination meta={products.meta} only={['products']} />
             </Card>
         </PanelLayout>
     )

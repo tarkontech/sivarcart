@@ -2,6 +2,22 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### Las tablas del panel son el cuerpo de su card
+
+- **la tabla ya no flota dentro de la card**: la tabla de una lista es el cuerpo de la card que la
+  sostiene. La card no le pone padding y recorta lo que hay dentro, así que la tabla llega de
+  borde a borde y sus esquinas quedan redondeadas con las de la card: son una sola cosa y no una
+  caja dentro de otra caja
+- **aplica a todas las tablas del panel**: los nueve listados (pedidos, productos, categorías,
+  marcas, métodos de envío, métodos de pago, clientes, roles y personal) y la tabla de los
+  artículos del pedido
+- **la tabla de los artículos del pedido usa ahora el mismo componente `Table`** que el resto de
+  las tablas del panel, así que se ve igual que las demás
+- **la paginación y el aviso de lista vacía llevan su propio padding**: antes lo heredaban de la
+  card, y ahora que la card no tiene padding, lo llevan ellos
+- la suite lo vigila: el test revisa que ninguna tabla del panel quede dentro de un wrapper con
+  padding
+
 ### Los avisos del panel y de la tienda se leen
 
 - **el texto de los avisos ya no se pierde, en ninguno de los dos temas**: los avisos de éxito,
