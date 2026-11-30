@@ -2,6 +2,20 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### Los avisos del panel y de la tienda se leen
+
+- **el texto de los avisos ya no se pierde, en ninguno de los dos temas**: los avisos de éxito,
+  de advertencia y de error pintaban su texto con el token `*-foreground` de su tono, que es el
+  color de un texto escrito **sobre** un color sólido de la paleta, y no sobre el tinte del 10%
+  que pintan de fondo. En el tema claro eso era un texto blanco sobre un fondo casi blanco, y
+  en el tema oscuro un texto negro sobre un fondo casi negro: los dos ilegibles
+- **el texto del aviso es el texto del panel** (`text-foreground`) y **el icono sigue con el
+  color de su tono**: el verde del éxito, el ámbar de la advertencia y el rojo del error, que
+  es lo que le dice al lector qué pasó
+- la suite lo vigila: el test pinta cada aviso como lo pinta el navegador y mide el contraste
+  de su texto con su fondo en los dos temas, y falla si no llega al mínimo de 4.5:1 que pide
+  la WCAG AA
+
 ### El frontend habla español
 
 - **el panel y la tienda hablan español**, sin importar el idioma de la aplicación que
