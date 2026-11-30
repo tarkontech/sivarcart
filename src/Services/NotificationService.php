@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Tarkontech\SivarCart\Enums\OrderNotification;
 use Tarkontech\SivarCart\Models\NotificationSetting;
 use Tarkontech\SivarCart\Models\Order;
+use Tarkontech\SivarCart\Support\Language;
 use Throwable;
 
 /**
@@ -73,6 +74,10 @@ final class NotificationService
      * A failing mailer never breaks the order: the error is written to the
      * log and the caller carries on.
      *
+     * The email is the backend and not the frontend, so it keeps the language
+     * of the application even when the request that sends it is one of the
+     * panel or of the store.
+     *
      * @param  Closure(string): Notification  $build  Builds the message for the address it receives.
      */
     public function send(OrderNotification $notification, Order $order, Closure $build): void
@@ -88,7 +93,9 @@ final class NotificationService
         }
 
         try {
-            NotificationFacade::route('mail', $recipient)->notify($build($recipient));
+            Language::inTheLanguageOfTheApplication(function () use ($recipient, $build): void {
+                NotificationFacade::route('mail', $recipient)->notify($build($recipient));
+            });
         } catch (Throwable $exception) {
             Log::error('SivarCart could not send the notification to the buyer of the order.', [
                 'notification' => $notification->value,

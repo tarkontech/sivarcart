@@ -147,6 +147,10 @@ SivarCart::admin()->page(
   semantic token (`bg-background`, `text-foreground`, `bg-primary`, `bg-muted`,
   `border-border`). A theme is a change of the CSS, never of the components, and the tokens come
   from the `admin.theme` section of the configuration
+- **the panel speaks Spanish**: the texts live in `lang/es/admin.php` and travel from the server
+  in the prop `text`, and the errors of the forms are in Spanish too, because the package ships
+  the group `validation` in `lang/es/validation.php`. The panel does not speak the language of
+  the application, and the application keeps its language for the rest of its pages
 
 ### 5. Sell with the store of the package
 
@@ -167,6 +171,8 @@ SivarCart::admin()->page(
   The totals are computed on the server and the client only shows them
 - **the store asks for a signed in buyer** on the cart, the checkout and the orders, the same
   way the domain does: the buyer of the store is a `Customer`, not the user of the application
+- **the store speaks Spanish**, the same way the panel does: its texts live in
+  `lang/es/storefront.php` and travel from the server in the prop `text`
 - the store draws the screen that changes the password, so the link of the reset email points
   there when the store is on. An application that wants its own screen names its route in
   `buyers.password_reset_route`. The **email verification stays with the application**: the

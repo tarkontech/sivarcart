@@ -21,6 +21,7 @@ use Tarkontech\SivarCart\Models\Concerns\HasUuidColumn;
 use Tarkontech\SivarCart\Notifications\AccountEmailVerificationNotification;
 use Tarkontech\SivarCart\Notifications\AccountPasswordResetNotification;
 use Tarkontech\SivarCart\Support\Auth;
+use Tarkontech\SivarCart\Support\Language;
 use Throwable;
 
 /**
@@ -144,11 +145,17 @@ class Customer extends Model implements AuthenticatableContract, CanResetPasswor
      * A mailer that is down never breaks the account: the error goes to the
      * log and the account stays as it is. The same promise the notifications
      * of the order keep.
+     *
+     * The email is the backend and not the frontend, so it keeps the language
+     * of the application even when the request that sends it is one of the
+     * panel or of the store.
      */
     public function notifyBuyer(Notification $notification): void
     {
         try {
-            $this->notify($notification);
+            Language::inTheLanguageOfTheApplication(function () use ($notification): void {
+                $this->notify($notification);
+            });
         } catch (Throwable $exception) {
             Log::error('SivarCart could not send the notification to the buyer of the account.', [
                 'notification' => $notification::class,

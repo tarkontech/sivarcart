@@ -470,7 +470,8 @@ $order->statusHistories()->forAxis(OrderHistoryAxis::PAYMENT)->get(); // el esta
 
 **Las etiquetas de los enums salen de los archivos de idioma.** `label()` no escribe el texto
 dentro del código: lo busca en el archivo de idioma del paquete, así que el enum habla el
-idioma de la aplicación.
+idioma de la aplicación. El panel y la tienda los leen en español, porque el
+[idioma del frontend](#el-idioma-del-frontend) es español.
 
 ```php
 app()->setLocale('en');
@@ -1088,8 +1089,8 @@ La tienda es una **segunda aplicación de Inertia**, con su propia vista raíz y
 middleware: una aplicación que ya tiene un Inertia de su propio lo mantiene intacto. Sus
 páginas se llaman `Storefront/...` y las del panel `Admin/...`, así que nunca se mezclan.
 
-La tienda habla el idioma de la aplicación (`app.locale`), y los textos viajan del servidor
-a los componentes.
+La tienda habla español, y los textos viajan del servidor a los componentes. El
+[idioma del frontend](#el-idioma-del-frontend) cuenta cómo lo decide el paquete.
 
 ## La API de tienda
 
@@ -1180,7 +1181,8 @@ corresponde:
 | Cualquier otro error del dominio | 422 | `sivar_cart_exception` |
 
 Los errores de validación los responde Laravel: un **422** con la lista de los campos que no
-cuadran, en el idioma de la aplicación.
+cuadran, en el idioma de la aplicación. La API habla el idioma de la aplicación, así que sus
+errores no son los del frontend: el panel y la tienda los dicen en español.
 
 ## El panel de administración
 
@@ -1193,6 +1195,9 @@ ajustes de la tienda, los roles y el personal. Vive bajo el prefijo de la secci�
 El panel es una aplicación de **Inertia y React**: sus pantallas son componentes de React, su
 hoja de estilo es **Tailwind 4** con el sistema de diseño de **shadcn/ui** sobre Base UI, y su
 código está escrito en TypeScript.
+
+El panel habla español: el [idioma del frontend](#el-idioma-del-frontend) cuenta cómo lo
+decide el paquete.
 
 > **El panel no le pide Node a nadie.** El paquete trae el bundle del panel ya compilado y lo
 > sirve él mismo, así que el comerciante instala el paquete y el panel está. Node solo hace
@@ -1386,6 +1391,62 @@ php artisan vendor:publish --tag="sivarcart-panel-view"
 El catálogo y los clientes son **de lectura**. El alta y la edición de productos, variantes,
 categorías, marcas, métodos de envío y métodos de pago todavía no están: son la fase siguiente,
 y son la capa de escritura del catálogo.
+
+## El idioma del frontend
+
+**El panel y la tienda hablan español.** El paquete no trae dos idiomas para el frontend:
+trae uno solo, y el panel y la tienda lo hablan sin importar el idioma de la aplicación que
+instala el paquete.
+
+Los textos viajan del servidor a los componentes. El middleware de Inertia del panel y el de
+la tienda comparten la prop `text` con los textos ya escritos en español, y la prop `locale`
+con el locale de la tienda (`es_SV`), que es el que le da el formato del dinero.
+
+```php
+// La prop "text" del panel y de la tienda.
+[
+    'title' => 'Administración',
+    'dashboard' => ['title' => 'Panel', /* ... */],
+    'orders' => ['title' => 'Pedidos', /* ... */],
+    // ...
+]
+```
+
+El resto del paquete sigue hablando el idioma de la aplicación: los correos al comprador, las
+etiquetas de los enums que consume la API y los errores que responde la API de tienda.
+
+### Los errores de los formularios
+
+Laravel solo trae el grupo `validation` en inglés, así que el paquete trae los suyos en
+`lang/es/validation.php`. El panel y la tienda los leen, así que el error que el comprador y
+el personal leen debajo de un formulario sale en español.
+
+```php
+// El error que el personal lee debajo del formulario de un producto.
+'El campo nombre es obligatorio.'
+```
+
+Si la aplicación publica su propio grupo `validation` (`lang/es_SV/validation.php`), sus
+mensajes ganan y el paquete solo llena los huecos que ella deja.
+
+### Los archivos de idioma
+
+| Archivo | Qué guarda |
+| --- | --- |
+| `lang/es/admin.php` | Los textos del panel |
+| `lang/es/storefront.php` | Los textos de la tienda |
+| `lang/es/validation.php` | Los mensajes de las reglas de validación |
+| `lang/es/messages.php` | Los correos al comprador y las etiquetas de los enums |
+| `lang/en/messages.php` | Lo mismo, en inglés, para las aplicaciones que hablan inglés |
+
+`lang/es_SV/` es el idioma de la tienda: sus archivos apuntan a los de `lang/es/`, así que los
+textos en español viven en un solo sitio.
+
+Los archivos se publican con el tag `sivarcart-lang`:
+
+```bash
+php artisan vendor:publish --tag="sivarcart-lang"
+```
 
 ## Configuration
 

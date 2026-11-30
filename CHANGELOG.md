@@ -2,6 +2,28 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### El frontend habla español
+
+- **el panel y la tienda hablan español**, sin importar el idioma de la aplicación que
+  instala el paquete: el paquete no trae dos idiomas para el frontend, trae uno solo
+- el middleware de Inertia del panel y el de la tienda cambian el locale del traductor
+  durante la petición, y lo devuelven a su idioma cuando la petición termina, así que
+  el resto de la aplicación sigue hablando como antes
+- la prop `text` de las dos aplicaciones y las etiquetas de la navegación se leen del
+  archivo de español (`lang/es/admin.php` y `lang/es/storefront.php`), y la prop `locale`
+  de las dos es el locale de la tienda (`es_SV`), que es el que da el formato del dinero
+- **los errores de los formularios salen en español**: el paquete trae el grupo
+  `validation` en `lang/es/validation.php`, porque Laravel solo lo trae en inglés
+- `lang/en/admin.php` y `lang/en/storefront.php` se borran: el frontend ya no se escribe
+  en dos idiomas. `lang/en/messages.php` se queda, porque los correos al comprador y la
+  API siguen hablando el idioma de la aplicación
+- los correos al comprador siguen en el idioma de la aplicación, aunque los envíe una
+  petición del panel o de la tienda
+- `lang/es_SV/` apunta a `lang/es/`, así que los textos en español viven en un solo sitio
+- si publicaste la vista raíz del panel (`sivarcart-panel-view`), vuélvela a publicar con
+  `--force`: la copia vieja pone el idioma de la aplicación en el atributo `lang` del
+  documento
+
 ### El paquete se llama SivarCart
 
 - **el paquete ya no se llama `sivarcart-core`**: ahora es `tarkontech/sivarcart`, y la marca se

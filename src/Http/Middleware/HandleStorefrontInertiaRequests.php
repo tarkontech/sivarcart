@@ -20,6 +20,7 @@ use Tarkontech\SivarCart\Services\CustomerService;
 use Tarkontech\SivarCart\Services\StoreService;
 use Tarkontech\SivarCart\Storefront\StorefrontBundle;
 use Tarkontech\SivarCart\Storefront\StorefrontPresenter;
+use Tarkontech\SivarCart\Support\Language;
 
 /**
  * The props the store shares with every page.
@@ -88,7 +89,7 @@ final class HandleStorefrontInertiaRequests extends Middleware
             'categories' => $this->categories(),
             'brands' => $this->brands(),
             'current' => $this->current($request),
-            'locale' => app()->getLocale(),
+            'locale' => Language::LOCALE,
             'prefix' => $this->prefix(),
             'text' => $this->text(),
         ];
@@ -109,19 +110,16 @@ final class HandleStorefrontInertiaRequests extends Middleware
     }
 
     /**
-     * The texts of the store, in the language of the application.
+     * The texts of the store, in Spanish.
      *
-     * The store speaks the language of the application, so the texts travel
-     * from the server and the components of the store do not carry a language
-     * of their own.
+     * The store speaks Spanish whatever the language of the application, so
+     * the texts travel from the server already written in Spanish.
      *
      * @return array<string, mixed>
      */
     private function text(): array
     {
-        $text = __('sivarcart::storefront');
-
-        return is_array($text) ? $text : [];
+        return Language::texts('storefront');
     }
 
     /**
@@ -129,7 +127,17 @@ final class HandleStorefrontInertiaRequests extends Middleware
      */
     public function handle(Request $request, Closure $next): mixed
     {
-        $response = parent::handle($request, $next);
+        $translator = app('translator');
+
+        $locale = $translator->getLocale();
+
+        Language::apply();
+
+        try {
+            $response = parent::handle($request, $next);
+        } finally {
+            $translator->setLocale($locale);
+        }
 
         $this->guardReservedNames($response);
 
@@ -210,7 +218,7 @@ final class HandleStorefrontInertiaRequests extends Middleware
             'logo' => is_string($logo) ? StorefrontPresenter::fileUrl($logo) : null,
             'favicon' => is_string($favicon) ? StorefrontPresenter::fileUrl($favicon) : null,
             'currency' => $stores->currency(),
-            'locale' => app()->getLocale(),
+            'locale' => Language::LOCALE,
             'timezone' => $stores->timezone(),
             'prices_include_tax' => $stores->pricesIncludeTax(),
             'email' => is_string($email) ? $email : null,

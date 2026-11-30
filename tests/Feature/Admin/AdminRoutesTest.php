@@ -130,7 +130,7 @@ it('answers 404 for a page that does not exist', function () {
     $this->get('/sivarcart/admin/una-pagina-que-no-existe')->assertNotFound();
 });
 
-it('shows the navigation of the panel in the language of the application', function () {
+it('shows the navigation of the panel in Spanish', function () {
     $user = User::factory()->create();
 
     $user->assignStoreRole(StoreRole::factory()->create(['permissions' => ['*']]));
@@ -142,7 +142,7 @@ it('shows the navigation of the panel in the language of the application', funct
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Dashboard')
             ->has('nav', 11)
-            ->where('nav.1.label', 'Orders'),
+            ->where('nav.1.label', 'Pedidos'),
         );
 });
 

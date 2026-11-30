@@ -104,7 +104,7 @@ it('shows the state of an order with the tone it is read with', function () {
     $this->get('/sivarcart/admin/orders')
         ->assertInertia(fn (Assert $page) => $page
             ->where('orders.data.0.status.tone', 'success')
-            ->where('orders.data.0.status.label', 'Delivered'),
+            ->where('orders.data.0.status.label', 'Entregada'),
         );
 });
 

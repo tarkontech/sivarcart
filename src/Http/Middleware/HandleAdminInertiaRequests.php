@@ -19,6 +19,7 @@ use Tarkontech\SivarCart\Admin\AdminPanel;
 use Tarkontech\SivarCart\Admin\AdminPermissions;
 use Tarkontech\SivarCart\Services\StoreService;
 use Tarkontech\SivarCart\Support\Auth;
+use Tarkontech\SivarCart\Support\Language;
 
 /**
  * The props the panel shares with every page.
@@ -84,25 +85,22 @@ final class HandleAdminInertiaRequests extends Middleware
             'user' => $this->user(),
             'permissions' => $this->permissions(),
             'current' => $this->current($request),
-            'locale' => app()->getLocale(),
+            'locale' => Language::LOCALE,
             'text' => $this->text(),
         ];
     }
 
     /**
-     * The texts of the panel, in the language of the application.
+     * The texts of the panel, in Spanish.
      *
-     * The panel speaks the language of the application, so the texts travel
-     * from the server and the components of the panel do not carry a language
-     * of their own.
+     * The panel speaks Spanish whatever the language of the application, so
+     * the texts travel from the server already written in Spanish.
      *
      * @return array<string, mixed>
      */
     private function text(): array
     {
-        $text = __('sivarcart::admin');
-
-        return is_array($text) ? $text : [];
+        return Language::texts('admin');
     }
 
     /**
@@ -110,7 +108,17 @@ final class HandleAdminInertiaRequests extends Middleware
      */
     public function handle(Request $request, Closure $next): mixed
     {
-        $response = parent::handle($request, $next);
+        $translator = app('translator');
+
+        $locale = $translator->getLocale();
+
+        Language::apply();
+
+        try {
+            $response = parent::handle($request, $next);
+        } finally {
+            $translator->setLocale($locale);
+        }
 
         $this->guardReservedNames($response);
 
@@ -169,9 +177,9 @@ final class HandleAdminInertiaRequests extends Middleware
     /**
      * The navigation of the panel.
      *
-     * The label of a page of the package is the key of its translation, so the
-     * panel speaks the language of the application. The label of a page the
-     * application registers is the text it wants.
+     * The label of a page of the package is the key of its translation, so
+     * the panel speaks Spanish. The label of a page the application registers
+     * is the text it wants.
      *
      * @return list<array{key: string, label: string, icon: string|null, url: string, group: string|null, active: bool}>
      */
@@ -184,7 +192,7 @@ final class HandleAdminInertiaRequests extends Middleware
         foreach (app(AdminPanel::class)->visiblePages() as $page) {
             $nav[] = [
                 'key' => $page->key,
-                'label' => (string) __($page->label),
+                'label' => (string) trans($page->label, [], Language::LOCALE),
                 'icon' => $page->icon,
                 'url' => $page->url(),
                 'group' => $page->group,

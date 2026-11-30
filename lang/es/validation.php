@@ -1,0 +1,203 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+| The messages that Laravel reads under the forms.
+|
+| The framework only ships this group in English, so the errors the shopper
+| and the staff read under the forms would be in the language of the
+| application. The package brings its own, and the panel loads them when the
+| request speaks Spanish.
+*/
+
+return [
+
+    'accepted' => 'El campo :attribute debe ser aceptado.',
+    'accepted_if' => 'El campo :attribute debe ser aceptado cuando :other es :value.',
+    'after' => 'El campo :attribute debe ser una fecha posterior a :date.',
+    'alpha' => 'El campo :attribute solo puede contener letras.',
+    'alpha_dash' => 'El campo :attribute solo puede contener letras, números, guiones y guiones bajos.',
+    'alpha_num' => 'El campo :attribute solo puede contener letras y números.',
+    'array' => 'El campo :attribute debe ser una lista.',
+    'before' => 'El campo :attribute debe ser una fecha anterior a :date.',
+    'between' => [
+        'array' => 'El campo :attribute debe tener entre :min y :max elementos.',
+        'file' => 'El campo :attribute debe pesar entre :min y :max kilobytes.',
+        'numeric' => 'El campo :attribute debe ser un número entre :min y :max.',
+        'string' => 'El campo :attribute debe tener entre :min y :max caracteres.',
+    ],
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña es incorrecta.',
+    'date' => 'El campo :attribute no es una fecha válida.',
+    'decimal' => 'El campo :attribute debe tener :decimal decimales.',
+    'different' => 'Los campos :attribute y :other deben ser diferentes.',
+    'digits' => 'El campo :attribute debe tener :digits dígitos.',
+    'digits_between' => 'El campo :attribute debe tener entre :min y :max dígitos.',
+    'email' => 'El campo :attribute debe ser un correo electrónico válido.',
+    'ends_with' => 'El campo :attribute debe terminar en: :values.',
+    'exists' => 'El campo :attribute seleccionado no existe.',
+    'file' => 'El campo :attribute debe ser un archivo.',
+    'filled' => 'El campo :attribute debe tener un valor.',
+    'gt' => [
+        'array' => 'El campo :attribute debe tener más de :value elementos.',
+        'file' => 'El campo :attribute debe pesar más de :value kilobytes.',
+        'numeric' => 'El campo :attribute debe ser mayor que :value.',
+        'string' => 'El campo :attribute debe tener más de :value caracteres.',
+    ],
+    'gte' => [
+        'array' => 'El campo :attribute debe tener :value elementos o más.',
+        'file' => 'El campo :attribute debe pesar :value kilobytes o más.',
+        'numeric' => 'El campo :attribute debe ser :value o mayor.',
+        'string' => 'El campo :attribute debe tener :value caracteres o más.',
+    ],
+    'image' => 'El campo :attribute debe ser una imagen.',
+    'in' => 'El campo :attribute seleccionado no es válido.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'ip' => 'El campo :attribute debe ser una dirección IP válida.',
+    'json' => 'El campo :attribute debe ser un JSON válido.',
+    'lt' => [
+        'array' => 'El campo :attribute debe tener menos de :value elementos.',
+        'file' => 'El campo :attribute debe pesar menos de :value kilobytes.',
+        'numeric' => 'El campo :attribute debe ser menor que :value.',
+        'string' => 'El campo :attribute debe tener menos de :value caracteres.',
+    ],
+    'lte' => [
+        'array' => 'El campo :attribute no puede tener más de :value elementos.',
+        'file' => 'El campo :attribute no puede pesar más de :value kilobytes.',
+        'numeric' => 'El campo :attribute debe ser :value o menor.',
+        'string' => 'El campo :attribute no puede tener más de :value caracteres.',
+    ],
+    'max' => [
+        'array' => 'El campo :attribute no puede tener más de :max elementos.',
+        'file' => 'El campo :attribute no puede pesar más de :max kilobytes.',
+        'numeric' => 'El campo :attribute no puede ser mayor que :max.',
+        'string' => 'El campo :attribute no puede tener más de :max caracteres.',
+    ],
+    'mimes' => 'El campo :attribute debe ser un archivo de tipo: :values.',
+    'mimetypes' => 'El campo :attribute debe ser un archivo de tipo: :values.',
+    'min' => [
+        'array' => 'El campo :attribute debe tener al menos :min elementos.',
+        'file' => 'El campo :attribute debe pesar al menos :min kilobytes.',
+        'numeric' => 'El campo :attribute debe ser al menos :min.',
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
+    ],
+    'not_in' => 'El campo :attribute seleccionado no es válido.',
+    'not_regex' => 'El formato del campo :attribute no es válido.',
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'password' => 'La contraseña es incorrecta.',
+    'present' => 'El campo :attribute debe estar presente.',
+    'prohibited' => 'El campo :attribute está prohibido.',
+    'prohibited_if' => 'El campo :attribute está prohibido cuando :other es :value.',
+    'prohibited_unless' => 'El campo :attribute está prohibido salvo que :other sea :values.',
+    'prohibited_with' => 'El campo :attribute está prohibido cuando :values está presente.',
+    'prohibited_with_all' => 'El campo :attribute está prohibido cuando :values están presentes.',
+    'prohibited_without' => 'El campo :attribute está prohibido cuando :values no está presente.',
+    'prohibited_without_all' => 'El campo :attribute está prohibido cuando :values no están presentes.',
+    'regex' => 'El formato del campo :attribute no es válido.',
+    'required' => 'El campo :attribute es obligatorio.',
+    'required_if' => 'El campo :attribute es obligatorio cuando :other es :value.',
+    'required_unless' => 'El campo :attribute es obligatorio salvo que :other sea :values.',
+    'required_with' => 'El campo :attribute es obligatorio cuando :values está presente.',
+    'required_with_all' => 'El campo :attribute es obligatorio cuando :values están presentes.',
+    'required_without' => 'El campo :attribute es obligatorio cuando :values no está presente.',
+    'required_without_all' => 'El campo :attribute es obligatorio cuando :values no están presentes.',
+    'same' => 'Los campos :attribute y :other deben coincidir.',
+    'size' => [
+        'array' => 'El campo :attribute debe tener :size elementos.',
+        'file' => 'El campo :attribute debe pesar :size kilobytes.',
+        'numeric' => 'El campo :attribute debe ser :size.',
+        'string' => 'El campo :attribute debe tener :size caracteres.',
+    ],
+    'starts_with' => 'El campo :attribute debe comenzar con: :values.',
+    'string' => 'El campo :attribute debe ser texto.',
+    'timezone' => 'El campo :attribute debe ser una zona horaria válida.',
+    'unique' => 'El campo :attribute ya está en uso.',
+    'uploaded' => 'No se pudo subir el campo :attribute.',
+    'url' => 'El campo :attribute debe ser una dirección web válida.',
+    'uuid' => 'El campo :attribute debe ser un UUID válido.',
+
+    /*
+    | The names the staff and the shopper read in the errors.
+    |
+    | Without them the error says the name of the field as the form sends it,
+    | which is not a name a person reads.
+    */
+
+    'attributes' => [
+
+        'accept_marketing' => 'las noticias de la tienda',
+        'addresses' => 'las direcciones',
+        'amount' => 'monto',
+        'brand' => 'marca',
+        'brand_id' => 'marca',
+        'categories' => 'categorías',
+        'category' => 'categoría',
+        'category_id' => 'categoría',
+        'code' => 'código',
+        'coupon_code' => 'código de descuento',
+        'credentials' => 'credenciales',
+        'customer_email' => 'correo electrónico',
+        'customer_name' => 'nombre',
+        'customer_note' => 'nota',
+        'customer_phone' => 'teléfono',
+        'description' => 'descripción',
+        'document_number' => 'número de documento',
+        'document_type' => 'tipo de documento',
+        'driver' => 'pasarela',
+        'email' => 'correo electrónico',
+        'estimated_days' => 'días estimados',
+        'favicon' => 'favicon',
+        'first_name' => 'nombre',
+        'icon' => 'icono',
+        'instructions' => 'instrucciones',
+        'is_active' => 'estado',
+        'is_featured' => 'destacado',
+        'is_virtual' => 'virtual',
+        'last_name' => 'apellido',
+        'legal_name' => 'razón social',
+        'logo' => 'logo',
+        'max_order_amount' => 'pedido máximo',
+        'min_order_amount' => 'pedido mínimo',
+        'name' => 'nombre',
+        'parent_id' => 'categoría padre',
+        'password' => 'contraseña',
+        'password_confirmation' => 'confirmación de la contraseña',
+        'payment_method_code' => 'método de pago',
+        'phone' => 'teléfono',
+        'position' => 'orden',
+        'price' => 'precio',
+        'quantity' => 'cantidad',
+        'reason' => 'motivo',
+        'remember' => 'recordarme',
+        'roles' => 'roles',
+        'shipping_method_code' => 'método de envío',
+        'short_description' => 'descripción corta',
+        'slug' => 'dirección',
+        'tax_id' => 'NIT',
+        'type' => 'tipo',
+        'url' => 'dirección web',
+
+        'billing_address' => [
+            'address_line1' => 'dirección de facturación',
+            'municipality' => 'municipio de facturación',
+        ],
+
+        'shipping_address' => [
+            'address_line1' => 'dirección de entrega',
+            'address_line2' => 'referencias de la dirección',
+            'city' => 'ciudad',
+            'department' => 'departamento',
+            'department_id' => 'departamento',
+            'first_name' => 'nombre',
+            'last_name' => 'apellido',
+            'municipality' => 'municipio',
+            'phone' => 'teléfono',
+            'postal_code' => 'código postal',
+            'reference' => 'punto de referencia',
+        ],
+
+    ],
+
+];
