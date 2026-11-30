@@ -237,6 +237,61 @@ it('refuses to file a category under itself', function () {
     expect($parent->fresh()->parent_id)->toBeNull();
 });
 
+it('writes a category without a parent when the panel sends the text of no parent', function () {
+    staffOfCatalog();
+
+    $this->postJson('/sivarcart/admin/categories', [
+        'name' => 'Ropa',
+        'slug' => '',
+        'description' => 'La ropa de la tienda.',
+        'parent_id' => 'none',
+        'position' => '0',
+        'is_active' => true,
+        'is_featured' => false,
+    ])->assertRedirect()->assertSessionDoesntHaveErrors();
+
+    expect(Category::query()->where('name', 'Ropa')->firstOrFail()->parent_id)->toBeNull();
+});
+
+it('writes a category without a parent when the panel sends an empty parent', function () {
+    staffOfCatalog();
+
+    $this->postJson('/sivarcart/admin/categories', [
+        'name' => 'Ropa',
+        'parent_id' => '',
+        'is_active' => true,
+    ])->assertRedirect()->assertSessionDoesntHaveErrors();
+
+    expect(Category::query()->where('name', 'Ropa')->firstOrFail()->parent_id)->toBeNull();
+});
+
+it('takes a category out of its parent when the panel sends the text of no parent', function () {
+    staffOfCatalog();
+
+    $parent = Category::factory()->create();
+    $child = Category::factory()->childOf($parent)->create();
+
+    $this->putJson('/sivarcart/admin/categories/'.$child->uuid, [
+        'name' => $child->name,
+        'parent_id' => 'none',
+        'is_active' => true,
+    ])->assertRedirect()->assertSessionDoesntHaveErrors();
+
+    expect($child->fresh()->parent_id)->toBeNull();
+});
+
+it('refuses a parent that is not a category of the catalog', function () {
+    staffOfCatalog();
+
+    $this->postJson('/sivarcart/admin/categories', [
+        'name' => 'Ropa',
+        'parent_id' => 'abc',
+        'is_active' => true,
+    ])->assertStatus(422)->assertJsonValidationErrors('parent_id');
+
+    expect(Category::query()->where('name', 'Ropa')->exists())->toBeFalse();
+});
+
 it('writes a brand of the catalog', function () {
     staffOfCatalog();
 

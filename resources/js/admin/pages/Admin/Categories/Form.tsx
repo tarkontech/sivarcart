@@ -41,7 +41,7 @@ export default function CategoriesForm({
         name: category?.name ?? '',
         slug: category?.slug ?? '',
         description: category?.description ?? '',
-        parent_id: category?.parent_id === null || category === null ? 'none' : String(category.parent_id),
+        parent_id: category?.parent_id === null || category === null ? '' : String(category.parent_id),
         position: String(category?.position ?? 0),
         is_active: category?.is_active ?? true,
         is_featured: category?.is_featured ?? false,
@@ -156,10 +156,10 @@ export default function CategoriesForm({
 
                         <Field label={text.categories.parent} htmlFor="parent_id" error={errors.parent_id}>
                             <Select
-                                value={data.parent_id}
+                                value={data.parent_id === '' ? 'none' : data.parent_id}
                                 disabled={!canUpdate}
                                 onValueChange={(value) =>
-                                    setData('parent_id', !value || value === 'none' ? 'none' : value)
+                                    setData('parent_id', !value || value === 'none' ? '' : value)
                                 }
                             >
                                 <SelectTrigger id="parent_id">

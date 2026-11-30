@@ -191,7 +191,11 @@ final class CategoryService
     }
 
     /**
-     * An identifier that is not empty.
+     * An identifier, or nothing when the value is not one.
+     *
+     * The panel writes the text "none" when the category is not filed under
+     * another one, and that text is not an identifier, so it is read here as
+     * no parent at all.
      */
     private function id(mixed $value): ?int
     {
@@ -199,10 +203,18 @@ final class CategoryService
             return $value;
         }
 
-        if (is_string($value) && trim($value) !== '') {
-            return (int) $value;
+        if (! is_string($value)) {
+            return null;
         }
 
-        return null;
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $id = filter_var($trimmed, FILTER_VALIDATE_INT);
+
+        return $id === false ? null : $id;
     }
 }

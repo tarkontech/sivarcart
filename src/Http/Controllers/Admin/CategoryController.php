@@ -32,7 +32,7 @@ final class CategoryController
      */
     public function store(Request $request): RedirectResponse
     {
-        $attributes = $request->validate($this->rules());
+        $attributes = $this->attributes($request);
 
         try {
             $category = app(CategoryService::class)->create($attributes);
@@ -76,7 +76,7 @@ final class CategoryController
             abort(404, __('sivarcart::admin.categories.not_found'));
         }
 
-        $attributes = $request->validate($this->rules());
+        $attributes = $this->attributes($request);
 
         try {
             app(CategoryService::class)->update($model, $attributes);
@@ -132,6 +132,37 @@ final class CategoryController
             'categories' => $categories,
             'canUpdate' => Auth::hasStorePermission(Auth::user(), 'catalog.update'),
         ]);
+    }
+
+    /**
+     * The attributes of the form of a category, ready to be validated.
+     *
+     * The panel writes the parent of the category with the text "none" when
+     * the category is not filed under another one, and it writes an empty
+     * value when the form is sent without it, so both are read here as no
+     * parent at all.
+     *
+     * @return array<string, mixed>
+     */
+    private function attributes(Request $request): array
+    {
+        $request->merge([
+            'parent_id' => $this->parentId($request->input('parent_id')),
+        ]);
+
+        return $request->validate($this->rules());
+    }
+
+    /**
+     * The parent of a category, as the panel writes it.
+     */
+    private function parentId(mixed $value): mixed
+    {
+        if (is_string($value) && in_array(trim($value), ['', 'none'], true)) {
+            return null;
+        }
+
+        return $value;
     }
 
     /**
