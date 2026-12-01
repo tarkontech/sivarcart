@@ -132,6 +132,7 @@ return [
         'pay_now' => 'Pagar ahora',
         'paying' => 'Pagando',
         'payment_link' => 'Tu pedido está listo para pagarse',
+        'payment_pending' => 'Tu pedido está pendiente de pago.',
         'payment_error' => 'No se pudo abrir el pago. Inténtalo de nuevo.',
         'thanks' => '¡Gracias por tu compra!',
         'thanks_body' => 'Tu pedido está confirmado. Te avisamos por correo cuando salga.',

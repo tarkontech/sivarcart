@@ -183,7 +183,12 @@ export interface OrderItemData {
     shipping_address: Record<string, unknown> | null
     shipping_method: string | null
     placed_at: string | null
-    payment: { status: string; method_code: string | null; reference: string | null } | null
+    payment: {
+        status: string
+        method_code: string | null
+        reference: string | null
+        is_online: boolean
+    } | null
 }
 
 /** The buyer of la tienda, in the page of the account. */
@@ -365,6 +370,7 @@ export interface StorefrontText {
         pay_now: string
         paying: string
         payment_link: string
+        payment_pending: string
         payment_error: string
         thanks: string
         thanks_body: string

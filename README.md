@@ -791,6 +791,49 @@ $link->url;        // https://checkout.wompi.sv/l/...
 $link->reference;  // el identificador del enlace en Wompi
 ```
 
+Las direcciones de la tienda que usa el enlace de Wompi viven en la sección `wompi` de
+`config/sivarcart.php`:
+
+```php
+'wompi' => [
+    // La pasarela que usan los métodos de pago que no nombran ninguna.
+    'driver' => 'wompi',
+
+    // La dirección de la que Wompi recibe el aviso del pago. Se arma con la
+    // URL de la aplicación y con la ruta del webhook, que es la que declara
+    // el paquete de Wompi; "webhook_url" la pisa cuando la aplicación vive
+    // detrás de un proxy.
+    'webhook_url' => null,
+
+    // La ruta adonde Wompi manda al comprador cuando termina de pagar.
+    'redirect_path' => 'payments/wompi/return',
+    'redirect_url' => null,
+],
+```
+
+El **enlace** lo arma el paquete [`rmirandasv/laravel-wompi`](https://github.com/rmirandasv/laravel-wompi):
+la forma de la petición, los nombres que la API lee y las reglas que la API impone son suyas.
+SivarCart solo dice de qué se trata el enlace y qué direcciones de la tienda usa.
+
+Las **formas de pago** que acepta el enlace viven en la configuración del paquete de Wompi
+(`config/wompi.php`, que se publica con `php artisan vendor:publish --tag=wompi-config`):
+
+```php
+'payment_link' => [
+    'forms' => [
+        'tarjeta_credito_debito',
+        'punto_agricola',
+    ],
+],
+```
+
+Los nombres son los del enum `Rmirandasv\Wompi\Enums\FormaPagoEnlace`, y al menos una
+forma tiene que estar habilitada: Wompi rechaza el enlace cuando las cuatro están apagadas.
+
+> **El `APP_URL` de la aplicación tiene que ser el público.** Las dos direcciones del enlace
+> —la del webhook y la del redirect— se arman con él, así que con un `APP_URL` de
+> `localhost` Wompi no puede avisarle a la tienda ni devolver al comprador.
+
 La llamada a la pasarela **nunca** ocurre dentro de una transacción: si Wompi falla, la
 orden y su reserva sobreviven y el comprador puede pagar después. Cada intento queda
 contado en `payments.attempt_count`, y el enlace se guarda en `payments.meta` para que
@@ -799,7 +842,7 @@ reintentar no cree un enlace nuevo.
 El paquete registra la ruta del webhook y la application **no** tiene que publicarla:
 
 ```
-POST {config('sivarcart.wompi.webhook_path')}   →  sivarcart.wompi.webhook
+POST {config('wompi.webhook.path')}   →  sivarcart.wompi.webhook
 ```
 
 El middleware `wompi.webhook` del paquete [`rmirandasv/laravel-wompi`](https://github.com/rmirandasv/laravel-wompi)
@@ -813,6 +856,18 @@ sin pagar y su reserva intacta.
 
 El webhook es idempotente: la segunda entrega del mismo pago no vuelve a cobrar ni a
 mover el stock, porque `payment_transactions.idempotency_key` tiene un índice único.
+
+El paquete registra también la ruta de **regreso**, que es adonde Wompi manda al
+comprador cuando termina de pagar. La aplicación tampoco tiene que publicarla:
+
+```
+GET {config('sivarcart.wompi.redirect_path')}   →  sivarcart.wompi.return
+```
+
+El regreso no decide si el pago fue aprobado — eso lo hace el webhook, que es el que
+viene firmado —: solo comprueba que el redirect no fue alterado y devuelve al
+comprador a su pedido, donde se ve el estado del pago. Si el redirect no se puede
+verificar, el comprador vuelve al pedido con el aviso del error.
 
 ### Los eventos
 

@@ -31,6 +31,14 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
     const link = flash?.payment_link ?? null
     const failure = flash?.payment_link_error ?? errors?.payment ?? null
 
+    /*
+    | El comprador siempre tiene que poder pagar su pedido: cuando el enlace
+    | no está en la pantalla —porque el comprador volvió a su pedido más
+    | tarde— la tienda le pide el enlace otra vez.
+    */
+    const canPayAgain =
+        !link && !failure && order.payment?.is_online === true && order.payment_status !== 'paid'
+
     return (
         <StorefrontLayout>
             <Head title={text.orders.number + ' ' + order.number} />
@@ -71,6 +79,26 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
                 {failure ? (
                     <section className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-card p-4">
                         <span className="text-sm text-destructive">{failure}</span>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() =>
+                                router.post(
+                                    storePath(prefix, `pedidos/${order.uuid}/pagar`),
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {text.orders.pay_now}
+                        </Button>
+                    </section>
+                ) : null}
+
+                {canPayAgain ? (
+                    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+                        <span className="text-sm font-medium">{text.orders.payment_pending}</span>
 
                         <Button
                             type="button"

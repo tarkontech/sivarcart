@@ -289,6 +289,29 @@ php artisan sivarcart:restock SKU-123 --stock=25
   charge: a test transaction (`EsProductiva` false) was never billed to the customer
 - the webhook is idempotent: `payment_transactions.idempotency_key` has a unique index,
   so a repeated delivery never charges or moves the stock twice
+- the package registers the route of the return too: `GET payments/wompi/return`, named
+  `sivarcart.wompi.return`. It is where Wompi sends the shopper once the payment is
+  done, and the application must **not** publish it either
+- the return does not decide whether the payment was approved — the signed webhook does
+  — it only checks that the redirect was not tampered with and takes the shopper back to
+  the order, where the state of the payment is shown
+- Wompi refuses an empty array in the fields it reads as an object (`vigencia`,
+  `infoProducto` and `limitesDeUso` are objects), so the package leaves those empty
+  collections out of the payload of the link
+- the link is built by the `rmirandasv/laravel-wompi` package: it owns the shape of the
+  request, the names the API of Wompi reads and the rules the API enforces. SivarCart
+  only says what the link is about and which addresses of the store it uses
+- the payment forms of the link live in the configuration of the Wompi package
+  (`wompi.payment_link.forms`), with the names of the `FormaPagoEnlace` enum, and at
+  least one of them has to be enabled
+- the link carries the `urlWebhook` of the store: Wompi refuses a link whose
+  `configuracion` has no `urlWebhook` and no `emailsNotificacion`, and without the
+  webhook the store never hears that the shopper paid
+- the path of the webhook is the one the Wompi package declares
+  (`wompi.webhook.path`), so the address that the store gives to Wompi and the route
+  that answers it are always the same one
+- the addresses of the webhook and of the redirect are built with `APP_URL`, so it has to
+  be the public address of the application
 
 ### 9. Move the order
 

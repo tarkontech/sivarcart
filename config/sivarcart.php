@@ -430,15 +430,18 @@ return [
     */
 
     'wompi' => [
-        'enabled' => true,
-
         /*
         | The payment gateway used by the payment methods that do not name one.
         | A module can register another driver on the payment gateway manager.
         */
         'driver' => 'wompi',
 
-        'webhook_path' => 'webhooks/wompi',
+        /*
+        | Where Wompi notifies the store that a transaction was made. When it
+        | is null the URL is built with the URL of the application and the
+        | path of the webhook, que es el que declara el paquete de Wompi.
+        */
+        'webhook_url' => null,
 
         /*
         | Where Wompi sends the shopper back once the payment is done. When it
@@ -447,12 +450,6 @@ return [
         */
         'redirect_path' => 'payments/wompi/return',
         'redirect_url' => null,
-
-        'payment_link' => [
-            'permitir_tarjeta_credito_debito' => true,
-            'permitir_pago_con_punto_agricola' => true,
-            'permitir_pago_en_cuotas_agricola' => false,
-        ],
     ],
 
 ];

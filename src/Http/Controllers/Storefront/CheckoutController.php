@@ -153,10 +153,17 @@ final class CheckoutController
 
         [$paymentLink, $paymentLinkError] = $this->paymentLink($order);
 
+        /*
+        | The flash travels with el mechanism of Inertia and not with the one
+        | of Laravel: el "flash" de la página lo lee Inertia de su propia
+        | clave de sesión, así que un flash de Laravel nunca llega al
+        | navegador y el comprador se queda sin el enlace de pago.
+        */
+        Inertia::flash('payment_link', $paymentLink);
+        Inertia::flash('payment_link_error', $paymentLinkError);
+
         return redirect()
-            ->route('sivarcart.storefront.orders.show', ['order' => $order->uuid])
-            ->with('payment_link', $paymentLink)
-            ->with('payment_link_error', $paymentLinkError);
+            ->route('sivarcart.storefront.orders.show', ['order' => $order->uuid]);
     }
 
     /**

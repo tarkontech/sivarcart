@@ -6,8 +6,6 @@ namespace Tarkontech\SivarCart\Payments;
 
 use Illuminate\Contracts\Container\Container;
 use Rmirandasv\Wompi\Contracts\WompiClientInterface;
-use Rmirandasv\Wompi\DTOs\Requests\PaymentLinkRequestDTO;
-use Rmirandasv\Wompi\WompiClient;
 use Tarkontech\SivarCart\Contracts\PaymentGateway;
 use Tarkontech\SivarCart\Data\PaymentLinkResult;
 use Tarkontech\SivarCart\Models\Order;
@@ -16,12 +14,13 @@ use Tarkontech\SivarCart\Models\Payment;
 /**
  * Creates the Wompi payment link of an order.
  *
+ * The link is built by the package of Wompi, which knows the shape of the
+ * request and the rules that the API of Wompi enforces. This class only says
+ * what the link is about: how much it is, which reference carries it and
+ * which addresses of the store it uses.
+ *
  * The merchant reference of the link is the reference of the payment, so the
  * webhook of Wompi finds the order without guessing.
- *
- * The client of Wompi is only built when a link is created: a store that does
- * not accept payments online can still use the rest of the package without
- * having the credentials of Wompi configured.
  */
 final class WompiPaymentGateway implements PaymentGateway
 {
@@ -35,71 +34,36 @@ final class WompiPaymentGateway implements PaymentGateway
      */
     public function createPaymentLink(Order $order, Payment $payment): PaymentLinkResult
     {
-        /** @var array<string, mixed> $formaPago */
-        $formaPago = config('sivarcart.wompi.payment_link', []);
-
-        $dto = new PaymentLinkRequestDTO(
-            monto: (float) $payment->amount,
-            identificadorEnlaceComercio: $payment->reference,
-            nombreProducto: 'Orden '.$order->order_number,
-            formaPago: $formaPago,
-            configuracion: ['urlRedirect' => $this->redirectUrl()],
-            datosAdicionales: ['order_number' => $order->order_number],
-        );
-
-        $response = $this->clientFor($payment)->createPaymentLink($dto);
-
-        $reference = $response->get('idEnlace');
-        $url = $response->get('urlEnlace') ?? $response->get('urlEnlaceLargo');
+        $link = $this->client($payment)
+            ->paymentLink()
+            ->amount((float) $payment->amount)
+            ->reference($payment->reference)
+            ->productName('Orden '.$order->order_number)
+            ->redirectsTo($this->redirectUrl())
+            ->notifiesTo($this->webhookUrl())
+            ->withData('order_number', $order->order_number)
+            ->create();
 
         return new PaymentLinkResult(
-            reference: is_scalar($reference) ? (string) $reference : '',
-            url: is_string($url) ? $url : null,
-            raw: $response->toArray(),
+            reference: $link->id,
+            url: $link->url,
+            raw: $link->raw,
         );
     }
 
     /**
-     * The client to use, with the credentials of the payment method when it has its own.
+     * The client of Wompi, with the credentials of the payment method.
+     *
+     * The client is built cuando hace falta y no antes: una tienda que no
+     * acepta pagos en línea puede usar el resto del paquete sin tener las
+     * credenciales de Wompi configuradas.
      */
-    private function clientFor(Payment $payment): WompiClientInterface
+    private function client(Payment $payment): WompiClientInterface
     {
-        $credentials = $payment->method?->credentials;
+        /** @var WompiClientInterface $client */
+        $client = $this->container->make(WompiClientInterface::class);
 
-        if (! is_array($credentials)) {
-            return $this->client();
-        }
-
-        $clientId = $credentials['client_id'] ?? null;
-        $clientSecret = $credentials['client_secret'] ?? null;
-
-        if (! is_string($clientId) || ! is_string($clientSecret) || $clientId === '' || $clientSecret === '') {
-            return $this->client();
-        }
-
-        $cacheStore = config('wompi.token_cache.store');
-
-        return new WompiClient(
-            apiUrl: (string) config('wompi.api_url'),
-            authUrl: (string) config('wompi.auth_url'),
-            audience: (string) config('wompi.audience', 'wompi_api'),
-            clientId: $clientId,
-            clientSecret: $clientSecret,
-            timeout: (int) config('wompi.timeout', 30),
-            connectTimeout: (int) config('wompi.connect_timeout', 10),
-            retry: (int) config('wompi.retry', 2),
-            logPayloads: (bool) config('wompi.log_payloads', false),
-            cacheStore: is_string($cacheStore) ? $cacheStore : null,
-            ttlMargin: (int) config('wompi.token_cache.ttl_margin', 60),
-        );
-    }
-
-    /**
-     * The client of the package, built the first time a link is created.
-     */
-    private function client(): WompiClientInterface
-    {
-        return $this->container->make(WompiClientInterface::class);
+        return $client->withCredentialsFrom($payment->method?->credentials);
     }
 
     /**
@@ -115,6 +79,27 @@ final class WompiPaymentGateway implements PaymentGateway
 
         $base = rtrim((string) config('app.url'), '/');
         $path = ltrim((string) config('sivarcart.wompi.redirect_path', 'payments/wompi/return'), '/');
+
+        return $base.'/'.$path;
+    }
+
+    /**
+     * Where Wompi notifies the store that the shopper paid.
+     *
+     * The path is the one the package of Wompi declares, so the address that
+     * the store gives to Wompi and the route that answers it are always the
+     * same one.
+     */
+    private function webhookUrl(): string
+    {
+        $configured = config('sivarcart.wompi.webhook_url');
+
+        if (is_string($configured) && $configured !== '') {
+            return $configured;
+        }
+
+        $base = rtrim((string) config('app.url'), '/');
+        $path = ltrim((string) config('wompi.webhook.path', 'webhooks/wompi'), '/');
 
         return $base.'/'.$path;
     }

@@ -63,7 +63,9 @@ final class CartController
             return back()->withErrors(['variant_id' => $exception->getMessage()]);
         }
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -83,7 +85,9 @@ final class CartController
             return back()->withErrors(['quantity' => $exception->getMessage()]);
         }
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -95,7 +99,9 @@ final class CartController
 
         $this->carts->removeItem($cart, $this->line($cart, $item));
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -111,7 +117,9 @@ final class CartController
             return back()->withErrors(['code' => $exception->getMessage()]);
         }
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -123,7 +131,9 @@ final class CartController
 
         $this->carts->removeCoupon($cart);
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -135,7 +145,9 @@ final class CartController
 
         $this->carts->clear($cart);
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**

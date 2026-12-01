@@ -237,4 +237,10 @@ return [
         'pickup' => 'Recoger en tienda',
     ],
 
+    'wompi' => [
+        'unknown_payment' => 'No encontramos el pedido de este pago. Revisa tus pedidos.',
+        'invalid_redirect' => 'No pudimos verificar el regreso del pago. Revisa el estado de tu pedido.',
+        'no_payment_form' => 'La tienda no habilitó ninguna forma de pago en el enlace de Wompi.',
+    ],
+
 ];

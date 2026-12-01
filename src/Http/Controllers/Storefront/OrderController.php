@@ -38,7 +38,7 @@ final class OrderController
 
         $orders = Order::query()
             ->where('customer_id', $buyer->getKey())
-            ->with(['items', 'payments'])
+            ->with(['items', 'payments.method'])
             ->orderByDesc('placed_at')
             ->orderByDesc('id')
             ->paginate(max(1, min($request->integer('per_page', 15), 100)));
@@ -58,7 +58,7 @@ final class OrderController
      */
     public function show(string $order): Response
     {
-        $model = $this->order($order)->load(['items', 'payments']);
+        $model = $this->order($order)->load(['items', 'payments.method']);
 
         return Inertia::render('Storefront/Orders/Show', [
             'order' => StorefrontPresenter::order($model),
@@ -78,12 +78,13 @@ final class OrderController
             return back()->withErrors(['payment' => $exception->getMessage()]);
         }
 
+        Inertia::flash('payment_link', [
+            'url' => $result->url,
+            'reference' => $result->reference,
+        ]);
+
         return redirect()
-            ->route('sivarcart.storefront.orders.show', ['order' => $model->uuid])
-            ->with('payment_link', [
-                'url' => $result->url,
-                'reference' => $result->reference,
-            ]);
+            ->route('sivarcart.storefront.orders.show', ['order' => $model->uuid]);
     }
 
     /**

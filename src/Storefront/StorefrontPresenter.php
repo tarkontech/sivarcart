@@ -335,6 +335,7 @@ final class StorefrontPresenter
             'status' => $payment->status->value,
             'method_code' => (string) $payment->method_code,
             'reference' => (string) $payment->reference,
+            'is_online' => $payment->method?->isOnline() ?? false,
         ];
     }
 

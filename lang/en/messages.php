@@ -237,4 +237,10 @@ return [
         'pickup' => 'Store pickup',
     ],
 
+    'wompi' => [
+        'unknown_payment' => 'We did not find the order of this payment. Check your orders.',
+        'invalid_redirect' => 'We could not verify the return of the payment. Check the state of your order.',
+        'no_payment_form' => 'The store did not enable any payment form in the Wompi link.',
+    ],
+
 ];

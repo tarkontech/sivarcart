@@ -142,7 +142,9 @@ final class AccountController
     {
         $this->customers->sendPasswordResetLink((string) $request->validated('email'));
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -178,9 +180,10 @@ final class AccountController
                 ->withErrors(['email' => $exception->getMessage()]);
         }
 
+        Inertia::flash('type', 'success');
+
         return redirect()
-            ->route('sivarcart.storefront.account.login')
-            ->with('flash', ['type' => 'success']);
+            ->route('sivarcart.storefront.account.login');
     }
 
     /**
@@ -215,7 +218,9 @@ final class AccountController
             return back()->withErrors(['profile' => $exception->getMessage()]);
         }
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**
@@ -233,7 +238,9 @@ final class AccountController
 
         $this->customers->changePassword($buyer, (string) $request->validated('password'));
 
-        return back()->with('flash', ['type' => 'success']);
+        Inertia::flash('type', 'success');
+
+        return back();
     }
 
     /**

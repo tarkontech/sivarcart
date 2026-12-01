@@ -183,3 +183,119 @@ it('creates the payment link with Wompi', function () {
             && $request['monto'] === 25.5;
     });
 });
+
+it('sends the payment forms and the notification Wompi asks for', function () {
+    config([
+        'wompi.client_id' => 'client-de-prueba',
+        'wompi.client_secret' => 'secreto-de-prueba',
+        'wompi.token_cache.store' => 'array',
+    ]);
+
+    Http::fake([
+        'id.wompi.sv/connect/token' => Http::response([
+            'access_token' => 'token-de-prueba',
+            'expires_in' => 3600,
+        ]),
+        'api.wompi.sv/EnlacePago' => Http::response([
+            'idEnlace' => '9999',
+            'urlEnlace' => 'https://pay.wompi.sv/l/9999',
+        ], 201),
+    ]);
+
+    $method = PaymentMethod::factory()->wompi()->create();
+    $scenario = CheckoutScenario::buyer(paymentMethodCode: $method->code);
+    $order = app(OrderService::class)->place($scenario->cart, $scenario->data);
+
+    app(StartPayment::class)->execute($order);
+
+    Http::assertSent(function (Request $request) use ($order): bool {
+        if (! str_contains($request->url(), 'EnlacePago')) {
+            return false;
+        }
+
+        $payload = $request->data();
+
+        // La forma del enlace la decide el paquete de Wompi: aqui solo se
+        // comprueba que el enlace lleva lo que la tienda necesita.
+        expect($payload['formaPago'])->toHaveKey('PermitirTarjetaCreditoDebido')
+            ->and($payload['formaPago']['PermitirTarjetaCreditoDebido'])->toBeTrue();
+
+        // El enlace necesita avisarle a la tienda, o la tienda nunca se entera
+        // de que el comprador pagó.
+        expect($payload['configuracion'])->toHaveKey('urlRedirect')
+            ->and($payload['configuracion'])->toHaveKey('urlWebhook')
+            ->and($payload['configuracion']['urlWebhook'])->toBe(
+                rtrim((string) config('app.url'), '/').'/webhooks/wompi',
+            );
+
+        expect($payload['datosAdicionales'])->toBe(['order_number' => $order->order_number]);
+
+        return true;
+    });
+});
+
+it('refuses to create a link when the store enabled no payment form', function () {
+    config([
+        'wompi.client_id' => 'client-de-prueba',
+        'wompi.client_secret' => 'secreto-de-prueba',
+        'wompi.token_cache.store' => 'array',
+        'wompi.payment_link.forms' => [],
+    ]);
+
+    Http::fake([
+        'id.wompi.sv/connect/token' => Http::response([
+            'access_token' => 'token-de-prueba',
+            'expires_in' => 3600,
+        ]),
+        'api.wompi.sv/EnlacePago' => Http::response([
+            'idEnlace' => '9999',
+            'urlEnlace' => 'https://pay.wompi.sv/l/9999',
+        ], 201),
+    ]);
+
+    $method = PaymentMethod::factory()->wompi()->create();
+    $scenario = CheckoutScenario::buyer(paymentMethodCode: $method->code);
+    $order = app(OrderService::class)->place($scenario->cart, $scenario->data);
+
+    expect(fn () => app(StartPayment::class)->execute($order))
+        ->toThrow(PaymentGatewayFailed::class);
+
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'EnlacePago'));
+});
+
+it('does not send the empty collections that Wompi refuses', function () {
+    config([
+        'wompi.client_id' => 'client-de-prueba',
+        'wompi.client_secret' => 'secreto-de-prueba',
+        'wompi.token_cache.store' => 'array',
+    ]);
+
+    Http::fake([
+        'id.wompi.sv/connect/token' => Http::response([
+            'access_token' => 'token-de-prueba',
+            'expires_in' => 3600,
+        ]),
+        'api.wompi.sv/EnlacePago' => Http::response([
+            'idEnlace' => '9999',
+            'urlEnlace' => 'https://pay.wompi.sv/l/9999',
+        ], 201),
+    ]);
+
+    $method = PaymentMethod::factory()->wompi()->create();
+    $scenario = CheckoutScenario::buyer(paymentMethodCode: $method->code);
+    $order = app(OrderService::class)->place($scenario->cart, $scenario->data);
+
+    app(StartPayment::class)->execute($order);
+
+    Http::assertSent(function (Request $request): bool {
+        if (! str_contains($request->url(), 'EnlacePago')) {
+            return false;
+        }
+
+        $payload = $request->data();
+
+        return ! array_key_exists('vigencia', $payload)
+            && ! array_key_exists('infoProducto', $payload)
+            && ! array_key_exists('limitesDeUso', $payload);
+    });
+});

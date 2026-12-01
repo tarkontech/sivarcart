@@ -122,6 +122,16 @@ abstract class TestCase extends Orchestra
         // not exist.
         $app['config']->set('cache.default', 'array');
 
+        /*
+        | The session of the tests lives in memory. The skeleton of Testbench
+        | asks for the "cookie" driver, and that driver reads the session of
+        | the cookie of a request that does not exist when the session is
+        | opened outside of a request: the assertions that read the session
+        | break. The skeleton is purged by the build, so the suite cannot
+        | depend on the file that holds the driver either.
+        */
+        $app['config']->set('session.driver', 'array');
+
         // The package does not own the users: the staff of the store are the
         // users of the host application. The tests play the role of that
         // application, so they point the "users" provider at the model of the

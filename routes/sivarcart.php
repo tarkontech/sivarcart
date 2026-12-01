@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Tarkontech\SivarCart\Http\Controllers\WompiReturnController;
 use Tarkontech\SivarCart\Http\Controllers\WompiWebhookController;
 
 /*
@@ -21,8 +22,28 @@ use Tarkontech\SivarCart\Http\Controllers\WompiWebhookController;
 */
 
 Route::post(
-    (string) config('sivarcart.wompi.webhook_path', 'webhooks/wompi'),
+    (string) config('wompi.webhook.path', 'webhooks/wompi'),
     WompiWebhookController::class,
 )
     ->name('sivarcart.wompi.webhook')
     ->middleware(['wompi.webhook']);
+
+/*
+|--------------------------------------------------------------------------
+| Wompi Return
+|--------------------------------------------------------------------------
+|
+| Wompi sends the shopper back to this route once the payment is done. The
+| link of the payment carries the address, so the route answers the path
+| that the "sivarcart.wompi.redirect_path" of the configuration names.
+|
+| The route is open, because the shopper is the one who pays: the payment
+| that the redirect names is found by its reference, and the order it
+| belongs to is only shown to the buyer that placed it.
+|
+*/
+
+Route::get(
+    (string) config('sivarcart.wompi.redirect_path', 'payments/wompi/return'),
+    WompiReturnController::class,
+)->name('sivarcart.wompi.return');
