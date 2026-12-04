@@ -1330,6 +1330,14 @@ El panel es una aplicación de **Inertia y React**: sus pantallas son componente
 hoja de estilo es **Tailwind 4** con el sistema de diseño de **shadcn/ui** sobre Base UI, y su
 código está escrito en TypeScript.
 
+La navegación del panel vive en una **barra lateral**: la de shadcn/ui, con su proveedor, su
+riel y sus grupos, escrita sobre Base UI como el resto del panel. En una pantalla ancha el
+personal puede plegarla hasta quedar solo en los iconos —con el botón de la cabecera o con
+`Ctrl+B`/`Cmd+B`— y el panel la recuerda como la dejó, porque el estado vive en una cookie.
+En una pantalla angosta la navegación es un cajón que se abre sobre el contenido. Los grupos
+y los iconos de las páginas los manda el servidor, así que el personal ve solo las páginas que
+su permiso deja ver, cada una en su grupo y con su icono.
+
 El panel habla español: el [idioma del frontend](#el-idioma-del-frontend) cuenta cómo lo
 decide el paquete.
 
@@ -1340,7 +1348,7 @@ decide el paquete.
 El panel **no autentica a nadie**: usa los usuarios, el guard y la sesión de la aplicación. La
 pantalla de entrada del panel es solo la pantalla de ese guard.
 
-El panel **sí cierra la sesión**: el botón de la cabecera del personal manda a
+El panel **sí cierra la sesión**: el menú del personal, en el pie de la barra lateral, manda a
 `POST sivarcart/admin/logout`, que cierra el guard de la aplicación y devuelve al personal a la
 pantalla de entrada —la del panel o la de tu aplicación, según `admin.login`—. Es un `POST` y no
 un `GET`, así que un enlace que un tercero te mande no puede cerrar tu sesión. La sesión cambia
@@ -1411,13 +1419,18 @@ use Tarkontech\SivarCart\Facades\SivarCart;
 SivarCart::admin()->page(
     key: 'quick-view',
     label: 'Vista rápida',
+    icon: 'shopping-bag',           // el nombre del icono, de lucide
+    group: 'sivarcart::admin.groups.store',
     permission: 'orders.view',
     component: 'Admin/QuickView',   // el nombre del componente de React
 );
 ```
 
 La página queda en `/sivarcart/admin/quick-view` y el enlace aparece en la barra lateral. El
-componente es el **nombre** del componente, el mismo que resuelve el bundle del panel.
+componente es el **nombre** del componente, el mismo que resuelve el bundle del panel. El
+`group` es el texto del grupo —o la clave de una traducción, si el grupo lo pone el paquete—
+y el `icon` es el nombre de un icono de lucide; un icono que el panel no conoce muestra el
+del tablero, así que una página de la aplicación nunca rompe la navegación.
 
 Si lo que quieres es una ruta de tu aplicación, pasa la ruta y el paquete solo pone el enlace:
 

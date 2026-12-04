@@ -40,6 +40,49 @@ it('gives every page of the package a permission', function () {
         ->and($panel->find('roles')?->permission)->toBe('roles.view');
 });
 
+it('keeps the pages of a group together and in the order of the package', function () {
+    $panel = app(AdminPanel::class);
+
+    $keys = array_map(fn ($page): string => $page->key, $panel->pages());
+
+    expect($keys)->toBe([
+        'dashboard',
+        'orders',
+        'customers',
+        'products',
+        'categories',
+        'brands',
+        'shipping-methods',
+        'payment-methods',
+        'settings',
+        'roles',
+        'staff',
+    ]);
+});
+
+it('gives every page of the package the group and the icon of the navigation', function () {
+    $panel = app(AdminPanel::class);
+
+    expect($panel->find('dashboard')?->group)->toBeNull()
+        ->and($panel->find('dashboard')?->icon)->toBe('layout-dashboard')
+        ->and($panel->find('orders')?->group)->toBe('sivarcart::admin.groups.store')
+        ->and($panel->find('products')?->group)->toBe('sivarcart::admin.groups.catalog')
+        ->and($panel->find('settings')?->group)->toBe('sivarcart::admin.groups.configuration');
+});
+
+it('lets the application register a page with its own group', function () {
+    $panel = app(AdminPanel::class);
+
+    $panel->page(
+        key: 'quick-view',
+        label: 'Vista rápida',
+        group: 'Mi tienda',
+        component: 'Admin/QuickView',
+    );
+
+    expect($panel->find('quick-view')?->group)->toBe('Mi tienda');
+});
+
 it('lets the application register a page of its own', function () {
     $panel = app(AdminPanel::class);
 

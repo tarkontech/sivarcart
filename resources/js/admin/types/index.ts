@@ -570,6 +570,16 @@ export interface PanelText {
         light: string
         dark: string
     }
+    sidebar: {
+        menu: string
+        toggle: string
+        close: string
+    }
+    groups: {
+        store: string
+        catalog: string
+        configuration: string
+    }
 }
 
 /** The props the panel shares with every page. */

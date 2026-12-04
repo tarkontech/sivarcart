@@ -114,10 +114,25 @@ class AdminPanel
     {
         $pages = array_values($this->pages);
 
+        /*
+        | Every group of the navigation keeps the position of the first page
+        | of the group, so the groups appear in the order the package declares
+        | them and the pages of a group stay together.
+        */
+        $positions = [];
+
+        foreach ($pages as $page) {
+            $group = $page->group ?? '';
+
+            if (! array_key_exists($group, $positions) || $page->order < $positions[$group]) {
+                $positions[$group] = $page->order;
+            }
+        }
+
         usort(
             $pages,
-            fn (AdminPage $left, AdminPage $right): int => [$left->group ?? '', $left->order, $left->key]
-                <=> [$right->group ?? '', $right->order, $right->key],
+            fn (AdminPage $left, AdminPage $right): int => [$positions[$left->group ?? ''], $left->order, $left->key]
+                <=> [$positions[$right->group ?? ''], $right->order, $right->key],
         );
 
         return $pages;

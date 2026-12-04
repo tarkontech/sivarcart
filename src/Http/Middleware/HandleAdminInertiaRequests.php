@@ -209,12 +209,32 @@ final class HandleAdminInertiaRequests extends Middleware
                 'label' => (string) trans($page->label, [], Language::LOCALE),
                 'icon' => $page->icon,
                 'url' => $page->url(),
-                'group' => $page->group,
+                'group' => $this->group($page->group),
                 'active' => $page->key === $current,
             ];
         }
 
         return $nav;
+    }
+
+    /**
+     * The group of a page of the navigation.
+     *
+     * The group of a page of the package is the key of its translation, so
+     * the panel speaks Spanish. The group of a page the application registers
+     * is the text it wants.
+     */
+    private function group(?string $group): ?string
+    {
+        if ($group === null) {
+            return null;
+        }
+
+        if (! str_contains($group, '::')) {
+            return $group;
+        }
+
+        return (string) trans($group, [], Language::LOCALE);
     }
 
     /**

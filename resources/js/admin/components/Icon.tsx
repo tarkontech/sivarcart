@@ -1,9 +1,14 @@
 import {
+    Award,
+    CreditCard,
     LayoutDashboard,
     Package,
     Settings,
     Shield,
     ShoppingBag,
+    Tags,
+    Truck,
+    UserCog,
     Users,
     type LucideIcon,
 } from 'lucide-react'
@@ -22,9 +27,14 @@ const icons: Record<string, LucideIcon> = {
     'layout-dashboard': LayoutDashboard,
     'shopping-bag': ShoppingBag,
     package: Package,
+    tags: Tags,
+    award: Award,
+    truck: Truck,
+    'credit-card': CreditCard,
     users: Users,
     settings: Settings,
     shield: Shield,
+    'user-cog': UserCog,
 }
 
 /**

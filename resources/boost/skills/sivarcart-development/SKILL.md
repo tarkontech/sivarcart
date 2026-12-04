@@ -116,8 +116,8 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
   The panel hides the buttons the staff cannot use, and the routes refuse them anyway
 - **taking a member of the staff off does not delete the user of the application**: it takes the
   roles of the store away, so they stop seeing the panel. The users belong to the application
-- **the staff close the session of the panel with \`POST sivarcart/admin/logout\`**: the button in
-  the header of the panel closes the guard of the application and sends the staff back to the
+- **the staff close the session of the panel with \`POST sivarcart/admin/logout\`**: the menu of
+  the staff, in the footer of the sidebar, closes the guard of the application and sends the staff back to the
   sign in screen —the one of the panel or the one of the application, according to
   \`admin.login\`. It is a \`POST\` and not a \`GET\`, so a link a third party sends cannot sign
   them out, and the session of the application is kept alive: the shoppers of the store share it
@@ -125,6 +125,14 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
 - the panel is an **Inertia and React** application: its screens are components of React written
   in TypeScript, and it has its own root view and its own middleware, so an application that
   already has an Inertia of its own keeps it untouched
+- **the navigation of the panel is a sidebar of shadcn/ui over Base UI**: the component is
+  `components/ui/sidebar.tsx` and the navigation of the store is `components/PanelSidebar.tsx`.
+  It has the provider, the rail and the groups, it folds into its icons on a wide screen —with
+  the button of the header or with \`Ctrl+B\`/\`Cmd+B\`—, the state of the fold lives in a cookie, and
+  on a narrow screen it is a drawer that opens over the content
+- **the navigation comes from the server, grouped and with icons**: every page of the panel
+  belongs to a group (\`Tienda\`, \`Catálogo\`, \`Configuración\`) and the group and the icon travel in
+  the nav of the props, so a page the application registers appears in its group with its icon
 - **the panel does not ask the application for Node**: the bundle travels with the package
   already compiled and the package serves it, so the merchant installs the package and the panel
   is there. If the merchant compiles a bundle of its own, **theirs wins**

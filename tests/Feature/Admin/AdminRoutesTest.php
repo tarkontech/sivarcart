@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tarkontech\SivarCart\Admin\AdminBundle;
+use Tarkontech\SivarCart\Admin\AdminPanel;
 use Tarkontech\SivarCart\Models\StoreRole;
 use Tarkontech\SivarCart\Tests\Fixtures\PlainUser;
 use Workbench\App\Models\User;
@@ -144,6 +145,48 @@ it('shows the navigation of the panel in Spanish', function () {
             ->component('Admin/Dashboard')
             ->has('nav', 11)
             ->where('nav.1.label', 'Pedidos'),
+        );
+});
+
+it('shows the groups of the navigation in Spanish', function () {
+    $user = User::factory()->create();
+
+    $user->assignStoreRole(StoreRole::factory()->create(['permissions' => ['*']]));
+
+    $this->actingAs($user);
+
+    $this->get('/sivarcart/admin/dashboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard')
+            ->where('nav.0.group', null)
+            ->where('nav.1.group', 'Tienda')
+            ->where('nav.2.group', 'Tienda')
+            ->where('nav.3.group', 'Catálogo')
+            ->where('nav.8.group', 'Configuración'),
+        );
+});
+
+it('keeps the group of a page the application registers', function () {
+    app(AdminPanel::class)->page(
+        key: 'quick-view',
+        label: 'Vista rápida',
+        group: 'Mi tienda',
+        component: 'Admin/QuickView',
+    );
+
+    $user = User::factory()->create();
+
+    $user->assignStoreRole(StoreRole::factory()->create(['permissions' => ['*']]));
+
+    $this->actingAs($user);
+
+    $this->get('/sivarcart/admin/dashboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('nav', 12)
+            ->where('nav.11.label', 'Vista rápida')
+            ->where('nav.11.group', 'Mi tienda'),
         );
 });
 

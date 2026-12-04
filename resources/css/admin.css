@@ -57,6 +57,7 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+    --color-overlay: var(--overlay);
 
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -67,6 +68,16 @@
 
 :root {
     --radius: 0.5rem;
+
+    /*
+    | The width of the navigation of the panel. The sidebar can be folded into
+    | its icons, and on a narrow screen it becomes a drawer of its own width.
+    | They are tokens, so the merchant changes them without compiling
+    | anything.
+    */
+    --sidebar-width: 16rem;
+    --sidebar-width-icon: 3rem;
+    --sidebar-width-mobile: 18rem;
 
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -105,6 +116,7 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+    --overlay: oklch(0 0 0 / 50%);
 }
 
 .dark {
@@ -145,6 +157,7 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 12%);
     --sidebar-ring: oklch(0.556 0 0);
+    --overlay: oklch(0 0 0 / 60%);
 }
 
 @layer base {
@@ -159,4 +172,81 @@
         color: var(--foreground);
         font-family: var(--font-sans);
     }
+}
+
+/*
+| Las barras de scroll del panel.
+|
+| La barra de scroll del sistema es gruesa y le roba la mirada al contenido, así
+| que el panel dibuja la suya: delgada y del color del borde. La de la barra
+| lateral espera a que el personal la recorra, porque la navegación no es lo que
+| el personal vino a mirar.
+*/
+
+body,
+[data-slot='select-content'],
+[data-slot='table-container'] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+body::-webkit-scrollbar,
+[data-slot='select-content']::-webkit-scrollbar,
+[data-slot='table-container']::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body::-webkit-scrollbar-track,
+[data-slot='select-content']::-webkit-scrollbar-track,
+[data-slot='table-container']::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body::-webkit-scrollbar-thumb,
+[data-slot='select-content']::-webkit-scrollbar-thumb,
+[data-slot='table-container']::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+    background-color: var(--border);
+}
+
+body::-webkit-scrollbar-thumb:hover,
+[data-slot='select-content']::-webkit-scrollbar-thumb:hover,
+[data-slot='table-container']::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+}
+
+[data-sidebar='content'] {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+[data-sidebar='content']:hover,
+[data-sidebar='content']:focus-within {
+    scrollbar-color: var(--sidebar-border) transparent;
+}
+
+[data-sidebar='content']::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+[data-sidebar='content']::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+[data-sidebar='content']::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: transparent;
+}
+
+[data-sidebar='content']:hover::-webkit-scrollbar-thumb,
+[data-sidebar='content']:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--sidebar-border);
+}
+
+[data-sidebar='content']::-webkit-scrollbar-thumb:hover {
+    background-color: var(--sidebar-foreground);
 }

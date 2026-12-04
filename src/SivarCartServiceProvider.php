@@ -473,6 +473,7 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'dashboard',
             label: 'sivarcart::admin.dashboard.title',
+            icon: 'layout-dashboard',
             component: 'Admin/Dashboard',
             props: new DashboardProps,
             order: 10,
@@ -481,6 +482,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'orders',
             label: 'sivarcart::admin.orders.title',
+            icon: 'shopping-bag',
+            group: 'sivarcart::admin.groups.store',
             component: 'Admin/Orders/Index',
             props: new OrdersIndexProps,
             permission: 'orders.view',
@@ -490,6 +493,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'products',
             label: 'sivarcart::admin.products.title',
+            icon: 'package',
+            group: 'sivarcart::admin.groups.catalog',
             component: 'Admin/Products/Index',
             props: new ProductsIndexProps,
             permission: 'catalog.view',
@@ -499,6 +504,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'categories',
             label: 'sivarcart::admin.categories.title',
+            icon: 'tags',
+            group: 'sivarcart::admin.groups.catalog',
             component: 'Admin/Categories/Index',
             props: new CategoriesIndexProps,
             permission: 'catalog.view',
@@ -508,6 +515,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'brands',
             label: 'sivarcart::admin.brands.title',
+            icon: 'award',
+            group: 'sivarcart::admin.groups.catalog',
             component: 'Admin/Brands/Index',
             props: new BrandsIndexProps,
             permission: 'catalog.view',
@@ -517,6 +526,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'shipping-methods',
             label: 'sivarcart::admin.shipping_methods.title',
+            icon: 'truck',
+            group: 'sivarcart::admin.groups.catalog',
             component: 'Admin/ShippingMethods/Index',
             props: new ShippingMethodsIndexProps,
             permission: 'catalog.view',
@@ -526,6 +537,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'payment-methods',
             label: 'sivarcart::admin.payment_methods.title',
+            icon: 'credit-card',
+            group: 'sivarcart::admin.groups.catalog',
             component: 'Admin/PaymentMethods/Index',
             props: new PaymentMethodsIndexProps,
             permission: 'catalog.view',
@@ -535,6 +548,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'customers',
             label: 'sivarcart::admin.customers.title',
+            icon: 'users',
+            group: 'sivarcart::admin.groups.store',
             component: 'Admin/Customers/Index',
             props: new CustomersIndexProps,
             permission: 'customers.view',
@@ -544,6 +559,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'settings',
             label: 'sivarcart::admin.settings.title',
+            icon: 'settings',
+            group: 'sivarcart::admin.groups.configuration',
             component: 'Admin/Settings/Index',
             props: new SettingsIndexProps,
             permission: 'settings.view',
@@ -553,6 +570,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'roles',
             label: 'sivarcart::admin.roles.title',
+            icon: 'shield',
+            group: 'sivarcart::admin.groups.configuration',
             component: 'Admin/Roles/Index',
             props: new RolesIndexProps,
             permission: 'roles.view',
@@ -562,6 +581,8 @@ class SivarCartServiceProvider extends ServiceProvider
         $panel->page(
             key: 'staff',
             label: 'sivarcart::admin.staff.title',
+            icon: 'user-cog',
+            group: 'sivarcart::admin.groups.configuration',
             component: 'Admin/Staff/Index',
             props: new StaffIndexProps,
             permission: 'staff.view',

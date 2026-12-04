@@ -2,6 +2,27 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### El panel tiene barra lateral
+
+- **la navegación vive en una barra lateral**: la de shadcn/ui, con su proveedor, su riel y sus
+  grupos, escrita sobre Base UI como el resto del panel
+- **la barra lateral se pliega hasta quedar en los iconos**: el botón de la cabecera —o
+  `Ctrl+B`/`Cmd+B`— la dobla, y el personal la encuentra como la dejó, porque el estado del
+  pliegue vive en una cookie
+- **en una pantalla angosta la navegación es un cajón**: la barra lateral se vuelve un drawer
+  que se abre sobre el contenido del panel
+- **la navegación llega del servidor y llega agrupada**: cada página del panel pertenece a un
+  grupo —Tienda, Catálogo, Configuración— y el personal ve solo las páginas que su permiso
+  deja ver
+- **cada página trae su icono**: el nombre del icono viaja del servidor, así que una página
+  que registra la aplicación aparece con el suyo sin tocar el paquete
+- **la barra de scroll es del panel y no del sistema**: delgada y del color del borde, y la de
+  la barra lateral solo aparece cuando el personal pasa el cursor por encima o la recorre
+- **el personal del panel vive en un menú desplegable**: el pie de la barra lateral muestra
+  solo el avatar y el nombre, y el desplegable —que se abre hacia arriba— enseña el nombre
+  con el rol, una línea de separación y el ítem de cerrar la sesión, que sigue mandando a
+  `POST sivarcart/admin/logout`
+
 ### El panel cierra la sesión
 
 - **el personal tiene un botón para cerrar la sesión**: la cabecera del panel lo muestra junto al

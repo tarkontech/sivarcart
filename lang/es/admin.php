@@ -344,4 +344,16 @@ return [
         'dark' => 'Tema oscuro',
     ],
 
+    'sidebar' => [
+        'menu' => 'Menú',
+        'toggle' => 'Mostrar u ocultar el menú',
+        'close' => 'Cerrar el menú',
+    ],
+
+    'groups' => [
+        'store' => 'Tienda',
+        'catalog' => 'Catálogo',
+        'configuration' => 'Configuración',
+    ],
+
 ];

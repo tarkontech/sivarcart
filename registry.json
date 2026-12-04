@@ -244,6 +244,86 @@
             ]
         },
         {
+            "name": "dropdown-menu",
+            "type": "registry:ui",
+            "title": "Dropdown Menu",
+            "description": "El componente dropdown-menu del panel de SivarCart, con tokens semanticos.",
+            "dependencies": [
+                "@base-ui/react",
+                "class-variance-authority",
+                "clsx",
+                "lucide-react",
+                "tailwind-merge"
+            ],
+            "files": [
+                {
+                    "path": "resources/js/admin/components/ui/dropdown-menu.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/dropdown-menu.tsx"
+                }
+            ]
+        },
+        {
+            "name": "sidebar",
+            "type": "registry:ui",
+            "title": "Sidebar",
+            "description": "El componente sidebar del panel de SivarCart, con tokens semanticos.",
+            "dependencies": [
+                "@base-ui/react",
+                "class-variance-authority",
+                "clsx",
+                "lucide-react",
+                "tailwind-merge"
+            ],
+            "files": [
+                {
+                    "path": "resources/js/admin/components/ui/sidebar.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/sidebar.tsx"
+                }
+            ]
+        },
+        {
+            "name": "sheet",
+            "type": "registry:ui",
+            "title": "Sheet",
+            "description": "El componente sheet del panel de SivarCart, con tokens semanticos.",
+            "dependencies": [
+                "@base-ui/react",
+                "class-variance-authority",
+                "clsx",
+                "lucide-react",
+                "tailwind-merge"
+            ],
+            "files": [
+                {
+                    "path": "resources/js/admin/components/ui/sheet.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/sheet.tsx"
+                }
+            ]
+        },
+        {
+            "name": "tooltip",
+            "type": "registry:ui",
+            "title": "Tooltip",
+            "description": "El componente tooltip del panel de SivarCart, con tokens semanticos.",
+            "dependencies": [
+                "@base-ui/react",
+                "class-variance-authority",
+                "clsx",
+                "lucide-react",
+                "tailwind-merge"
+            ],
+            "files": [
+                {
+                    "path": "resources/js/admin/components/ui/tooltip.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/tooltip.tsx"
+                }
+            ]
+        },
+        {
             "name": "admin",
             "type": "registry:base",
             "title": "El panel de administracion de SivarCart",
@@ -366,11 +446,6 @@
                     "path": "resources/js/admin/components/Flash.tsx",
                     "type": "registry:component",
                     "target": "resources/js/sivarcart/components/Flash.tsx"
-                },
-                {
-                    "path": "resources/js/admin/components/NavLink.tsx",
-                    "type": "registry:component",
-                    "target": "resources/js/sivarcart/components/NavLink.tsx"
                 },
                 {
                     "path": "resources/js/admin/components/PageHeader.tsx",
@@ -546,6 +621,36 @@
                     "path": "resources/js/admin/components/LinkButton.tsx",
                     "type": "registry:component",
                     "target": "resources/js/sivarcart/components/LinkButton.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/PanelSidebar.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/PanelSidebar.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/ui/dropdown-menu.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/dropdown-menu.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/ui/sidebar.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/sidebar.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/ui/sheet.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/sheet.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/ui/tooltip.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/tooltip.tsx"
+                },
+                {
+                    "path": "resources/js/admin/hooks/use-mobile.ts",
+                    "type": "registry:lib",
+                    "target": "resources/js/sivarcart/hooks/use-mobile.ts"
                 }
             ]
         },
