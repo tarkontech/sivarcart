@@ -1,9 +1,11 @@
 import { usePage } from '@inertiajs/react'
+import { LogOut } from 'lucide-react'
 import type * as React from 'react'
 
 import { Flash } from '@/components/Flash'
 import { NavLink } from '@/components/NavLink'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import type { PanelSharedProps } from '@/types'
 
@@ -14,7 +16,7 @@ import type { PanelSharedProps } from '@/types'
  * staff is allowed to see.
  */
 export function PanelLayout({ children }: { children: React.ReactNode }) {
-    const { nav, store, user, text } = usePage<PanelSharedProps>().props
+    const { nav, store, user, text, logout } = usePage<PanelSharedProps>().props
 
     return (
         <div className="flex min-h-screen bg-background text-foreground">
@@ -51,6 +53,20 @@ export function PanelLayout({ children }: { children: React.ReactNode }) {
                                 </span>
                             ) : null}
                         </div>
+
+                        <form method="POST" action={logout}>
+                            <input type="hidden" name="_token" value={csrfToken()} />
+
+                            <Button
+                                type="submit"
+                                variant="ghost"
+                                size="icon"
+                                title={text.session.logout}
+                                aria-label={text.session.logout}
+                            >
+                                <LogOut />
+                            </Button>
+                        </form>
                     </div>
                 </header>
 
@@ -60,5 +76,17 @@ export function PanelLayout({ children }: { children: React.ReactNode }) {
                 </main>
             </div>
         </div>
+    )
+}
+
+/**
+ * The token of the CSRF of the page.
+ *
+ * The panel closes the session with a form, because the route that signs the
+ * staff out is a POST: a link that a third party sends cannot sign them out.
+ */
+function csrfToken(): string {
+    return (
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? ''
     )
 }

@@ -2,6 +2,19 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### El panel cierra la sesión
+
+- **el personal tiene un botón para cerrar la sesión**: la cabecera del panel lo muestra junto al
+  nombre y a los roles, y manda a `POST sivarcart/admin/logout`
+- **cierra el guard de la aplicación**: el panel no tiene usuarios propios, así que cierra la
+  sesión del guard que lo dejó entrar y devuelve al personal a la pantalla de entrada —la del
+  panel o la de la aplicación, según `admin.login`
+- **es un POST y no un GET**: un enlace que un tercero mande no puede cerrar la sesión del
+  personal
+- **la sesión de la tienda no se tira**: cambia de identificador y renueva el token del CSRF, pero
+  los compradores de la tienda la comparten con el personal, así que cerrar el panel no cierra la
+  tienda
+
 ### El comprobante de una transferencia bancaria
 
 - **el comprador sube el comprobante desde su pedido**: la tienda le muestra las instrucciones

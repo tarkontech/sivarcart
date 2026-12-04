@@ -552,6 +552,9 @@ export interface PanelText {
         remember: string
         submit: string
     }
+    session: {
+        logout: string
+    }
     setup: {
         title: string
         body: string
@@ -579,4 +582,5 @@ export interface PanelSharedProps {
     current: string | null
     locale: string
     text: PanelText
+    logout: string
 }

@@ -51,6 +51,7 @@ final class HandleAdminInertiaRequests extends Middleware
         'current',
         'locale',
         'text',
+        'logout',
     ];
 
     /**
@@ -87,7 +88,20 @@ final class HandleAdminInertiaRequests extends Middleware
             'current' => $this->current($request),
             'locale' => Language::LOCALE,
             'text' => $this->text(),
+            'logout' => $this->logout(),
         ];
+    }
+
+    /**
+     * The address where the staff of the store closes the session.
+     *
+     * The panel does not sign the staff out from the browser: it sends them
+     * to the route of the package that does it, and the route knows the guard
+     * of the application.
+     */
+    private function logout(): string
+    {
+        return route('sivarcart.admin.logout');
     }
 
     /**

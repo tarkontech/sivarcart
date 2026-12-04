@@ -322,6 +322,10 @@ return [
         'failed' => 'Esas credenciales no coinciden con ningún usuario.',
     ],
 
+    'session' => [
+        'logout' => 'Cerrar sesión',
+    ],
+
     'setup' => [
         'title' => 'Falta un paso',
         'body' => 'Los roles del personal de la tienda viven en los usuarios de la aplicación, así que el modelo del usuario tiene que llevar el trait de los roles.',

@@ -116,6 +116,12 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
   The panel hides the buttons the staff cannot use, and the routes refuse them anyway
 - **taking a member of the staff off does not delete the user of the application**: it takes the
   roles of the store away, so they stop seeing the panel. The users belong to the application
+- **the staff close the session of the panel with \`POST sivarcart/admin/logout\`**: the button in
+  the header of the panel closes the guard of the application and sends the staff back to the
+  sign in screen —the one of the panel or the one of the application, according to
+  \`admin.login\`. It is a \`POST\` and not a \`GET\`, so a link a third party sends cannot sign
+  them out, and the session of the application is kept alive: the shoppers of the store share it
+  with the staff
 - the panel is an **Inertia and React** application: its screens are components of React written
   in TypeScript, and it has its own root view and its own middleware, so an application that
   already has an Inertia of its own keeps it untouched

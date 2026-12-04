@@ -1340,6 +1340,13 @@ decide el paquete.
 El panel **no autentica a nadie**: usa los usuarios, el guard y la sesión de la aplicación. La
 pantalla de entrada del panel es solo la pantalla de ese guard.
 
+El panel **sí cierra la sesión**: el botón de la cabecera del personal manda a
+`POST sivarcart/admin/logout`, que cierra el guard de la aplicación y devuelve al personal a la
+pantalla de entrada —la del panel o la de tu aplicación, según `admin.login`—. Es un `POST` y no
+un `GET`, así que un enlace que un tercero te mande no puede cerrar tu sesión. La sesión cambia
+de identificador pero no se tira: los compradores de la tienda la comparten con el personal, así
+que cerrar el panel no cierra la tienda.
+
 > **El modelo del usuario tiene que llevar el trait de los roles.** Sin
 > `HasStoreRoles` el panel no sabe qué permisos tiene el personal, así que manda a su pantalla
 > de instalación, que explica qué hacer.

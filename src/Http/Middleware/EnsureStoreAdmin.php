@@ -7,6 +7,7 @@ namespace Tarkontech\SivarCart\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth as AuthFacade;
+use Tarkontech\SivarCart\Support\AdminLogin;
 use Tarkontech\SivarCart\Support\Auth;
 
 /**
@@ -34,7 +35,7 @@ final class EnsureStoreAdmin
                 abort(401, 'No has iniciado sesión.');
             }
 
-            return redirect()->guest($this->loginUrl());
+            return redirect()->guest(AdminLogin::url());
         }
 
         if (! method_exists($user, 'hasStorePermission')) {
@@ -46,23 +47,5 @@ final class EnsureStoreAdmin
         }
 
         return $next($request);
-    }
-
-    /**
-     * Where the staff that are not signed in are sent.
-     */
-    private function loginUrl(): string
-    {
-        $route = config('sivarcart.admin.login.route');
-
-        if (is_string($route) && $route !== '') {
-            return route($route);
-        }
-
-        if (! (bool) config('sivarcart.admin.login.enabled', true)) {
-            return url('/');
-        }
-
-        return route('sivarcart.admin.login');
     }
 }

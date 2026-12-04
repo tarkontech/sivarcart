@@ -9,6 +9,7 @@ use Tarkontech\SivarCart\Http\Controllers\Admin\BrandController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\BrandMediaController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\CategoryController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\LoginController;
+use Tarkontech\SivarCart\Http\Controllers\Admin\LogoutController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderPaymentController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderRefundController;
@@ -91,6 +92,13 @@ Route::prefix($prefix)->middleware(array_merge($web, ['sivarcart.admin', HandleA
     Route::get('/', [AdminPageController::class, 'index'])
         ->defaults('page', 'dashboard')
         ->name('sivarcart.admin.index');
+
+    /*
+    | The staff of the store closes the session of the panel with a POST and
+    | not with a GET: a link that a third party sends cannot sign them out.
+    */
+    Route::post('logout', [LogoutController::class, 'store'])
+        ->name('sivarcart.admin.logout');
 
     Route::get('orders/{order}', [OrderController::class, 'show'])
         ->middleware('store.permission:orders.view')

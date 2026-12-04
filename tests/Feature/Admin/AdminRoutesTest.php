@@ -16,6 +16,7 @@ it('registers the routes of the panel', function () {
         ->and(Route::has('sivarcart.admin.orders.status'))->toBeTrue()
         ->and(Route::has('sivarcart.admin.settings.update'))->toBeTrue()
         ->and(Route::has('sivarcart.admin.login'))->toBeTrue()
+        ->and(Route::has('sivarcart.admin.logout'))->toBeTrue()
         ->and(Route::has('sivarcart.admin.setup'))->toBeTrue()
         ->and(Route::has('sivarcart.admin.assets.css'))->toBeTrue()
         ->and(Route::has('sivarcart.admin.assets.js'))->toBeTrue()
