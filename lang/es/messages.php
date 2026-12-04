@@ -72,6 +72,15 @@ return [
         'payment' => 'Pago',
     ],
 
+    'homepage_section' => [
+        'hero' => 'Portada',
+        'categories' => 'Categorías',
+        'featured' => 'Destacados',
+        'brands' => 'Marcas',
+        'sales' => 'Ofertas',
+        'new_arrivals' => 'Novedades',
+    ],
+
     'inventory_movement_type' => [
         'sale' => 'Venta',
         'restock' => 'Reposición',

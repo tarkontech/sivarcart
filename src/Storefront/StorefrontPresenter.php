@@ -7,6 +7,7 @@ namespace Tarkontech\SivarCart\Storefront;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
+use Tarkontech\SivarCart\Enums\HomepageSection;
 use Tarkontech\SivarCart\Models\Brand;
 use Tarkontech\SivarCart\Models\Cart;
 use Tarkontech\SivarCart\Models\CartItem;
@@ -21,6 +22,7 @@ use Tarkontech\SivarCart\Models\Product;
 use Tarkontech\SivarCart\Models\ProductImage;
 use Tarkontech\SivarCart\Models\ProductVariant;
 use Tarkontech\SivarCart\Models\ShippingMethod;
+use Tarkontech\SivarCart\Services\HomepageService;
 use Tarkontech\SivarCart\Support\Media;
 use Throwable;
 
@@ -436,6 +438,68 @@ final class StorefrontPresenter
             'instructions' => (string) ($method->instructions ?? ''),
             'icon' => $method->icon === null ? null : (string) $method->icon,
         ];
+    }
+
+    /**
+     * The portada the shopper sees, as the store configured it.
+     *
+     * The hero travels with the texts the merchant wrote and with the
+     * addresses of the two pictures: the fondo and the image that goes
+     * next to the text.
+     *
+     * @return array{title: string|null, subtitle: string|null, body: string|null, cta_label: string|null, cta_url: string|null, cta_external: bool, background_color: string|null, overlay: int, background: string|null, image: string|null}
+     */
+    public static function homepage(HomepageService $homepage): array
+    {
+        $hero = $homepage->hero();
+
+        $url = $hero['cta_url'];
+
+        return [
+            'title' => $hero['title'],
+            'subtitle' => $hero['subtitle'],
+            'body' => $hero['body'],
+            'cta_label' => $hero['cta_label'],
+            'cta_url' => $url,
+            /*
+            | A button that points to another site leaves the store, so the
+            | storefront draws it as a plain link and not as a visit of
+            | Inertia.
+            */
+            'cta_external' => $url !== null && preg_match('#^https?://#i', $url) === 1,
+            'background_color' => $hero['background_color'],
+            'overlay' => $hero['overlay'],
+            'background' => self::fileUrl($hero['background_path']),
+            'image' => self::fileUrl($hero['image_path']),
+        ];
+    }
+
+    /**
+     * The sections the portada shows, in the order the merchant left them.
+     *
+     * Only the sections that are turned on travel: the storefront does not
+     * decide which ones are shown, it shows the ones the store asked for.
+     *
+     * @return list<array{key: string, title: string|null}>
+     */
+    public static function homepageSections(HomepageService $homepage): array
+    {
+        $sections = [];
+
+        foreach ($homepage->sections() as $section) {
+            if (! $section['enabled']) {
+                continue;
+            }
+
+            $case = HomepageSection::tryFrom($section['key']);
+
+            $sections[] = [
+                'key' => $section['key'],
+                'title' => $section['title'] ?? $case?->defaultTitle(),
+            ];
+        }
+
+        return $sections;
     }
 
     /**

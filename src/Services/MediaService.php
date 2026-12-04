@@ -159,6 +159,49 @@ final class MediaService
     }
 
     /**
+     * Store the image of the hero of the portada.
+     *
+     * The image lives in its own collection of the store, and it is always a
+     * single file: the new one replaces the old one.
+     */
+    public function storeStoreHeroImage(Store $store, UploadedFile $file): ProductImage
+    {
+        $this->validate($file);
+
+        $image = $this->store($store, $file, 'hero', [], [
+            'product_id' => null,
+            'product_variant_id' => null,
+            'alt' => $store->name,
+            'is_primary' => false,
+        ]);
+
+        $store->hero_image_path = $image->getPathRelativeToRoot();
+        $store->save();
+
+        return $image;
+    }
+
+    /**
+     * Store the background of the hero of the portada.
+     */
+    public function storeStoreHeroBackground(Store $store, UploadedFile $file): ProductImage
+    {
+        $this->validate($file);
+
+        $image = $this->store($store, $file, 'hero_background', [], [
+            'product_id' => null,
+            'product_variant_id' => null,
+            'alt' => $store->name,
+            'is_primary' => false,
+        ]);
+
+        $store->hero_background_path = $image->getPathRelativeToRoot();
+        $store->save();
+
+        return $image;
+    }
+
+    /**
      * Make an image the main one of its product.
      */
     public function makePrimary(ProductImage $image): void

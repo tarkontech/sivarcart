@@ -21,6 +21,7 @@ use Tarkontech\SivarCart\Admin\Pages\BrandsIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\CategoriesIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\CustomersIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\DashboardProps;
+use Tarkontech\SivarCart\Admin\Pages\HomepageIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\OrdersIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\PaymentMethodsIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\ProductsIndexProps;
@@ -67,6 +68,7 @@ use Tarkontech\SivarCart\Services\CatalogService;
 use Tarkontech\SivarCart\Services\CouponService;
 use Tarkontech\SivarCart\Services\CustomerService;
 use Tarkontech\SivarCart\Services\DepartmentService;
+use Tarkontech\SivarCart\Services\HomepageService;
 use Tarkontech\SivarCart\Services\InventoryService;
 use Tarkontech\SivarCart\Services\MediaService;
 use Tarkontech\SivarCart\Services\NotificationService;
@@ -164,6 +166,7 @@ class SivarCartServiceProvider extends ServiceProvider
         foreach ([
             CatalogService::class,
             StoreService::class,
+            HomepageService::class,
             SequenceService::class,
             PricingService::class,
             CouponService::class,
@@ -565,6 +568,17 @@ class SivarCartServiceProvider extends ServiceProvider
             props: new SettingsIndexProps,
             permission: 'settings.view',
             order: 50,
+        );
+
+        $panel->page(
+            key: 'homepage',
+            label: 'sivarcart::admin.homepage.title',
+            icon: 'layout-panel-left',
+            group: 'sivarcart::admin.groups.configuration',
+            component: 'Admin/Homepage/Index',
+            props: new HomepageIndexProps,
+            permission: 'settings.view',
+            order: 51,
         );
 
         $panel->page(

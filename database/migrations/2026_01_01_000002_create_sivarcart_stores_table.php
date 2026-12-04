@@ -33,6 +33,16 @@ return new class extends Migration
             $table->string('locale', 10)->default('es_SV');
             $table->string('logo_path')->nullable();
             $table->string('favicon_path')->nullable();
+            $table->string('hero_title')->nullable();
+            $table->string('hero_subtitle')->nullable();
+            $table->text('hero_body')->nullable();
+            $table->string('hero_cta_label')->nullable();
+            $table->string('hero_cta_url')->nullable();
+            $table->string('hero_background_color', 32)->nullable();
+            $table->unsignedTinyInteger('hero_overlay')->default(70);
+            $table->string('hero_background_path')->nullable();
+            $table->string('hero_image_path')->nullable();
+            $table->json('homepage_sections')->nullable();
             $table->boolean('prices_include_tax')->default(true);
             $table->decimal('default_tax_rate', 5, 4)->default(0.13);
             $table->unsignedInteger('low_stock_threshold')->default(5);

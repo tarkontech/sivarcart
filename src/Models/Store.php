@@ -47,6 +47,16 @@ class Store extends Model implements HasMedia
         'locale',
         'logo_path',
         'favicon_path',
+        'hero_title',
+        'hero_subtitle',
+        'hero_body',
+        'hero_cta_label',
+        'hero_cta_url',
+        'hero_background_color',
+        'hero_overlay',
+        'hero_background_path',
+        'hero_image_path',
+        'homepage_sections',
         'prices_include_tax',
         'default_tax_rate',
         'low_stock_threshold',
@@ -65,6 +75,8 @@ class Store extends Model implements HasMedia
         return [
             'prices_include_tax' => 'boolean',
             'default_tax_rate' => 'decimal:4',
+            'hero_overlay' => 'integer',
+            'homepage_sections' => 'array',
             'meta' => 'array',
             'is_active' => 'boolean',
         ];
@@ -74,12 +86,16 @@ class Store extends Model implements HasMedia
      * The media collections of the store.
      *
      * The logo and the favicon of the store live in their own collections,
-     * and each one of them is always a single file.
+     * and each one of them is always a single file. The two pictures of the
+     * portada —el fondo y la imagen del hero— live in theirs, and they are
+     * single files too: the new one replaces the old one.
      */
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('logo')->singleFile();
         $this->addMediaCollection('favicon')->singleFile();
+        $this->addMediaCollection('hero')->singleFile();
+        $this->addMediaCollection('hero_background')->singleFile();
     }
 
     /**

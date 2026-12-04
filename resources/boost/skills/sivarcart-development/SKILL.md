@@ -99,9 +99,9 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
 
 - the package brings the **administration panel of the staff**: the dashboard, the orders, the
   catalog (the products, the categories, the brands, the shipping methods and the payment
-  methods), the customers, the settings of the store, the roles of the staff and the staff
-  itself. It is mounted under `sivarcart/admin` (the `admin.prefix` of the configuration) and it
-  is turned off with `admin.enabled`
+  methods), the customers, the settings of the store, the portada of the store, the roles of the
+  staff and the staff itself. It is mounted under `sivarcart/admin` (the `admin.prefix` of the
+  configuration) and it is turned off with `admin.enabled`
 - the panel **does not authenticate anybody**: it uses the users, the guard and the session of
   the application, so the `HasStoreRoles` trait of the section above is required. Without it the
   panel shows its setup screen
@@ -111,9 +111,16 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
   `settings.update`
 - **reading and writing are different permissions**: `catalog.update` writes the catalog and the
   images of its products and of its brands, `orders.update` moves and refunds the orders,
-  `settings.update` writes the settings and their images, `roles.update` writes the permissions
-  of the roles and `staff.update` writes the staff.
+  `settings.update` writes the settings, their images and the portada of the store,
+  `roles.update` writes the permissions of the roles and `staff.update` writes the staff.
   The panel hides the buttons the staff cannot use, and the routes refuse them anyway
+- the **portada of the store** is the screen the shopper lands on, and the panel writes it: the
+  texts of the hero, its fondo and the sections that the store shows. It lives in the row of the
+  store (`sivarcart_stores`), in the columns `hero_*` and in `homepage_sections`
+- the sections of the portada are **six** —hero, categories, featured, brands, sales and new
+  arrivals— and each one is turned on, turned off, ordered and renamed from the panel. The
+  sections the package does not know are discarded, and the ones that are missing come back with
+  their default, so a portada never breaks
 - **taking a member of the staff off does not delete the user of the application**: it takes the
   roles of the store away, so they stop seeing the panel. The users belong to the application
 - **the staff close the session of the panel with \`POST sivarcart/admin/logout\`**: the menu of
@@ -195,6 +202,10 @@ SivarCart::admin()->page(
   application
 - the store brings its own compiled bundle and its own tokens, and it is themed from the
   `storefront.theme` section of the configuration, separately from the panel's theme
+- the **portada of the store is configurable from the panel**: the hero, its fondo and the
+  sections that the shopper sees are written in the store row and travel to the page in the
+  props `homepage` and `sections`. The sections that are turned off are not even looked for,
+  so a portada without them does not pay for them
 
 ```php
 // config/sivarcart.php

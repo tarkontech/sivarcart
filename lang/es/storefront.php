@@ -28,13 +28,38 @@ return [
     'home' => [
         'title' => 'Bienvenido',
         'subtitle' => 'Lo que la tienda tiene para vos, en un solo lugar.',
-        'featured' => 'Destacados',
         'featured_empty' => 'Todavía no hay productos en la tienda.',
         'categories' => 'Categorías',
         'view_all' => 'Ver todos los productos',
         'body' => 'Compra lo que necesitas, paga como lo pida la tienda y sigue tu pedido desde tu cuenta.',
-        'categories_hint' => 'Empieza por la categoría que buscas.',
-        'featured_hint' => 'Los productos que la tienda recomienda.',
+
+        /*
+        | The titles of the sections of the portada. The merchant can write
+        | his own from the panel, and these are the ones the store uses when
+        | he does not.
+        */
+        'sections' => [
+            'categories' => 'Explorá por categorías',
+            'featured' => 'Productos destacados',
+            'brands' => 'Nuestras marcas',
+            'sales' => 'Ofertas',
+            'new_arrivals' => 'Novedades',
+        ],
+
+        /*
+        | The sentence that explains each one of the sections.
+        */
+        'sections_hint' => [
+            'categories' => 'Empieza por la categoría que buscas.',
+            'featured' => 'Los productos que la tienda recomienda.',
+            'brands' => 'Las marcas que la tienda vende.',
+            'sales' => 'Los productos que están con descuento ahora.',
+            'new_arrivals' => 'Lo último que llegó a la tienda.',
+        ],
+
+        'brands_empty' => 'La tienda todavía no tiene marcas.',
+        'sales_empty' => 'Ahora mismo no hay productos en oferta.',
+        'new_arrivals_empty' => 'Todavía no hay novedades en la tienda.',
     ],
 
     'catalog' => [

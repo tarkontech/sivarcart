@@ -8,6 +8,7 @@ use Tarkontech\SivarCart\Enums\CatalogSort;
 use Tarkontech\SivarCart\Enums\CouponType;
 use Tarkontech\SivarCart\Enums\CustomerDocumentType;
 use Tarkontech\SivarCart\Enums\DocumentSequenceType;
+use Tarkontech\SivarCart\Enums\HomepageSection;
 use Tarkontech\SivarCart\Enums\InventoryMovementType;
 use Tarkontech\SivarCart\Enums\OrderHistoryAxis;
 use Tarkontech\SivarCart\Enums\OrderStatus;
@@ -45,6 +46,13 @@ $labels = [
 
     [DocumentSequenceType::class, 'order', 'Orden', 'Order'],
     [DocumentSequenceType::class, 'payment', 'Pago', 'Payment'],
+
+    [HomepageSection::class, 'hero', 'Portada', 'Hero'],
+    [HomepageSection::class, 'categories', 'Categorías', 'Categories'],
+    [HomepageSection::class, 'featured', 'Destacados', 'Featured'],
+    [HomepageSection::class, 'brands', 'Marcas', 'Brands'],
+    [HomepageSection::class, 'sales', 'Ofertas', 'Sales'],
+    [HomepageSection::class, 'new_arrivals', 'Novedades', 'New arrivals'],
 
     [InventoryMovementType::class, 'sale', 'Venta', 'Sale'],
     [InventoryMovementType::class, 'restock', 'Reposición', 'Restock'],

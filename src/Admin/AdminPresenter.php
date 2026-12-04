@@ -19,6 +19,7 @@ use Tarkontech\SivarCart\Models\ProductImage;
 use Tarkontech\SivarCart\Models\ProductVariant;
 use Tarkontech\SivarCart\Models\ShippingMethod;
 use Tarkontech\SivarCart\Models\StoreRole;
+use Tarkontech\SivarCart\Services\HomepageService;
 use Tarkontech\SivarCart\Support\Media;
 use Throwable;
 
@@ -539,6 +540,46 @@ final class AdminPresenter
             'permissions' => $permissions,
             'granted' => $granted,
             'staff' => (int) ($role->users_count ?? 0),
+        ];
+    }
+
+    /**
+     * The portada the staff of the store configures.
+     *
+     * The texts come back empty when they are empty, so the form shows an
+     * empty field and not the word "null". The sections travel with the
+     * title the merchant wrote and with the one the store uses when he does
+     * not, so the screen can show the default as a hint.
+     *
+     * @return array{title: string, subtitle: string, body: string, cta_label: string, cta_url: string, background_color: string, overlay: int, background: string|null, image: string|null, sections: list<array{key: string, label: string, enabled: bool, title: string, default_title: string|null}>}
+     */
+    public static function homepage(HomepageService $homepage): array
+    {
+        $hero = $homepage->hero();
+
+        $sections = [];
+
+        foreach ($homepage->sections() as $section) {
+            $sections[] = [
+                'key' => $section['key'],
+                'label' => $section['label'],
+                'enabled' => $section['enabled'],
+                'title' => $section['title'] ?? '',
+                'default_title' => $section['default_title'],
+            ];
+        }
+
+        return [
+            'title' => $hero['title'] ?? '',
+            'subtitle' => $hero['subtitle'] ?? '',
+            'body' => $hero['body'] ?? '',
+            'cta_label' => $hero['cta_label'] ?? '',
+            'cta_url' => $hero['cta_url'] ?? '',
+            'background_color' => $hero['background_color'] ?? '',
+            'overlay' => $hero['overlay'],
+            'background' => self::fileUrl($hero['background_path']),
+            'image' => self::fileUrl($hero['image_path']),
+            'sections' => $sections,
         ];
     }
 

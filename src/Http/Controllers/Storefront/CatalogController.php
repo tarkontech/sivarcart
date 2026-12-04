@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Tarkontech\SivarCart\Http\Controllers\Storefront;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Tarkontech\SivarCart\Data\CatalogFilters;
 use Tarkontech\SivarCart\Enums\CatalogSort;
+use Tarkontech\SivarCart\Enums\HomepageSection;
 use Tarkontech\SivarCart\Http\Requests\CatalogRequest;
 use Tarkontech\SivarCart\Models\Product;
 use Tarkontech\SivarCart\Services\CatalogService;
+use Tarkontech\SivarCart\Services\HomepageService;
 use Tarkontech\SivarCart\Storefront\StorefrontPresenter;
 
 /**
@@ -37,16 +40,24 @@ final class CatalogController
      */
     public function home(Request $request): Response
     {
-        $featured = $this->catalog->search(new CatalogFilters(
+        $catalog = $this->catalog->search(new CatalogFilters(
             perPage: (int) config('sivarcart.storefront.per_page', 15),
         ));
 
+        $homepage = app(HomepageService::class);
+
+        $sections = $homepage->enabledSections();
+
         return Inertia::render('Storefront/Home', [
             'products' => StorefrontPresenter::paginate(
-                $featured,
+                $catalog,
                 fn (Product $product): array => StorefrontPresenter::productCard($product),
             ),
-            'featured' => $this->featured(),
+            'featured' => $this->featured($sections),
+            'homepage' => StorefrontPresenter::homepage($homepage),
+            'sections' => StorefrontPresenter::homepageSections($homepage),
+            'sales' => $this->sales($sections),
+            'newArrivals' => $this->newArrivals($sections),
         ]);
     }
 
@@ -112,10 +123,19 @@ final class CatalogController
     /**
      * The products that the store quiere mostrar en la portada.
      *
+     * The section is only looked for when the merchant turned it on: a
+     * portada that does not show the products the store recommends does not
+     * pay for looking for them.
+     *
+     * @param  list<HomepageSection>  $sections
      * @return list<array<string, mixed>>
      */
-    private function featured(): array
+    private function featured(array $sections): array
     {
+        if (! in_array(HomepageSection::FEATURED, $sections, true)) {
+            return [];
+        }
+
         $products = Product::query()
             ->published()
             ->where('is_featured', true)
@@ -127,13 +147,93 @@ final class CatalogController
             ->limit((int) config('sivarcart.storefront.per_page', 15))
             ->get();
 
-        $featured = [];
+        return $this->cards($products);
+    }
 
-        foreach ($products as $product) {
-            $featured[] = StorefrontPresenter::productCard($product);
+    /**
+     * The products that are with a discount right now.
+     *
+     * A product is on sale when one of its variants has a compare price that
+     * is higher than the price it is sold at.
+     *
+     * @param  list<HomepageSection>  $sections
+     * @return list<array<string, mixed>>
+     */
+    private function sales(array $sections): array
+    {
+        if (! in_array(HomepageSection::SALES, $sections, true)) {
+            return [];
         }
 
-        return $featured;
+        $products = Product::query()
+            ->published()
+            ->whereHas('variants', function (Builder $query): Builder {
+                return $query->active()
+                    ->whereNotNull('compare_at_price')
+                    ->whereColumn('compare_at_price', '>', 'price');
+            })
+            ->with(['brand', 'variants' => function (Relation $relation): void {
+                $relation->getQuery()->active()->orderBy('price');
+            }])
+            ->orderByDesc('id')
+            ->limit($this->homepageLimit())
+            ->get();
+
+        return $this->cards($products);
+    }
+
+    /**
+     * The products that just arrived to the store.
+     *
+     * The newest one is the one that was published last, and the one
+     * without a date of publication goes with it.
+     *
+     * @param  list<HomepageSection>  $sections
+     * @return list<array<string, mixed>>
+     */
+    private function newArrivals(array $sections): array
+    {
+        if (! in_array(HomepageSection::NEW_ARRIVALS, $sections, true)) {
+            return [];
+        }
+
+        $products = Product::query()
+            ->published()
+            ->whereHas('variants', fn (Builder $query): Builder => $query->active())
+            ->with(['brand', 'variants' => function (Relation $relation): void {
+                $relation->getQuery()->active()->orderBy('price');
+            }])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit($this->homepageLimit())
+            ->get();
+
+        return $this->cards($products);
+    }
+
+    /**
+     * The products of a section of the portada, as the store shows them.
+     *
+     * @param  Collection<int, Product>  $products
+     * @return list<array<string, mixed>>
+     */
+    private function cards(Collection $products): array
+    {
+        $cards = [];
+
+        foreach ($products as $product) {
+            $cards[] = StorefrontPresenter::productCard($product);
+        }
+
+        return $cards;
+    }
+
+    /**
+     * How many products a section of the portada shows.
+     */
+    private function homepageLimit(): int
+    {
+        return max(1, (int) config('sivarcart.storefront.homepage.products_limit', 8));
     }
 
     /**

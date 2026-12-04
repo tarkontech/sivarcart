@@ -278,6 +278,29 @@ export interface StoreSettings {
     phone: string
 }
 
+/** One section of the portada of the store. */
+export interface HomepageSectionItem {
+    key: string
+    label: string
+    enabled: boolean
+    title: string
+    default_title: string | null
+}
+
+/** The portada that the staff of the store configures. */
+export interface HomepageSettings {
+    title: string
+    subtitle: string
+    body: string
+    cta_label: string
+    cta_url: string
+    background_color: string
+    overlay: number
+    background: string | null
+    image: string | null
+    sections: HomepageSectionItem[]
+}
+
 /** One widget of the dashboard. */
 export interface Widget {
     key: string
@@ -529,6 +552,40 @@ export interface PanelText {
         favicon: string
         logo_hint: string
         favicon_hint: string
+    }
+    homepage: {
+        title: string
+        description: string
+        hero: string
+        hero_hint: string
+        title_label: string
+        title_placeholder: string
+        subtitle_label: string
+        subtitle_placeholder: string
+        body_label: string
+        body_placeholder: string
+        cta_label: string
+        cta_placeholder: string
+        cta_url: string
+        cta_url_hint: string
+        background_color: string
+        background_color_hint: string
+        background_color_default: string
+        overlay: string
+        overlay_hint: string
+        images: string
+        background: string
+        background_hint: string
+        image: string
+        image_hint: string
+        sections: string
+        sections_hint: string
+        section_title: string
+        section_title_placeholder: string
+        show: string
+        move_up: string
+        move_down: string
+        save: string
     }
     roles: {
         title: string

@@ -69,6 +69,26 @@ export interface Paginated<T> {
     meta: PaginationMeta
 }
 
+/** The hero of the portada, as the store configured it. */
+export interface HomepageHero {
+    title: string | null
+    subtitle: string | null
+    body: string | null
+    cta_label: string | null
+    cta_url: string | null
+    cta_external: boolean
+    background_color: string | null
+    overlay: number
+    background: string | null
+    image: string | null
+}
+
+/** One section of the portada that the store shows. */
+export interface HomepageSection {
+    key: string
+    title: string | null
+}
+
 /** One product of the grid of the store. */
 export interface ProductCard {
     uuid: string
@@ -288,13 +308,27 @@ export interface StorefrontText {
     home: {
         title: string
         subtitle: string
-        featured: string
         featured_empty: string
         categories: string
         view_all: string
         body: string
-        categories_hint: string
-        featured_hint: string
+        sections: {
+            categories: string
+            featured: string
+            brands: string
+            sales: string
+            new_arrivals: string
+        }
+        sections_hint: {
+            categories: string
+            featured: string
+            brands: string
+            sales: string
+            new_arrivals: string
+        }
+        brands_empty: string
+        sales_empty: string
+        new_arrivals_empty: string
     }
     catalog: {
         title: string

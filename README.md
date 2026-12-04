@@ -1130,10 +1130,56 @@ deja la API; un comerciante que quiere una tienda ya funcionando deja las dos.
   pasarela falla, la orden existe igual y el comprador puede pedir el enlace otra vez.
 - **La cuenta del comprador**: entrar, registrarse, restablecer la contraseña y cambiar el
   perfil.
+- **La portada configurable**: el hero, su fondo y las secciones que la tienda muestra se
+  escriben desde el panel, sin tocar el código.
 
 > **El carrito pide un comprador.** El dominio ya exige una cuenta para completar el pedido,
 > así que la tienda manda al comprador a la pantalla de entrada y lo devuelve al carrito o al
 > checkout de donde venía.
+
+### La portada configurable
+
+La portada —la pantalla donde entra el comprador— **se configura desde el panel**. La página
+**"Portada de la tienda"** (`/sivarcart/admin/homepage`) escribe:
+
+- **El hero**: el título, el subtítulo, el párrafo y el botón. El botón apunta a una ruta de la
+  tienda (`/tienda/productos`) o a una dirección de internet; una dirección externa se abre
+  como un enlace y no como una visita de la tienda.
+- **El fondo del hero**: una imagen y el velo que se le pone encima para que el texto se lea.
+  El velo usa el color del fondo de la tienda, y el merchant puede escribir el suyo.
+- **Las secciones** que la tienda muestra, en el orden en que las muestra.
+
+Las secciones son seis: la **portada** (el hero), las **categorías**, los **destacados**, las
+**marcas**, las **ofertas** y las **novedades**. Cada una se enciende, se apaga, se ordena y
+se le puede cambiar el título.
+
+| Sección | Qué muestra |
+|---|---|
+| Portada | El hero, con los textos y el fondo que escribió el merchant |
+| Categorías | Las categorías con las que el comprador empieza |
+| Destacados | Los productos que la tienda recomienda (`is_featured`) |
+| Marcas | Las marcas del catálogo |
+| Ofertas | Los productos con descuento: su precio comparativo es mayor que su precio |
+| Novedades | Los productos publicados más recientemente |
+
+> **La portada arranca igual que siempre.** Sin tocar nada, la tienda muestra el hero, las
+> categorías y los destacados, que es como la ha mostrado siempre. Las otras tres secciones
+> esperan a que el merchant las pida.
+
+La configuración vive en la fila de la tienda (`sivarcart_stores`): los textos del hero en sus
+propias columnas y la lista de las secciones en `homepage_sections`. El paquete no usa tablas
+de ajustes de forma libre: cada cosa que el merchant configura tiene su columna o su forma.
+
+Las reglas de la pantalla:
+
+- El botón del hero solo acepta rutas internas (`/tienda/...`) o direcciones `http`/`https`.
+- El color del fondo es un hexadecimal (`#1d4ed8`).
+- El velo va de 0 a 100: 0 deja la foto limpia y 100 la tapa.
+- Las secciones que el paquete no conoce se descartan, y las que faltan vuelven con su valor
+  por defecto.
+- Los productos de cada sección solo se buscan cuando la sección está encendida. Cuántos son
+  lo dice `storefront.homepage.products_limit` (8 por defecto); los destacados usan el tamaño
+  de página del catálogo (`storefront.per_page`).
 
 ### Los tokens de la tienda
 
@@ -1322,8 +1368,8 @@ errores no son los del frontend: el panel y la tienda los dicen en español.
 
 El paquete trae el **panel del personal de la tienda**: el tablero, los pedidos, el catálogo (los
 productos, las categorías, las marcas, los métodos de envío y los de pago), los clientes, los
-ajustes de la tienda, los roles y el personal. Vive bajo el prefijo de la sección
-`admin` de la configuración (`sivarcart/admin` por defecto) y se puede apagar con
+ajustes de la tienda, la portada de la tienda, los roles y el personal. Vive bajo el prefijo de
+la sección `admin` de la configuración (`sivarcart/admin` por defecto) y se puede apagar con
 `admin.enabled`.
 
 El panel es una aplicación de **Inertia y React**: sus pantallas son componentes de React, su
@@ -1378,7 +1424,7 @@ panel esconde los botones al personal que no los tiene, pero la ruta los negarí
 |---|---|
 | `catalog.update` | Los productos y sus variantes, sus imágenes, las categorías, las marcas, los métodos de envío y los de pago |
 | `orders.update` | Mover un pedido, reembolsarlo y registrar su devolución |
-| `settings.update` | Los ajustes de la tienda, su logo y su favicon |
+| `settings.update` | Los ajustes de la tienda, su logo, su favicon y la portada de la tienda |
 | `roles.update` | Los permisos que da cada rol de la tienda |
 | `staff.update` | Dar de alta al personal y asignarle o quitarle sus roles |
 

@@ -8,6 +8,7 @@ use Tarkontech\SivarCart\Http\Controllers\Admin\AdminPageController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\BrandController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\BrandMediaController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\CategoryController;
+use Tarkontech\SivarCart\Http\Controllers\Admin\HomepageController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\LoginController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\LogoutController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderController;
@@ -159,6 +160,23 @@ Route::prefix($prefix)->middleware(array_merge($web, ['sivarcart.admin', HandleA
     Route::post('settings/favicon', [StoreMediaController::class, 'favicon'])
         ->middleware('store.permission:settings.update')
         ->name('sivarcart.admin.settings.favicon');
+
+    /*
+    | The portada of the store: the texts of the hero, its fondo and the
+    | sections that the store shows. The pictures of the hero travel as
+    | files and not as the body of a form.
+    */
+    Route::put('homepage', [HomepageController::class, 'update'])
+        ->middleware('store.permission:settings.update')
+        ->name('sivarcart.admin.homepage.update');
+
+    Route::post('homepage/background', [HomepageController::class, 'background'])
+        ->middleware('store.permission:settings.update')
+        ->name('sivarcart.admin.homepage.background');
+
+    Route::post('homepage/image', [HomepageController::class, 'image'])
+        ->middleware('store.permission:settings.update')
+        ->name('sivarcart.admin.homepage.image');
 
     /*
     | The catalog: the products and their variants, the categories, the

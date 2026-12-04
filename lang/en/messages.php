@@ -72,6 +72,15 @@ return [
         'payment' => 'Payment',
     ],
 
+    'homepage_section' => [
+        'hero' => 'Hero',
+        'categories' => 'Categories',
+        'featured' => 'Featured',
+        'brands' => 'Brands',
+        'sales' => 'Sales',
+        'new_arrivals' => 'New arrivals',
+    ],
+
     'inventory_movement_type' => [
         'sale' => 'Sale',
         'restock' => 'Restock',

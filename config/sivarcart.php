@@ -424,6 +424,15 @@ return [
         */
         'stylesheets' => [],
 
+        /*
+        | La portada de la tienda. El límite es de las secciones que
+        | muestran productos: los destacados usan el tamaño de la página del
+        | catálogo, porque así los ha mostrado siempre la tienda.
+        */
+        'homepage' => [
+            'products_limit' => 8,
+        ],
+
         'per_page' => 15,
     ],
 

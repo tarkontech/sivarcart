@@ -2,6 +2,7 @@ import {
     Award,
     CreditCard,
     LayoutDashboard,
+    LayoutPanelLeft,
     Package,
     Settings,
     Shield,
@@ -25,6 +26,7 @@ import { cn } from '@/lib/utils'
  */
 const icons: Record<string, LucideIcon> = {
     'layout-dashboard': LayoutDashboard,
+    'layout-panel-left': LayoutPanelLeft,
     'shopping-bag': ShoppingBag,
     package: Package,
     tags: Tags,

@@ -55,6 +55,7 @@ it('keeps the pages of a group together and in the order of the package', functi
         'shipping-methods',
         'payment-methods',
         'settings',
+        'homepage',
         'roles',
         'staff',
     ]);
