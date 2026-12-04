@@ -136,6 +136,18 @@ return [
         'payment_error' => 'No se pudo abrir el pago. Inténtalo de nuevo.',
         'thanks' => '¡Gracias por tu compra!',
         'thanks_body' => 'Tu pedido está confirmado. Te avisamos por correo cuando salga.',
+        'receipt' => 'Comprobante de pago',
+        'receipt_hint' => 'Realiza la transferencia y envía aquí la captura o el documento. La tienda lo revisa y confirma tu pago.',
+        'receipt_file' => 'Archivo del comprobante',
+        'receipt_send' => 'Enviar comprobante',
+        'receipt_sent' => 'Recibimos tu comprobante. La tienda lo revisa y te avisa.',
+        'receipt_received' => 'Comprobante recibido',
+        'receipt_sent_at' => 'Enviado el',
+        'receipt_open' => 'Ver comprobante',
+        'receipt_replace' => 'Enviar otro comprobante',
+        'receipt_waiting' => 'Tu comprobante está en revisión.',
+        'receipt_approved' => 'La tienda aprobó tu comprobante.',
+        'receipt_rejected' => 'La tienda rechazó tu comprobante. Puedes enviarlo de nuevo.',
     ],
 
     'account' => [

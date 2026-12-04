@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('code', 64)->unique();
             $table->string('name');
             $table->string('type', 32)->default('offline');
+            $table->boolean('requires_receipt')->default(false);
             $table->string('driver', 64)->nullable();
             $table->text('credentials')->nullable();
             $table->text('instructions')->nullable();

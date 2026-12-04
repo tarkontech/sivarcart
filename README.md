@@ -363,8 +363,9 @@ borra la poda (ver *La caducidad del carrito*).
 | Tabla | Modelo | Para qué sirve |
 |---|---|---|
 | `sivarcart_payment_methods` | `PaymentMethod` | Métodos de pago en línea (Wompi) y fuera de línea (contra entrega, transferencia). Las credenciales de Wompi se guardan cifradas. |
-| `sivarcart_payments` | `Payment` | El pago de una orden. |
+| `sivarcart_payments` | `Payment` | El pago de una orden. Guarda la regla del comprobante (`requires_receipt`) tal como estaba cuando se vendió. |
 | `sivarcart_payment_transactions` | `PaymentTransaction` | Cada transacción que reporta la pasarela. Es un libro que solo se agrega. |
+| `sivarcart_payment_receipts` | `PaymentReceipt` | El comprobante que envía el comprador de un pago recogido por su cuenta. Un pago tiene a lo sumo uno. |
 
 La conexión con Wompi está aislada en estas dos tablas. El paquete
 [`rmirandasv/laravel-wompi`](https://github.com/rmirandasv/laravel-wompi) resuelve el
@@ -393,6 +394,65 @@ Una orden **nunca** se marca como pagada si la transacción fue de prueba. La re
 
 ```php
 $transaction->isSuccessful();   // true solo si fue aprobada y fue un cobro real
+```
+
+### El comprobante de un pago recogido por su cuenta
+
+Un metodo de pago fuera de linea —una transferencia bancaria— no cobra nada por el paquete:
+el comprador paga por su cuenta y se lo demuestra a la tienda. El metodo de pago lleva la
+bandera `requires_receipt`, que el comerciante enciende en el panel, y el paquete la copia al
+pago cuando se coloca la orden (`sivarcart_payments.requires_receipt`): los pedidos antiguos
+conservan la regla con la que se vendieron, aunque el metodo cambie despues.
+
+El flujo es este:
+
+1. El comprador compra con ese metodo y entra a su pedido en la tienda.
+2. La pagina del pedido le muestra las instrucciones del metodo (los datos de la cuenta) y el
+   campo para subir el comprobante: una imagen o un PDF.
+3. El archivo se guarda en un disco **privado** (`sivarcart.media.receipt_disk`) y lo sirven
+   las rutas de la tienda y del panel, nunca una direccion publica: un comprobante bancario
+   lleva datos financieros del comprador.
+4. El personal de la tienda ve el comprobante en el detalle del pedido y lo aprueba —la orden
+   queda pagada— o lo rechaza, y el comprobante se borra.
+
+El comprobante se puede reenviar mientras el pago no este liquidado: el nuevo reemplaza al
+anterior y el archivo viejo se borra.
+
+| Ruta | Que hace |
+|---|---|
+| `POST /tienda/pedidos/{pedido}/comprobante` | El comprador envia el comprobante. |
+| `GET /tienda/pedidos/{pedido}/comprobante` | El comprador abre el comprobante de su pedido. |
+| `POST /api/sivarcart/orders/{pedido}/receipt` | Lo mismo, para la API de tienda. |
+| `POST sivarcart/admin/orders/{pedido}/payment` | El personal aprueba el comprobante: la orden queda pagada. |
+| `POST sivarcart/admin/orders/{pedido}/receipt/reject` | El personal lo rechaza: el comprobante se borra y el pago queda fallido. |
+
+Y el codigo, para quien arma su propia interfaz:
+
+```php
+use Tarkontech\SivarCart\Actions\SubmitPaymentReceipt;
+
+$receipt = app(SubmitPaymentReceipt::class)->execute($order, $request->file('receipt'));
+```
+
+`SubmitPaymentReceipt` lanza `InvalidPaymentReceipt` cuando el metodo no pide comprobante,
+cuando el pago ya esta liquidado o cuando el archivo no es de un tipo que la tienda acepte.
+La accion `RejectPaymentReceipt` es la del personal: borra el comprobante y deja el pago
+fallido, para que el comprador pueda enviarlo de nuevo.
+
+Los tres ajustes del comprobante viven en la seccion `media` de la configuracion:
+
+```php
+'media' => [
+    // El disco donde viven los comprobantes. Es privado: no se sirven por
+    // una direccion publica, sino por las rutas de la tienda y del panel.
+    'receipt_disk' => 'local',
+
+    // Cuanto puede pesar un comprobante, en kilobytes.
+    'receipt_max_size' => 5120,
+
+    // Los tipos de archivo que son un comprobante.
+    'receipt_mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+],
 ```
 
 ### Órdenes

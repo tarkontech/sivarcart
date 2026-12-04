@@ -187,6 +187,16 @@ return [
         'offline' => 'Pago fuera de línea',
     ],
 
+    'payment_receipt' => [
+        'not_required' => 'Este método de pago no pide comprobante.',
+        'already_settled' => 'El pago de este pedido ya está liquidado.',
+        'no_payment' => 'El pedido no tiene ningún pago al que adjuntar el comprobante.',
+        'not_found' => 'El comprobante no existe.',
+        'invalid_type' => 'El archivo no es un tipo de comprobante que la tienda acepte.',
+        'too_big' => 'El archivo pesa más que los :size KB que la tienda acepta.',
+        'rejected' => 'La tienda rechazó el comprobante.',
+    ],
+
     'payment_record_status' => [
         'pending' => 'Pendiente',
         'processing' => 'Procesando',

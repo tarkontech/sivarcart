@@ -34,6 +34,7 @@ final class PaymentService
             'order_id' => $order->getKey(),
             'payment_method_id' => $method->getKey(),
             'method_code' => $method->code,
+            'requires_receipt' => $method->requiresReceipt(),
             'gateway' => $method->driver,
             'reference' => $this->sequences->next(
                 DocumentSequenceType::PAYMENT,

@@ -151,6 +151,7 @@ final class PaymentMethodController
             'type' => ['required', Rule::enum(PaymentMethodType::class)],
             'driver' => ['nullable', 'string', 'max:64'],
             'instructions' => ['nullable', 'string'],
+            'requires_receipt' => ['boolean'],
             'icon' => ['nullable', 'string', 'max:255'],
             'position' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],

@@ -16,6 +16,7 @@ use Tarkontech\SivarCart\Models\Order;
 use Tarkontech\SivarCart\Models\OrderItem;
 use Tarkontech\SivarCart\Models\Payment;
 use Tarkontech\SivarCart\Models\PaymentMethod;
+use Tarkontech\SivarCart\Models\PaymentReceipt;
 use Tarkontech\SivarCart\Models\Product;
 use Tarkontech\SivarCart\Models\ProductImage;
 use Tarkontech\SivarCart\Models\ProductVariant;
@@ -267,7 +268,7 @@ final class StorefrontPresenter
     /**
      * One order of the shopper.
      *
-     * @return array{uuid: string, number: string, status: string, status_label: string, payment_status: string, payment_status_label: string, currency: string, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, items: list<array<string, mixed>>, buyer: array{name: string, email: string, phone: string}, shipping_address: array<string, mixed>|null, shipping_method: string|null, placed_at: string|null, payment: array{status: string, method_code: string|null, reference: string|null}|null}
+     * @return array{uuid: string, number: string, status: string, status_label: string, payment_status: string, payment_status_label: string, currency: string, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, items: list<array<string, mixed>>, buyer: array{name: string, email: string, phone: string}, shipping_address: array<string, mixed>|null, shipping_method: string|null, placed_at: string|null, payment: array<string, mixed>|null}
      */
     public static function order(Order $order): array
     {
@@ -303,7 +304,9 @@ final class StorefrontPresenter
             'shipping_address' => is_array($order->shipping_address) ? $order->shipping_address : null,
             'shipping_method' => $order->shipping_method_name === null ? null : (string) $order->shipping_method_name,
             'placed_at' => self::date($order->placed_at),
-            'payment' => $payment instanceof Payment ? self::payment($payment) : null,
+            'payment' => $payment instanceof Payment
+                ? self::payment($payment, (string) $order->uuid)
+                : null,
         ];
     }
 
@@ -327,15 +330,54 @@ final class StorefrontPresenter
     /**
      * The payment of an order.
      *
-     * @return array{status: string, method_code: string|null, reference: string|null}
+     * The receipt is the proof the buyer sent of a payment it collected on
+     * its own. It travels with the address of the route of the order, and
+     * not with the address of the disk: the file is private.
+     *
+     * @return array{status: string, method_code: string|null, reference: string|null, is_online: bool, requires_receipt: bool, instructions: string, receipt: array<string, mixed>|null}
      */
-    public static function payment(Payment $payment): array
+    public static function payment(Payment $payment, string $orderUuid): array
     {
+        $receipt = $payment->relationLoaded('receipt')
+            ? $payment->receipt
+            : $payment->receipt()->first();
+
+        /*
+        | El metodo de un pago puede no estar: el comerciante lo puede quitar
+        | de la tienda y el pago sigue siendo el que se hizo con el.
+        */
+        /** @var PaymentMethod|null $method */
+        $method = $payment->method;
+
         return [
             'status' => $payment->status->value,
             'method_code' => (string) $payment->method_code,
             'reference' => (string) $payment->reference,
-            'is_online' => $payment->method?->isOnline() ?? false,
+            'is_online' => $method?->isOnline() ?? false,
+            'requires_receipt' => (bool) $payment->requires_receipt,
+            'instructions' => $method instanceof PaymentMethod
+                ? (string) ($method->instructions ?? '')
+                : '',
+            'receipt' => $receipt instanceof PaymentReceipt
+                ? self::receipt($receipt, $orderUuid)
+                : null,
+        ];
+    }
+
+    /**
+     * The receipt of a payment, as the shopper reads it.
+     *
+     * @return array{url: string, name: string, mime_type: string, size: int, uploaded_at: string|null, is_image: bool}
+     */
+    public static function receipt(PaymentReceipt $receipt, string $orderUuid): array
+    {
+        return [
+            'url' => route('sivarcart.storefront.orders.receipt.show', ['order' => $orderUuid]),
+            'name' => (string) $receipt->original_name,
+            'mime_type' => (string) $receipt->mime_type,
+            'size' => (int) $receipt->size,
+            'uploaded_at' => self::date($receipt->uploaded_at),
+            'is_image' => $receipt->isImage(),
         ];
     }
 
@@ -387,6 +429,7 @@ final class StorefrontPresenter
             'name' => (string) $method->name,
             'type' => $method->type->value,
             'type_label' => $method->type->label(),
+            'requires_receipt' => $method->requiresReceipt(),
             'instructions' => (string) ($method->instructions ?? ''),
             'icon' => $method->icon === null ? null : (string) $method->icon,
         ];

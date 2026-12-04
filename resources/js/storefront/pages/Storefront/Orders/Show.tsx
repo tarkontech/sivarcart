@@ -1,7 +1,10 @@
-import { Head, Link, router, usePage } from '@inertiajs/react'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
+import type { FormEvent } from 'react'
 
 import { CartTotals } from '@storefront/components/CartTotals'
 import { Button } from '@storefront/components/ui/button'
+import { Input } from '@storefront/components/ui/input'
+import { Label } from '@storefront/components/ui/label'
 import { Separator } from '@storefront/components/ui/separator'
 import { moneyWithCurrency } from '@storefront/lib/format'
 import { storePath } from '@storefront/lib/url'
@@ -21,6 +24,7 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
         | {
               payment_link?: { url: string; reference: string } | null
               payment_link_error?: string | null
+              receipt_sent?: string | null
           }
         | undefined
 
@@ -30,6 +34,35 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
 
     const link = flash?.payment_link ?? null
     const failure = flash?.payment_link_error ?? errors?.payment ?? null
+
+    /*
+    | El comprobante de un pago que el comprador recogio por su cuenta: la
+    | tienda lo revisa y el comprador puede enviarlo otra vez mientras el pago
+    | no este liquidado.
+    */
+    const receipt = order.payment?.receipt ?? null
+
+    const canSendReceipt =
+        order.payment?.requires_receipt === true &&
+        ['unpaid', 'pending', 'failed'].includes(order.payment_status)
+
+    const { data, setData, post, processing, errors: receiptErrors } = useForm<{
+        receipt: File | null
+    }>({ receipt: null })
+
+    const sendReceipt = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+
+        if (data.receipt === null) {
+            return
+        }
+
+        post(storePath(prefix, `pedidos/${order.uuid}/comprobante`), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => setData('receipt', null),
+        })
+    }
 
     /*
     | El comprador siempre tiene que poder pagar su pedido: cuando el enlace
@@ -113,6 +146,112 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
                         >
                             {text.orders.pay_now}
                         </Button>
+                    </section>
+                ) : null}
+
+                {order.payment?.requires_receipt ? (
+                    <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+                        <h2 className="text-lg font-semibold">{text.orders.receipt}</h2>
+
+                        {order.payment.instructions ? (
+                            <p className="text-sm text-muted-foreground">
+                                {order.payment.instructions}
+                            </p>
+                        ) : null}
+
+                        {flash?.receipt_sent ? (
+                            <p className="text-sm text-muted-foreground">
+                                {flash.receipt_sent}
+                            </p>
+                        ) : null}
+
+                        {receipt ? (
+                            <div className="flex flex-col gap-3">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {receipt.is_image ? (
+                                        <img
+                                            src={receipt.url}
+                                            alt={text.orders.receipt}
+                                            className="size-24 rounded-md border border-border object-contain"
+                                        />
+                                    ) : null}
+
+                                    <div className="flex flex-col gap-1 text-sm">
+                                        <span className="font-medium">{receipt.name}</span>
+
+                                        {receipt.uploaded_at ? (
+                                            <span className="text-muted-foreground">
+                                                {text.orders.receipt_sent_at}{' '}
+                                                {receipt.uploaded_at}
+                                            </span>
+                                        ) : null}
+                                    </div>
+
+                                    <a
+                                        href={receipt.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <Button type="button" variant="outline">
+                                            {text.orders.receipt_open}
+                                        </Button>
+                                    </a>
+                                </div>
+
+                                <p className="text-sm text-muted-foreground">
+                                    {order.payment_status === 'paid'
+                                        ? text.orders.receipt_approved
+                                        : order.payment_status === 'failed'
+                                          ? text.orders.receipt_rejected
+                                          : text.orders.receipt_waiting}
+                                </p>
+                            </div>
+                        ) : null}
+
+                        {canSendReceipt ? (
+                            <form
+                                onSubmit={sendReceipt}
+                                className="flex flex-col gap-3"
+                                encType="multipart/form-data"
+                            >
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="receipt">
+                                        {text.orders.receipt_file}
+                                    </Label>
+
+                                    <Input
+                                        id="receipt"
+                                        name="receipt"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                                        onChange={(event) =>
+                                            setData(
+                                                'receipt',
+                                                event.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                    />
+
+                                    <p className="text-sm text-muted-foreground">
+                                        {text.orders.receipt_hint}
+                                    </p>
+
+                                    {receiptErrors.receipt ? (
+                                        <p className="text-sm text-destructive">
+                                            {receiptErrors.receipt}
+                                        </p>
+                                    ) : null}
+                                </div>
+
+                                <div className="flex flex-wrap gap-2">
+                                    <Button type="submit" disabled={processing}>
+                                        {receipt
+                                            ? text.orders.receipt_replace
+                                            : text.orders.receipt_send}
+                                    </Button>
+                                </div>
+                            </form>
+                        ) : null}
                     </section>
                 ) : null}
 

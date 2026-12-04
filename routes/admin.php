@@ -10,6 +10,7 @@ use Tarkontech\SivarCart\Http\Controllers\Admin\BrandMediaController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\CategoryController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\LoginController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderController;
+use Tarkontech\SivarCart\Http\Controllers\Admin\OrderPaymentController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderRefundController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\OrderStatusController;
 use Tarkontech\SivarCart\Http\Controllers\Admin\PaymentMethodController;
@@ -117,6 +118,23 @@ Route::prefix($prefix)->middleware(array_merge($web, ['sivarcart.admin', HandleA
     Route::post('orders/{order}/return', [OrderRefundController::class, 'returned'])
         ->middleware('store.permission:orders.update')
         ->name('sivarcart.admin.orders.return');
+
+    /*
+    | El comprobante de un pago que el comprador recogio por su cuenta: el
+    | personal lo aprueba —y el pedido queda pagado— o lo rechaza, y el
+    | comprobante se va.
+    */
+    Route::post('orders/{order}/payment', [OrderPaymentController::class, 'approve'])
+        ->middleware('store.permission:orders.update')
+        ->name('sivarcart.admin.orders.payment.approve');
+
+    Route::post('orders/{order}/receipt/reject', [OrderPaymentController::class, 'reject'])
+        ->middleware('store.permission:orders.update')
+        ->name('sivarcart.admin.orders.receipt.reject');
+
+    Route::get('orders/{order}/receipt', [OrderPaymentController::class, 'receipt'])
+        ->middleware('store.permission:orders.view')
+        ->name('sivarcart.admin.orders.receipt.show');
 
     Route::put('settings', [SettingsController::class, 'update'])
         ->middleware('store.permission:settings.update')

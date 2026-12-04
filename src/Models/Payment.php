@@ -6,6 +6,7 @@ namespace Tarkontech\SivarCart\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Tarkontech\SivarCart\Database\Factories\PaymentFactory;
 use Tarkontech\SivarCart\Enums\PaymentRecordStatus;
 use Tarkontech\SivarCart\Models\Concerns\HasUuidColumn;
@@ -32,6 +33,7 @@ class Payment extends Model
         'order_id',
         'payment_method_id',
         'method_code',
+        'requires_receipt',
         'gateway',
         'reference',
         'status',
@@ -55,6 +57,7 @@ class Payment extends Model
     {
         return [
             'status' => PaymentRecordStatus::class,
+            'requires_receipt' => 'boolean',
             'amount' => 'decimal:2',
             'refunded_amount' => 'decimal:2',
             'attempt_count' => 'integer',
@@ -92,6 +95,16 @@ class Payment extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(PaymentTransaction::class);
+    }
+
+    /**
+     * The proof the buyer sent of this payment.
+     *
+     * @return HasOne<PaymentReceipt, $this>
+     */
+    public function receipt(): HasOne
+    {
+        return $this->hasOne(PaymentReceipt::class);
     }
 
     /**

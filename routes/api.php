@@ -143,5 +143,15 @@ Route::prefix((string) config('sivarcart.api.prefix', 'api/sivarcart'))
 
             Route::post('orders/{order}/payment', [OrderController::class, 'payment'])
                 ->name('sivarcart.api.orders.payment.store');
+
+            /*
+            | El comprobante de un pago que el comprador recogio por su cuenta,
+            | como una transferencia bancaria.
+            */
+            Route::post('orders/{order}/receipt', [OrderController::class, 'receiptStore'])
+                ->name('sivarcart.api.orders.receipt.store');
+
+            Route::get('orders/{order}/receipt', [OrderController::class, 'receiptShow'])
+                ->name('sivarcart.api.orders.receipt.show');
         });
     });

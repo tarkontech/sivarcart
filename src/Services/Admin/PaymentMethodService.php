@@ -132,6 +132,15 @@ final class PaymentMethodService
             'is_active' => (bool) ($attributes['is_active'] ?? true),
         ];
 
+        /*
+        | A method that is collected through a gateway asks for no receipt: the
+        | gateway is the proof of the payment. The same happens with the
+        | driver, which only the methods in line carry.
+        */
+        $filled['requires_receipt'] = $type === PaymentMethodType::ONLINE
+            ? false
+            : (bool) ($attributes['requires_receipt'] ?? false);
+
         $driver = $this->text($attributes['driver'] ?? null);
 
         $filled['driver'] = $type === PaymentMethodType::ONLINE ? $driver : null;

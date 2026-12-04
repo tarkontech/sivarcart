@@ -107,6 +107,7 @@ export interface OrderDetail {
     items: OrderItem[]
     totals: OrderTotals
     buyer: OrderBuyer
+    receipt: PaymentReceiptItem | null
     timeline: OrderHistoryEntry[]
 }
 
@@ -210,6 +211,16 @@ export interface ShippingMethodItem {
     is_active: boolean
 }
 
+/** The receipt the buyer sent of a payment it collected on its own. */
+export interface PaymentReceiptItem {
+    url: string
+    name: string
+    mime_type: string
+    size: number
+    uploaded_at: string | null
+    is_image: boolean
+}
+
 /** One payment method of the panel. */
 export interface PaymentMethodItem {
     uuid: string
@@ -217,6 +228,7 @@ export interface PaymentMethodItem {
     name: string
     type: string
     type_label: string
+    requires_receipt: boolean
     driver: string | null
     instructions: string
     icon: string | null
@@ -319,6 +331,14 @@ export interface PanelText {
         return: string
         return_reason: string
         return_submit: string
+        receipt: string
+        receipt_none: string
+        receipt_open: string
+        receipt_approve: string
+        receipt_reject: string
+        receipt_reject_confirm: string
+        payment_approved: string
+        receipt_rejected: string
     }
     products: {
         title: string
@@ -455,6 +475,8 @@ export interface PanelText {
         add_credential: string
         remove_credential: string
         instructions: string
+        requires_receipt: string
+        requires_receipt_hint: string
         icon: string
         position: string
         active: string

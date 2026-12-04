@@ -188,6 +188,9 @@ export interface OrderItemData {
         method_code: string | null
         reference: string | null
         is_online: boolean
+        requires_receipt: boolean
+        instructions: string
+        receipt: PaymentReceiptItem | null
     } | null
 }
 
@@ -234,8 +237,19 @@ export interface PaymentMethodItem {
     name: string
     type: string
     type_label: string
+    requires_receipt: boolean
     instructions: string
     icon: string | null
+}
+
+/** The receipt the shopper sent of a payment it collected on its own. */
+export interface PaymentReceiptItem {
+    url: string
+    name: string
+    mime_type: string
+    size: number
+    uploaded_at: string | null
+    is_image: boolean
 }
 
 /** One department of the country. */
@@ -374,6 +388,18 @@ export interface StorefrontText {
         payment_error: string
         thanks: string
         thanks_body: string
+        receipt: string
+        receipt_hint: string
+        receipt_file: string
+        receipt_send: string
+        receipt_sent: string
+        receipt_received: string
+        receipt_sent_at: string
+        receipt_open: string
+        receipt_replace: string
+        receipt_waiting: string
+        receipt_approved: string
+        receipt_rejected: string
     }
     account: {
         title: string

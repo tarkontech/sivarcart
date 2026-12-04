@@ -2,6 +2,26 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### El comprobante de una transferencia bancaria
+
+- **el comprador sube el comprobante desde su pedido**: la tienda le muestra las instrucciones
+  del metodo de pago —los datos de la cuenta— y el campo para adjuntar la captura o el
+  documento, despues de comprar; lo puede reenviar mientras el pago no este liquidado
+- **el metodo de pago decide si pide comprobante**: la bandera `requires_receipt` se enciende
+  en el panel y el paquete la copia al pago cuando se coloca la orden, asi que los pedidos
+  antiguos conservan la regla con la que se vendieron aunque el metodo cambie despues
+- **el comprobante vive en un disco privado**: un comprobante bancario lleva datos financieros
+  del comprador, asi que lo sirven las rutas de la tienda y del panel y nunca una direccion
+  publica
+- **el personal aprueba o rechaza**: el panel muestra el comprobante en el detalle del pedido;
+  aprobarlo usa `MarkOrderAsPaid` y el pedido queda pagado, y rechazarlo borra el comprobante y
+  deja el pago fallido para que el comprador pueda enviarlo de nuevo
+- **un pago tiene a lo sumo un comprobante**: el indice unico de
+  `sivarcart_payment_receipts.payment_id` lo deja como invariante, y un comprobante nuevo
+  reemplaza al anterior y borra su archivo
+- **la API de tienda hace lo mismo**: `POST /api/sivarcart/orders/{pedido}/receipt` sube el
+  comprobante y `GET /api/sivarcart/orders/{pedido}/receipt` lo devuelve
+
 ### La regla del pago exitoso es del paquete de Wompi
 
 - **el webhook marca la orden pagada cuando el paquete de Wompi lo dice**: el núcleo pregunta a

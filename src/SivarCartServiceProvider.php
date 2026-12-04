@@ -72,6 +72,7 @@ use Tarkontech\SivarCart\Services\MediaService;
 use Tarkontech\SivarCart\Services\NotificationService;
 use Tarkontech\SivarCart\Services\OrderService;
 use Tarkontech\SivarCart\Services\PaymentMethodService;
+use Tarkontech\SivarCart\Services\PaymentReceiptService;
 use Tarkontech\SivarCart\Services\PaymentService;
 use Tarkontech\SivarCart\Services\PricingService;
 use Tarkontech\SivarCart\Services\SequenceService;
@@ -172,6 +173,7 @@ class SivarCartServiceProvider extends ServiceProvider
             DepartmentService::class,
             OrderService::class,
             PaymentService::class,
+            PaymentReceiptService::class,
             PaymentMethodService::class,
             ShippingMethodService::class,
             PaymentGatewayManager::class,

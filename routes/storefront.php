@@ -171,6 +171,18 @@ Route::prefix($prefix)
                 ->name('sivarcart.storefront.orders.payment');
 
             /*
+            | El comprobante de un pago que el comprador recogio por su cuenta,
+            | como una transferencia bancaria. El archivo viaja como archivo, y
+            | la tienda lo sirve por su propia ruta porque vive en un disco
+            | privado.
+            */
+            Route::post('pedidos/{order}/comprobante', [OrderController::class, 'receiptStore'])
+                ->name('sivarcart.storefront.orders.receipt.store');
+
+            Route::get('pedidos/{order}/comprobante', [OrderController::class, 'receiptShow'])
+                ->name('sivarcart.storefront.orders.receipt.show');
+
+            /*
             | La cuenta del comprador que ya entró: su perfil y su clave.
             */
             Route::get('cuenta', [AccountController::class, 'show'])

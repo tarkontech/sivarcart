@@ -13,6 +13,7 @@ use Tarkontech\SivarCart\Models\Category;
 use Tarkontech\SivarCart\Models\Customer;
 use Tarkontech\SivarCart\Models\Order;
 use Tarkontech\SivarCart\Models\PaymentMethod;
+use Tarkontech\SivarCart\Models\PaymentReceipt;
 use Tarkontech\SivarCart\Models\Product;
 use Tarkontech\SivarCart\Models\ProductImage;
 use Tarkontech\SivarCart\Models\ProductVariant;
@@ -69,7 +70,7 @@ final class AdminPresenter
     /**
      * One order of the detail of the panel.
      *
-     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, buyer: array{name: string, email: string, phone: string}, timeline: list<array{date: string|null, text: string|null}>}
+     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, timeline: list<array{date: string|null, text: string|null}>}
      */
     public static function orderDetail(Order $order): array
     {
@@ -117,7 +118,42 @@ final class AdminPresenter
                 'email' => (string) $order->customer_email,
                 'phone' => (string) $order->customer_phone,
             ],
+            'receipt' => self::receipt($order),
             'timeline' => $timeline,
+        ];
+    }
+
+    /**
+     * The proof the buyer sent of a payment it collected on its own.
+     *
+     * The file is on a private disk, so it travels with the address of the
+     * route of the panel and not with the address of the disk.
+     *
+     * @return array{url: string, name: string, mime_type: string, size: int, uploaded_at: string|null, is_image: bool}|null
+     */
+    private static function receipt(Order $order): ?array
+    {
+        $payment = $order->relationLoaded('payments') ? $order->payments->first() : null;
+
+        if ($payment === null) {
+            return null;
+        }
+
+        $receipt = $payment->relationLoaded('receipt')
+            ? $payment->receipt
+            : $payment->receipt()->first();
+
+        if (! $receipt instanceof PaymentReceipt) {
+            return null;
+        }
+
+        return [
+            'url' => route('sivarcart.admin.orders.receipt.show', ['order' => (string) $order->uuid]),
+            'name' => (string) $receipt->original_name,
+            'mime_type' => (string) $receipt->mime_type,
+            'size' => (int) $receipt->size,
+            'uploaded_at' => self::date($receipt->uploaded_at),
+            'is_image' => $receipt->isImage(),
         ];
     }
 
@@ -365,7 +401,7 @@ final class AdminPresenter
      * The credentials never travel: the panel is told whether they are there
      * and not what they are.
      *
-     * @return array{uuid: string, code: string, name: string, type: string, type_label: string, driver: string|null, instructions: string, icon: string|null, position: int, is_active: bool, has_credentials: bool}
+     * @return array{uuid: string, code: string, name: string, type: string, type_label: string, requires_receipt: bool, driver: string|null, instructions: string, icon: string|null, position: int, is_active: bool, has_credentials: bool}
      */
     public static function paymentMethod(PaymentMethod $method): array
     {
@@ -377,6 +413,7 @@ final class AdminPresenter
             'name' => (string) $method->name,
             'type' => $method->type->value,
             'type_label' => $method->type->label(),
+            'requires_receipt' => $method->requiresReceipt(),
             'driver' => $method->driver === null ? null : (string) $method->driver,
             'instructions' => (string) ($method->instructions ?? ''),
             'icon' => $method->icon === null ? null : (string) $method->icon,

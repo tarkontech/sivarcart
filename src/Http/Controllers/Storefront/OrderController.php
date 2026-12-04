@@ -6,11 +6,17 @@ namespace Tarkontech\SivarCart\Http\Controllers\Storefront;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tarkontech\SivarCart\Actions\StartPayment;
+use Tarkontech\SivarCart\Actions\SubmitPaymentReceipt;
 use Tarkontech\SivarCart\Exceptions\PaymentGatewayFailed;
+use Tarkontech\SivarCart\Exceptions\SivarCartException;
+use Tarkontech\SivarCart\Http\Requests\SubmitPaymentReceiptRequest;
 use Tarkontech\SivarCart\Models\Order;
+use Tarkontech\SivarCart\Models\PaymentReceipt;
 use Tarkontech\SivarCart\Services\CustomerService;
 use Tarkontech\SivarCart\Storefront\StorefrontPresenter;
 
@@ -25,6 +31,7 @@ final class OrderController
     public function __construct(
         private readonly CustomerService $customers,
         private readonly StartPayment $startPayment,
+        private readonly SubmitPaymentReceipt $submitPaymentReceipt,
     ) {
         //
     }
@@ -58,11 +65,65 @@ final class OrderController
      */
     public function show(string $order): Response
     {
-        $model = $this->order($order)->load(['items', 'payments.method']);
+        $model = $this->order($order)->load(['items', 'payments.method', 'payments.receipt']);
 
         return Inertia::render('Storefront/Orders/Show', [
             'order' => StorefrontPresenter::order($model),
         ]);
+    }
+
+    /**
+     * The proof of a payment the shopper collected on its own.
+     *
+     * The shopper pays on its own —a bank transfer, for example— and shows
+     * what it paid. The receipt waits for the staff of the store, which
+     * approves it or rejects it.
+     */
+    public function receiptStore(SubmitPaymentReceiptRequest $request, string $order): RedirectResponse
+    {
+        $model = $this->order($order);
+
+        $file = $request->file('receipt');
+
+        if ($file === null) {
+            return back()->withErrors([
+                'receipt' => (string) __('sivarcart::messages.payment_receipt.invalid_type'),
+            ]);
+        }
+
+        try {
+            $this->submitPaymentReceipt->execute($model, $file);
+        } catch (SivarCartException $exception) {
+            return back()->withErrors(['receipt' => $exception->getMessage()]);
+        }
+
+        Inertia::flash('type', 'success');
+        Inertia::flash('receipt_sent', (string) __('sivarcart::storefront.orders.receipt_sent'));
+
+        return back();
+    }
+
+    /**
+     * The receipt of the payment of an order.
+     *
+     * The file lives on a private disk, so it is served here and not with an
+     * address of the disk: only the buyer of the order reaches it.
+     */
+    public function receiptShow(string $order): StreamedResponse
+    {
+        $model = $this->order($order);
+
+        $receipt = $model->payments()->first()?->receipt;
+
+        if (! $receipt instanceof PaymentReceipt) {
+            abort(404, __('sivarcart::messages.payment_receipt.not_found'));
+        }
+
+        return Storage::disk($receipt->disk)->response(
+            $receipt->path,
+            $receipt->original_name,
+            ['Content-Type' => (string) $receipt->mime_type],
+        );
     }
 
     /**

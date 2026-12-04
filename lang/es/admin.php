@@ -54,6 +54,14 @@ return [
         'return_submit' => 'Registrar la devolución',
         'refunded' => 'Se reembolsó el pedido :number.',
         'returned' => 'El pedido :number quedó como devuelto.',
+        'receipt' => 'Comprobante de pago',
+        'receipt_none' => 'El comprador todavía no ha enviado el comprobante.',
+        'receipt_open' => 'Ver comprobante',
+        'receipt_approve' => 'Marcar como pagado',
+        'receipt_reject' => 'Rechazar comprobante',
+        'receipt_reject_confirm' => '¿Rechazar el comprobante? El comprador puede enviarlo de nuevo.',
+        'payment_approved' => 'El pedido :number quedó pagado.',
+        'receipt_rejected' => 'Se rechazó el comprobante del pedido :number.',
     ],
 
     'products' => [
@@ -213,6 +221,8 @@ return [
         'add_credential' => 'Agregar una credencial',
         'remove_credential' => 'Quitar la credencial',
         'instructions' => 'Instrucciones',
+        'requires_receipt' => 'Requiere comprobante',
+        'requires_receipt_hint' => 'El comprador envía el comprobante del pago después de comprar.',
         'icon' => 'Icono',
         'position' => 'Orden',
         'active' => 'Activo',

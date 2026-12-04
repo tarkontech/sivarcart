@@ -46,7 +46,7 @@ final class OrderService
     public function find(string $uuid): ?Order
     {
         return Order::query()
-            ->with(['items', 'payments', 'statusHistories'])
+            ->with(['items', 'payments.receipt', 'statusHistories'])
             ->where('uuid', $uuid)
             ->first();
     }

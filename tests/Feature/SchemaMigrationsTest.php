@@ -34,13 +34,20 @@ it('creates every table of the data model', function () {
         'sivarcart_order_status_histories',
         'sivarcart_payments',
         'sivarcart_payment_transactions',
+        'sivarcart_payment_receipts',
     ];
 
     foreach ($tables as $table) {
         expect(Schema::hasTable($table))->toBeTrue("The table [{$table}] was not created.");
     }
 
-    expect($tables)->toHaveCount(28);
+    expect($tables)->toHaveCount(29);
+});
+
+it('keeps the rule of the receipt in the payment and in the method', function () {
+    expect(Schema::hasColumn('sivarcart_payment_methods', 'requires_receipt'))->toBeTrue();
+    expect(Schema::hasColumn('sivarcart_payments', 'requires_receipt'))->toBeTrue();
+    expect(Schema::hasColumn('sivarcart_payment_receipts', 'payment_id'))->toBeTrue();
 });
 
 it('does not keep the table of the free form settings', function () {

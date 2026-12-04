@@ -86,8 +86,10 @@ it('registers the publish groups of the package', function () {
 });
 
 it('merges the package configuration into the application', function () {
-    expect(config('sivarcart.wompi.webhook_path'))->toBe('webhooks/wompi');
-    expect(config('sivarcart.wompi.payment_link.permitir_tarjeta_credito_debito'))->toBeTrue();
+    expect(config('sivarcart.wompi.driver'))->toBe('wompi');
+    expect(config('sivarcart.wompi.redirect_path'))->toBe('payments/wompi/return');
+    expect(config('sivarcart.media.receipt_disk'))->toBe('local');
+    expect(config('sivarcart.media.receipt_mimes'))->toContain('pdf');
 });
 
 it('does not load the migrations from the package', function () {

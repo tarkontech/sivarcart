@@ -37,6 +37,7 @@ class PaymentMethodSeeder extends Seeder
                 'code' => 'bank_transfer',
                 'name' => 'Transferencia bancaria',
                 'type' => PaymentMethodType::OFFLINE,
+                'requires_receipt' => true,
                 'driver' => null,
                 'credentials' => null,
                 'instructions' => 'Realice la transferencia y envíenos el comprobante.',

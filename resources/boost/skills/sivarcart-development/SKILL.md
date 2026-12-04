@@ -321,6 +321,23 @@ php artisan sivarcart:restock SKU-123 --stock=25
 - `MarkOrderAsPaid` confirms a payment the store collected on its own, like the cash of
   a delivery order. It only moves the payment axis: the order stays `pending` until the
   staff prepare and ship it
+- a payment the shopper collected on its own — a bank transfer — asks for a proof: the
+  payment method carries `requires_receipt`, and the package copies it to the payment when
+  the order is placed (`sivarcart_payments.requires_receipt`), so an old order keeps the
+  rule it was sold with even when the method changes later
+- `SubmitPaymentReceipt` stores the proof the shopper sent and leaves the payment axis
+  `pending`; the file lives on a private disk (`sivarcart.media.receipt_disk`) and the
+  package serves it through the routes of the store and of the panel, never with a public
+  address, because a bank receipt carries financial data of the shopper
+- `RejectPaymentReceipt` throws the proof away and leaves the payment `failed`, so the
+  shopper can send another one; the panel approves it with `MarkOrderAsPaid`
+- a payment has at most one receipt: the unique index on `payment_receipts.payment_id` is
+  what makes that an invariant, and a new receipt replaces the old one and deletes its file
+- the proof travels by the routes of the order, never by the id of the file:
+  `POST /tienda/pedidos/{pedido}/comprobante` and
+  `POST /api/sivarcart/orders/{pedido}/receipt` for the shopper, and
+  `POST sivarcart/admin/orders/{pedido}/payment` and
+  `POST sivarcart/admin/orders/{pedido}/receipt/reject` for the staff
 - `PrepareOrder`, `ShipOrder`, `DeliverOrder` and `ReturnOrder` move the order through
   its physical half: pending → processing → shipped → delivered, and back to returned.
   An order that is not paid yet can be shipped, because an order paid on delivery

@@ -158,6 +158,26 @@ return [
         'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
 
         /*
+        | The receipts of the payments the buyer collected on its own. They
+        | live on their own disk, and that disk is private by default: a
+        | bank receipt carries financial data of the buyer, so it is served
+        | by the routes of the store and of the panel and not by a public
+        | address.
+        */
+        'receipt_disk' => 'local',
+
+        /*
+        | How big a receipt may be, in kilobytes.
+        */
+        'receipt_max_size' => 5120,
+
+        /*
+        | The kinds of file a receipt may be. A screenshot of the transfer and
+        | the document of the bank are both accepted.
+        */
+        'receipt_mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+
+        /*
         | Whether the thumbnails are built in the background. When it is false
         | they are built while the file is being uploaded, so the store does
         | not need a worker of the queue.

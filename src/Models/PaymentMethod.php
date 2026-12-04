@@ -34,6 +34,7 @@ class PaymentMethod extends Model
         'code',
         'name',
         'type',
+        'requires_receipt',
         'driver',
         'credentials',
         'instructions',
@@ -59,6 +60,7 @@ class PaymentMethod extends Model
     {
         return [
             'type' => PaymentMethodType::class,
+            'requires_receipt' => 'boolean',
             'credentials' => 'encrypted:array',
             'is_active' => 'boolean',
             'position' => 'integer',
@@ -82,6 +84,18 @@ class PaymentMethod extends Model
     public function isOnline(): bool
     {
         return $this->type === PaymentMethodType::ONLINE;
+    }
+
+    /**
+     * Whether the buyer sends a proof of the payment.
+     *
+     * A method that is paid on its own —a bank transfer, for example— asks
+     * the buyer for the receipt of what it paid. A method that is collected
+     * through a gateway does not: the gateway is the proof.
+     */
+    public function requiresReceipt(): bool
+    {
+        return (bool) $this->requires_receipt;
     }
 
     /**

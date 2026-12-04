@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained('sivarcart_orders')->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreignId('payment_method_id')->nullable()->constrained('sivarcart_payment_methods')->nullOnDelete()->cascadeOnUpdate();
             $table->string('method_code', 64);
+            $table->boolean('requires_receipt')->default(false);
             $table->string('gateway', 64)->nullable();
             $table->string('reference', 32)->unique();
             $table->string('status', 32)->default('pending');

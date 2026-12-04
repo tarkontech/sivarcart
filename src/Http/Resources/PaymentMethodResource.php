@@ -31,6 +31,7 @@ final class PaymentMethodResource extends JsonResource
             'code' => $method->code,
             'name' => $method->name,
             'type' => $method->type->value,
+            'requires_receipt' => $method->requiresReceipt(),
             'instructions' => $method->instructions,
             'icon' => $method->icon,
         ];

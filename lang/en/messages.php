@@ -187,6 +187,16 @@ return [
         'offline' => 'Offline payment',
     ],
 
+    'payment_receipt' => [
+        'not_required' => 'This payment method asks for no receipt.',
+        'already_settled' => 'The payment of this order is already settled.',
+        'no_payment' => 'The order has no payment to attach the receipt to.',
+        'not_found' => 'The receipt does not exist.',
+        'invalid_type' => 'The file is not a kind of receipt the store accepts.',
+        'too_big' => 'The file weighs more than the :size KB the store accepts.',
+        'rejected' => 'The store rejected the receipt.',
+    ],
+
     'payment_record_status' => [
         'pending' => 'Pending',
         'processing' => 'Processing',

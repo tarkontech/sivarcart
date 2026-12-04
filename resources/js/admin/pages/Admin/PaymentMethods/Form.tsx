@@ -48,6 +48,7 @@ export default function PaymentMethodsForm({
         type: method?.type ?? 'offline',
         driver: method?.driver ?? '',
         instructions: method?.instructions ?? '',
+        requires_receipt: method?.requires_receipt ?? false,
         icon: method?.icon ?? '',
         position: String(method?.position ?? 0),
         is_active: method?.is_active ?? true,
@@ -186,6 +187,29 @@ export default function PaymentMethodsForm({
                                 onChange={(event) => setData('instructions', event.target.value)}
                             />
                         </Field>
+
+                        {isOnline ? null : (
+                            <div className="flex flex-col gap-2">
+                                <label className="flex items-center gap-2 text-sm">
+                                    <Checkbox
+                                        id="requires_receipt"
+                                        checked={data.requires_receipt}
+                                        disabled={!canUpdate}
+                                        onCheckedChange={(checked) =>
+                                            setData(
+                                                'requires_receipt',
+                                                checked === true,
+                                            )
+                                        }
+                                    />
+                                    {text.payment_methods.requires_receipt}
+                                </label>
+
+                                <p className="text-sm text-muted-foreground">
+                                    {text.payment_methods.requires_receipt_hint}
+                                </p>
+                            </div>
+                        )}
 
                         <Field label={text.payment_methods.icon} htmlFor="icon" error={errors.icon}>
                             <Input

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Tarkontech\SivarCart\Models\Order;
 use Tarkontech\SivarCart\Models\Payment;
+use Tarkontech\SivarCart\Models\PaymentReceipt;
 
 /**
  * An order, as the store API shows it.
@@ -65,16 +66,38 @@ final class OrderResource extends JsonResource
     /**
      * The payment of the order, as the API shows it.
      *
+     * The receipt is the proof the buyer sent of a payment it collected on
+     * its own. It travels with the address of the route of the order, and
+     * not with the address of the disk: the file is private.
+     *
      * @return array<string, mixed>
      */
     private function payment(Payment $payment): array
     {
+        $receipt = $payment->relationLoaded('receipt')
+            ? $payment->receipt
+            : $payment->receipt()->first();
+
         return [
             'status' => $payment->status->value,
             'method_code' => $payment->method_code,
+            'requires_receipt' => (bool) $payment->requires_receipt,
             'gateway' => $payment->gateway,
             'reference' => $payment->reference,
             'amount' => (float) $payment->amount,
+            'receipt' => $receipt instanceof PaymentReceipt
+                ? [
+                    'id' => (string) $receipt->uuid,
+                    'url' => route('sivarcart.api.orders.receipt.show', [
+                        'order' => (string) $this->resource->uuid,
+                    ]),
+                    'name' => (string) $receipt->original_name,
+                    'mime_type' => (string) $receipt->mime_type,
+                    'size' => (int) $receipt->size,
+                    'uploaded_at' => $receipt->uploaded_at?->toIso8601String(),
+                    'is_image' => $receipt->isImage(),
+                ]
+                : null,
         ];
     }
 }

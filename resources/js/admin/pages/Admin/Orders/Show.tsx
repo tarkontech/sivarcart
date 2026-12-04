@@ -48,6 +48,42 @@ export default function OrderShow({
     const [reason, setReason] = useState('')
     const [errors, setErrors] = useState<Record<string, string>>({})
 
+    /*
+    | El comprobante de un pago que el comprador recogio por su cuenta: el
+    | personal lo aprueba —y el pedido queda pagado— o lo rechaza.
+    */
+    const receipt = order.receipt
+
+    const approvePayment = () => {
+        setPending('payment')
+
+        router.post(
+            `${window.location.pathname}/payment`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setPending(null),
+            },
+        )
+    }
+
+    const rejectReceipt = () => {
+        if (!window.confirm(text.orders.receipt_reject_confirm)) {
+            return
+        }
+
+        setPending('receipt')
+
+        router.post(
+            `${window.location.pathname}/receipt/reject`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setPending(null),
+            },
+        )
+    }
+
     const back = nav.find((item) => item.key === 'orders')?.url
 
     const move = (status: string) => {
@@ -203,6 +239,73 @@ export default function OrderShow({
                             </dl>
                         </CardContent>
                     </Card>
+
+                    {receipt ? (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>{text.orders.receipt}</CardTitle>
+                            </CardHeader>
+
+                            <CardContent className="flex flex-col gap-4">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {receipt.is_image ? (
+                                        <img
+                                            src={receipt.url}
+                                            alt={text.orders.receipt}
+                                            className="size-24 rounded-md border border-border object-contain"
+                                        />
+                                    ) : null}
+
+                                    <dl className="flex flex-col gap-1 text-sm">
+                                        <div className="flex gap-2">
+                                            <dt className="text-muted-foreground">
+                                                {text.orders.receipt}
+                                            </dt>
+                                            <dd>{receipt.name}</dd>
+                                        </div>
+
+                                        <div className="flex gap-2">
+                                            <dt className="text-muted-foreground">
+                                                {text.orders.date}
+                                            </dt>
+                                            <dd>{receipt.uploaded_at ?? '—'}</dd>
+                                        </div>
+                                    </dl>
+
+                                    <a
+                                        href={receipt.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <Button type="button" variant="outline">
+                                            {text.orders.receipt_open}
+                                        </Button>
+                                    </a>
+                                </div>
+
+                                {canUpdate ? (
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button
+                                            type="button"
+                                            disabled={pending !== null}
+                                            onClick={() => approvePayment()}
+                                        >
+                                            {text.orders.receipt_approve}
+                                        </Button>
+
+                                        <Button
+                                            type="button"
+                                            variant="destructive"
+                                            disabled={pending !== null}
+                                            onClick={() => rejectReceipt()}
+                                        >
+                                            {text.orders.receipt_reject}
+                                        </Button>
+                                    </div>
+                                ) : null}
+                            </CardContent>
+                        </Card>
+                    ) : null}
 
                     {canUpdate && transitions.length > 0 ? (
                         <Card>
