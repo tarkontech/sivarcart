@@ -1,12 +1,15 @@
 import { Head, Link, router, usePage } from '@inertiajs/react'
+import { ShoppingCart, Tag, Trash2 } from 'lucide-react'
 
-import { CartTotals } from '@storefront/components/CartTotals'
 import { EmptyState } from '@storefront/components/EmptyState'
 import { LinkButton } from '@storefront/components/LinkButton'
+import { OrderSummary } from '@storefront/components/OrderSummary'
+import { PageHeader } from '@storefront/components/PageHeader'
+import { ProductThumb } from '@storefront/components/ProductThumb'
+import { QuantityStepper } from '@storefront/components/QuantityStepper'
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { Separator } from '@storefront/components/ui/separator'
 import { moneyWithCurrency } from '@storefront/lib/format'
 import { storePath } from '@storefront/lib/url'
 import { StorefrontLayout } from '@storefront/layouts/StorefrontLayout'
@@ -39,93 +42,133 @@ export default function CartIndex({ cart }: { cart: CartData }) {
         })
     }
 
+    const labels = {
+        subtotal: text.cart.subtotal,
+        discount: text.cart.discount,
+        tax: text.cart.tax,
+        shipping: text.cart.shipping,
+        grand_total: text.cart.grand_total,
+    }
+
     return (
         <StorefrontLayout>
             <Head title={text.cart.title} />
 
             <div className="flex flex-col gap-6">
-                <h1 className="text-2xl font-semibold tracking-tight">{text.cart.title}</h1>
+                <PageHeader
+                    title={text.cart.title}
+                    description={text.cart.title_hint}
+                    actions={
+                        cart.items.length > 0 ? (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                    router.delete(storePath(prefix, 'carrito'), {
+                                        preserveScroll: true,
+                                    })
+                                }
+                            >
+                                <Trash2 />
+
+                                {text.cart.clear}
+                            </Button>
+                        ) : null
+                    }
+                />
 
                 {cart.items.length === 0 ? (
-                    <div className="flex flex-col items-center gap-4">
-                        <EmptyState>{text.cart.empty}</EmptyState>
-
-                        <p className="text-sm text-muted-foreground">{text.cart.empty_hint}</p>
-
-                        <LinkButton href={storePath(prefix, 'productos')}>
-                            {text.cart.continue}
-                        </LinkButton>
-                    </div>
+                    <EmptyState
+                        icon={ShoppingCart}
+                        title={text.cart.empty}
+                        description={text.cart.empty_hint}
+                        action={
+                            <LinkButton href={storePath(prefix, 'productos')}>
+                                {text.cart.continue}
+                            </LinkButton>
+                        }
+                    />
                 ) : (
-                    <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+                    <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
                         <div className="flex flex-col gap-4">
-                            {cart.items.map((line) => (
-                                <div
-                                    key={line.id}
-                                    className="flex items-start justify-between gap-4 rounded-lg border border-border bg-card p-4"
-                                >
-                                    <div className="flex min-w-0 flex-col gap-1">
-                                        <span className="font-medium">{line.name}</span>
-
-                                        {line.sku ? (
-                                            <span className="text-xs text-muted-foreground">
-                                                {text.cart.unit}: {line.sku}
-                                            </span>
-                                        ) : null}
-
-                                        <span className="text-sm text-muted-foreground">
-                                            {moneyWithCurrency(
-                                                line.unit_price,
-                                                store.currency,
-                                                locale,
-                                            )}
-                                        </span>
-                                    </div>
-
-                                    <div className="flex shrink-0 flex-col items-end gap-2">
-                                        <Input
-                                            type="number"
-                                            min="1"
-                                            max="9999"
-                                            value={line.quantity}
-                                            onChange={(event) =>
-                                                changeQuantity(
-                                                    line.id,
-                                                    Math.max(
-                                                        1,
-                                                        Number(event.target.value) || 1,
-                                                    ),
-                                                )
-                                            }
-                                            className="w-24"
-                                            aria-label={text.cart.quantity}
+                            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+                                {cart.items.map((line) => (
+                                    <div
+                                        key={line.id}
+                                        className="flex items-start gap-4 border-b border-border pb-4 last:border-0 last:pb-0"
+                                    >
+                                        <ProductThumb
+                                            src={line.image}
+                                            alt={line.name}
+                                            className="size-20 shrink-0 rounded-xl border border-border"
                                         />
 
-                                        <span className="font-semibold">
-                                            {moneyWithCurrency(
-                                                line.line_total,
-                                                store.currency,
-                                                locale,
-                                            )}
-                                        </span>
+                                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                            <span className="font-medium leading-snug">
+                                                {line.name}
+                                            </span>
 
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => remove(line.id)}
-                                        >
-                                            {text.cart.remove}
-                                        </Button>
+                                            {line.sku ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    {text.cart.unit}: {line.sku}
+                                                </span>
+                                            ) : null}
+
+                                            <span className="text-sm text-muted-foreground tabular-nums">
+                                                {moneyWithCurrency(
+                                                    line.unit_price,
+                                                    store.currency,
+                                                    locale,
+                                                )}{' '}
+                                                × {line.quantity}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex shrink-0 flex-col items-end gap-2">
+                                            <span className="font-semibold tabular-nums">
+                                                {moneyWithCurrency(
+                                                    line.line_total,
+                                                    store.currency,
+                                                    locale,
+                                                )}
+                                            </span>
+
+                                            <div className="flex items-center gap-2">
+                                                <QuantityStepper
+                                                    value={line.quantity}
+                                                    onChange={(quantity) =>
+                                                        changeQuantity(line.id, quantity)
+                                                    }
+                                                    decrease={text.common.decrease}
+                                                    increase={text.common.increase}
+                                                />
+
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="size-9 text-muted-foreground hover:text-destructive"
+                                                    onClick={() => remove(line.id)}
+                                                    aria-label={text.cart.remove}
+                                                >
+                                                    <Trash2 />
+                                                </Button>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
 
-                            <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4">
-                                <Label htmlFor="code">{text.cart.coupon}</Label>
+                            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+                                <div className="flex items-center gap-2">
+                                    <Tag className="size-4 text-muted-foreground" aria-hidden="true" />
+
+                                    <Label htmlFor="code">{text.cart.coupon}</Label>
+                                </div>
 
                                 <form
-                                    className="flex items-start gap-2"
+                                    className="flex flex-col gap-2 sm:flex-row"
                                     onSubmit={(event) => {
                                         event.preventDefault()
 
@@ -147,6 +190,7 @@ export default function CartIndex({ cart }: { cart: CartData }) {
                                     <Input
                                         id="code"
                                         placeholder={text.cart.coupon_placeholder}
+                                        className="flex-1"
                                     />
 
                                     <Button type="submit" variant="outline">
@@ -159,10 +203,12 @@ export default function CartIndex({ cart }: { cart: CartData }) {
                                 ) : null}
 
                                 {cart.coupon ? (
-                                    <div className="flex items-center justify-between gap-2 text-sm">
+                                    <div className="flex items-center justify-between gap-2 rounded-xl bg-success/10 px-4 py-3 text-sm">
                                         <span>
                                             {text.cart.coupon}:{' '}
-                                            <span className="font-medium">{cart.coupon}</span>
+                                            <span className="font-semibold">
+                                                {cart.coupon}
+                                            </span>
                                         </span>
 
                                         <Button
@@ -182,32 +228,19 @@ export default function CartIndex({ cart }: { cart: CartData }) {
                                 ) : null}
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
                                 <LinkButton
                                     href={storePath(prefix, 'productos')}
                                     variant="outline"
                                 >
                                     {text.cart.continue}
                                 </LinkButton>
-
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    onClick={() =>
-                                        router.delete(storePath(prefix, 'carrito'), {
-                                            preserveScroll: true,
-                                        })
-                                    }
-                                >
-                                    {text.cart.clear}
-                                </Button>
                             </div>
                         </div>
 
-                        <aside className="flex h-fit flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                            <h2 className="text-lg font-semibold">{text.cart.total}</h2>
-
-                            <CartTotals
+                        <aside className="lg:sticky lg:top-24">
+                            <OrderSummary
+                                title={text.cart.total}
                                 totals={{
                                     subtotal: cart.subtotal,
                                     discount: cart.discount_total,
@@ -217,27 +250,26 @@ export default function CartIndex({ cart }: { cart: CartData }) {
                                 }}
                                 currency={store.currency}
                                 locale={locale}
-                                labels={{
-                                    subtotal: text.cart.subtotal,
-                                    discount: text.cart.discount,
-                                    tax: text.cart.tax,
-                                    shipping: text.cart.shipping,
-                                    grand_total: text.cart.grand_total,
-                                }}
+                                labels={labels}
+                                footer={
+                                    <>
+                                        <LinkButton
+                                            href={storePath(prefix, 'checkout')}
+                                            size="lg"
+                                            className="w-full"
+                                        >
+                                            {text.cart.checkout}
+                                        </LinkButton>
+
+                                        <Link
+                                            href={storePath(prefix, 'productos')}
+                                            className="text-center text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                                        >
+                                            {text.cart.continue}
+                                        </Link>
+                                    </>
+                                }
                             />
-
-                            <Separator />
-
-                            <LinkButton href={storePath(prefix, 'checkout')}>
-                                {text.cart.checkout}
-                            </LinkButton>
-
-                            <Link
-                                href={storePath(prefix, 'productos')}
-                                className="text-center text-sm text-muted-foreground hover:text-foreground hover:underline"
-                            >
-                                {text.cart.continue}
-                            </Link>
                         </aside>
                     </div>
                 )}

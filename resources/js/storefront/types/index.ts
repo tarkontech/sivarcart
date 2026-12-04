@@ -7,6 +7,7 @@
 
 /** One category of the menu of the store. */
 export interface CategoryItem {
+    id: number
     uuid: string
     name: string
     slug: string
@@ -127,6 +128,7 @@ export interface CartLine {
     name: string
     sku: string | null
     options: Record<string, unknown>
+    image: string | null
     unit_price: number
     quantity: number
     line_subtotal: number
@@ -163,6 +165,7 @@ export interface OrderItem {
     name: string
     sku: string | null
     options: Record<string, unknown>
+    image: string | null
     unit_price: number
     quantity: number
     line_total: number
@@ -289,6 +292,9 @@ export interface StorefrontText {
         featured_empty: string
         categories: string
         view_all: string
+        body: string
+        categories_hint: string
+        featured_hint: string
     }
     catalog: {
         title: string
@@ -306,6 +312,8 @@ export interface StorefrontText {
         previous: string
         next: string
         results: string
+        title_hint: string
+        price: string
     }
     product: {
         add_to_cart: string
@@ -321,6 +329,7 @@ export interface StorefrontText {
         choose_variant: string
         variant: string
         back: string
+        shipping_hint: string
     }
     cart: {
         title: string
@@ -344,6 +353,7 @@ export interface StorefrontText {
         checkout: string
         continue: string
         unit: string
+        title_hint: string
     }
     checkout: {
         title: string
@@ -369,6 +379,11 @@ export interface StorefrontText {
         place_order: string
         estimated_days: string
         shipping_quote: string
+        title_hint: string
+        step_cart: string
+        step_data: string
+        step_confirm: string
+        note_section: string
     }
     orders: {
         title: string
@@ -379,6 +394,7 @@ export interface StorefrontText {
         status: string
         payment: string
         items: string
+        item: string
         view: string
         back: string
         pay_now: string
@@ -400,6 +416,16 @@ export interface StorefrontText {
         receipt_waiting: string
         receipt_approved: string
         receipt_rejected: string
+        title_hint: string
+        empty_hint: string
+        stage_pending: string
+        stage_processing: string
+        stage_shipped: string
+        stage_delivered: string
+        items_title: string
+        payment_title: string
+        address_title: string
+        shipping_method: string
     }
     account: {
         title: string
@@ -421,6 +447,7 @@ export interface StorefrontText {
         new_password: string
         confirm_password: string
         password_changed: string
+        title_hint: string
     }
     auth: {
         login_title: string
@@ -450,6 +477,9 @@ export interface StorefrontText {
         saved: string
         required: string
         back: string
+        close: string
+        decrease: string
+        increase: string
     }
 }
 

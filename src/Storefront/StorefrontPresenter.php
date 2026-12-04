@@ -185,11 +185,12 @@ final class StorefrontPresenter
     /**
      * One category of the menu of the store.
      *
-     * @return array{uuid: string, name: string, slug: string, parent_id: int|null, position: int, is_featured: bool, image: string|null}
+     * @return array{id: int, uuid: string, name: string, slug: string, parent_id: int|null, position: int, is_featured: bool, image: string|null}
      */
     public static function category(Category $category): array
     {
         return [
+            'id' => (int) $category->getKey(),
             'uuid' => (string) $category->uuid,
             'name' => (string) $category->name,
             'slug' => (string) $category->slug,
@@ -247,7 +248,7 @@ final class StorefrontPresenter
     /**
      * One line of the cart of the shopper.
      *
-     * @return array{id: int, name: string, sku: string|null, options: array<string, mixed>, unit_price: float, quantity: int, line_subtotal: float, discount_total: float, tax_total: float, line_total: float}
+     * @return array{id: int, name: string, sku: string|null, options: array<string, mixed>, image: string|null, unit_price: float, quantity: int, line_subtotal: float, discount_total: float, tax_total: float, line_total: float}
      */
     public static function cartItem(CartItem $item): array
     {
@@ -256,6 +257,7 @@ final class StorefrontPresenter
             'name' => (string) $item->name,
             'sku' => $item->sku === null ? null : (string) $item->sku,
             'options' => $item->options ?? [],
+            'image' => self::lineImage($item),
             'unit_price' => (float) $item->unit_price,
             'quantity' => (int) $item->quantity,
             'line_subtotal' => (float) $item->line_subtotal,
@@ -313,7 +315,7 @@ final class StorefrontPresenter
     /**
      * One item of an order.
      *
-     * @return array{name: string, sku: string|null, options: array<string, mixed>, unit_price: float, quantity: int, line_total: float}
+     * @return array{name: string, sku: string|null, options: array<string, mixed>, image: string|null, unit_price: float, quantity: int, line_total: float}
      */
     public static function orderItem(OrderItem $item): array
     {
@@ -321,6 +323,7 @@ final class StorefrontPresenter
             'name' => (string) $item->name,
             'sku' => $item->sku === null ? null : (string) $item->sku,
             'options' => $item->variant_options ?? [],
+            'image' => self::lineImage($item),
             'unit_price' => (float) $item->unit_price,
             'quantity' => (int) $item->quantity,
             'line_total' => (float) $item->line_total,
@@ -499,6 +502,36 @@ final class StorefrontPresenter
         }
 
         return self::fileUrl($product->thumbnail_path);
+    }
+
+    /**
+     * The picture that represents a line of a cart or of an order.
+     *
+     * The line remembers the product and the variant that were bought, so the
+     * store can show the picture of what the shopper picked. The picture of
+     * the variant comes first, because it is the one that belongs to what was
+     * bought; when the variant has no picture, the one of the product is
+     * used.
+     */
+    private static function lineImage(CartItem|OrderItem $item): ?string
+    {
+        $variant = $item->relationLoaded('variant') ? $item->variant : null;
+
+        if ($variant instanceof ProductVariant) {
+            $image = self::variantImage($variant);
+
+            if ($image !== null) {
+                return $image;
+            }
+        }
+
+        $product = $item->relationLoaded('product') ? $item->product : null;
+
+        if ($product instanceof Product) {
+            return self::productImage($product);
+        }
+
+        return null;
     }
 
     /**

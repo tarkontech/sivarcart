@@ -1,11 +1,9 @@
 import { Link, usePage } from '@inertiajs/react'
-import { LogOut, Menu, ShoppingCart, User } from 'lucide-react'
-import { useState } from 'react'
+import { Mail, MapPin, Phone } from 'lucide-react'
 import type * as React from 'react'
 
 import { Flash } from '@storefront/components/Flash'
-import { Button } from '@storefront/components/ui/button'
-import { Separator } from '@storefront/components/ui/separator'
+import { StoreHeader } from '@storefront/components/StoreHeader'
 import { storePath } from '@storefront/lib/url'
 import type { StorefrontSharedProps } from '@storefront/types'
 
@@ -15,163 +13,146 @@ import type { StorefrontSharedProps } from '@storefront/types'
  * The header shows the store, el menú de las categorías, el carrito y la
  * cuenta del comprador. Todo lo que muestra viene del servidor, así que la
  * tienda nunca inventa un dato del catálogo ni de la cuenta.
+ *
+ * The frame is the same in every screen of the store, so the buyer always
+ * finds the cart, the account and the way back to the products.
  */
 export function StorefrontLayout({ children }: { children: React.ReactNode }) {
-    const { store, cart, buyer, categories, prefix, text } =
-        usePage<StorefrontSharedProps>().props
-    const [open, setOpen] = useState(false)
+    const { store, categories, prefix, text } = usePage<StorefrontSharedProps>().props
 
     const menu = categories.filter((category) => category.parent_id === null)
 
+    const catalog = storePath(prefix, 'productos')
+
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground">
-            <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-                <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-                    <Link href={storePath(prefix, '')} className="flex min-w-0 items-center gap-2">
-                        {store.logo ? (
-                            <img
-                                src={store.logo}
-                                alt={store.name ?? ''}
-                                className="size-8 rounded object-contain"
-                            />
+            <StoreHeader />
+
+            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-8">
+                <Flash />
+
+                <div className="flex flex-col gap-6">{children}</div>
+            </main>
+
+            <footer className="mt-auto border-t border-border bg-muted/30">
+                <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="flex flex-col gap-3">
+                        <Link
+                            href={storePath(prefix, '')}
+                            className="flex items-center gap-2.5"
+                        >
+                            {store.logo ? (
+                                <img
+                                    src={store.logo}
+                                    alt={store.name ?? ''}
+                                    className="size-9 rounded-lg border border-border bg-card object-contain p-1"
+                                />
+                            ) : null}
+
+                            <span className="text-sm font-semibold tracking-tight">
+                                {store.name ?? 'SivarCart'}
+                            </span>
+                        </Link>
+
+                        {store.address ? (
+                            <span className="flex items-start gap-2 text-sm text-muted-foreground">
+                                <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+
+                                {store.address}
+                            </span>
                         ) : null}
+                    </div>
 
-                        <span className="truncate text-lg font-semibold">
-                            {store.name ?? 'SivarCart'}
+                    <div className="flex flex-col gap-3">
+                        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                            {text.nav.products}
                         </span>
-                    </Link>
 
-                    <nav className="hidden flex-1 items-center gap-4 md:flex">
-                        {menu.map((category) => (
+                        <Link
+                            href={catalog}
+                            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                            {text.nav.products}
+                        </Link>
+
+                        {menu.slice(0, 4).map((category) => (
                             <Link
                                 key={category.uuid}
-                                href={storePath(prefix, 'productos') + `?category_id=${category.uuid}`}
-                                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                href={catalog + `?category_id=${category.id}`}
+                                title={category.name}
+                                className="truncate text-sm text-muted-foreground transition-colors hover:text-foreground"
                             >
                                 {category.name}
                             </Link>
                         ))}
-                    </nav>
+                    </div>
 
-                    <div className="ml-auto flex items-center gap-2">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="md:hidden"
-                            onClick={() => setOpen((value) => !value)}
-                            aria-label={text.nav.products}
+                    <div className="flex flex-col gap-3">
+                        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                            {text.nav.account}
+                        </span>
+
+                        <Link
+                            href={storePath(prefix, 'cuenta')}
+                            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            <Menu />
-                        </Button>
+                            {text.nav.account}
+                        </Link>
+
+                        <Link
+                            href={storePath(prefix, 'pedidos')}
+                            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                            {text.nav.orders}
+                        </Link>
 
                         <Link
                             href={storePath(prefix, 'carrito')}
-                            className="relative flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent"
-                            aria-label={text.nav.cart}
+                            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            <ShoppingCart className="size-5" />
-
-                            {cart.count > 0 ? (
-                                <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
-                                    {cart.count}
-                                </span>
-                            ) : null}
+                            {text.nav.cart}
                         </Link>
-
-                        {buyer.email ? (
-                            <div className="flex items-center gap-1">
-                                <Link
-                                    href={storePath(prefix, 'cuenta')}
-                                    className="flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent"
-                                    aria-label={text.nav.account}
-                                >
-                                    <User className="size-5" />
-                                </Link>
-
-                                <form method="POST" action={storePath(prefix, 'cuenta/salir')}>
-                                    <input type="hidden" name="_token" value={csrfToken()} />
-
-                                    <Button
-                                        type="submit"
-                                        variant="ghost"
-                                        size="icon"
-                                        aria-label={text.nav.logout}
-                                    >
-                                        <LogOut />
-                                    </Button>
-                                </form>
-                            </div>
-                        ) : (
-                            <Link
-                                href={storePath(prefix, 'cuenta/entrar')}
-                                className="text-sm font-medium text-primary hover:underline"
-                            >
-                                {text.nav.login}
-                            </Link>
-                        )}
                     </div>
-                </div>
 
-                {open ? (
-                    <nav className="border-t border-border md:hidden">
-                        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-2">
-                            {menu.map((category) => (
-                                <Link
-                                    key={category.uuid}
-                                    href={storePath(prefix, 'productos') + `?category_id=${category.uuid}`}
-                                    className="rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                                    onClick={() => setOpen(false)}
-                                >
-                                    {category.name}
-                                </Link>
-                            ))}
-                        </div>
-                    </nav>
-                ) : null}
-            </header>
-
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-                <Flash />
-                {children}
-            </main>
-
-            <footer className="border-t border-border bg-muted/30">
-                <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex flex-col gap-1">
-                        <span className="font-medium text-foreground">
+                    <div className="flex flex-col gap-3">
+                        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                             {store.name ?? 'SivarCart'}
                         </span>
 
-                        {store.address ? <span>{store.address}</span> : null}
+                        {store.phone ? (
+                            <a
+                                href={`tel:${store.phone.replace(/\s+/g, '')}`}
+                                className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <Phone className="size-4" aria-hidden="true" />
+
+                                {store.phone}
+                            </a>
+                        ) : null}
+
+                        {store.email ? (
+                            <a
+                                href={`mailto:${store.email}`}
+                                className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <Mail className="size-4" aria-hidden="true" />
+
+                                {store.email}
+                            </a>
+                        ) : null}
                     </div>
+                </div>
 
-                    <div className="flex flex-wrap items-center gap-4">
-                        {store.phone ? <span>{store.phone}</span> : null}
-                        {store.email ? <span>{store.email}</span> : null}
+                <div className="border-t border-border">
+                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row">
+                        <span>
+                            © {new Date().getFullYear()} {store.name ?? 'SivarCart'}
+                        </span>
 
-                        <Separator orientation="vertical" className="hidden h-4 sm:block" />
-
-                        <Link
-                            href={storePath(prefix, 'cuenta/registro')}
-                            className="hover:text-foreground hover:underline"
-                        >
-                            {text.nav.register}
-                        </Link>
+                        <span>Hecho con SivarCart</span>
                     </div>
                 </div>
             </footer>
         </div>
-    )
-}
-
-/**
- * The token of the CSRF of the page.
- *
- * The store writes con formularios normales en las pantallas de la cuenta, así
- * que el token viaja en el "head" de la página.
- */
-function csrfToken(): string {
-    return (
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? ''
     )
 }

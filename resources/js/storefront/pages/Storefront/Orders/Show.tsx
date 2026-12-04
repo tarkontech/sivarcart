@@ -1,14 +1,25 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
+import {
+    ArrowLeft,
+    CircleCheck,
+    CreditCard,
+    MapPin,
+    Package,
+    Receipt,
+    Upload,
+} from 'lucide-react'
 import type { FormEvent } from 'react'
 
-import { CartTotals } from '@storefront/components/CartTotals'
+import { OrderProgress } from '@storefront/components/OrderProgress'
+import { OrderSummary } from '@storefront/components/OrderSummary'
+import { OrderStatusBadge, PaymentStatusBadge } from '@storefront/components/StatusBadge'
+import { ProductThumb } from '@storefront/components/ProductThumb'
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { Separator } from '@storefront/components/ui/separator'
 import { moneyWithCurrency } from '@storefront/lib/format'
 import { storePath } from '@storefront/lib/url'
-import { StorefrontLayout } from '@storefront/layouts/StorefrontLayout'
+import { CustomerLayout } from '@storefront/layouts/CustomerLayout'
 import type { OrderItemData, StorefrontSharedProps } from '@storefront/types'
 
 /**
@@ -70,268 +81,421 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
     | tarde— la tienda le pide el enlace otra vez.
     */
     const canPayAgain =
-        !link && !failure && order.payment?.is_online === true && order.payment_status !== 'paid'
+        !link &&
+        !failure &&
+        order.payment?.is_online === true &&
+        order.payment_status !== 'paid'
+
+    const labels = {
+        subtotal: text.cart.subtotal,
+        discount: text.cart.discount,
+        tax: text.cart.tax,
+        shipping: text.cart.shipping,
+        grand_total: text.cart.grand_total,
+    }
 
     return (
-        <StorefrontLayout>
+        <CustomerLayout>
             <Head title={text.orders.number + ' ' + order.number} />
 
             <div className="flex flex-col gap-6">
                 <Link
                     href={storePath(prefix, 'pedidos')}
-                    className="text-sm text-muted-foreground hover:text-foreground"
+                    className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                    ← {text.orders.back}
+                    <ArrowLeft className="size-4" aria-hidden="true" />
+
+                    {text.orders.back}
                 </Link>
 
-                <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-6">
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {text.orders.thanks}
-                    </h1>
+                <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex flex-col gap-1.5">
+                            <h1 className="text-2xl font-semibold tracking-tight">
+                                {text.orders.thanks}
+                            </h1>
 
-                    <p className="text-muted-foreground">{text.orders.thanks_body}</p>
+                            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+                                {text.orders.thanks_body}
+                            </p>
 
-                    <p className="pt-2 text-sm text-muted-foreground">
-                        {text.orders.number}:{' '}
-                        <span className="font-medium text-foreground">{order.number}</span>
-                    </p>
+                            <p className="pt-1 text-sm text-muted-foreground">
+                                {text.orders.number}:{' '}
+                                <span className="font-semibold text-foreground">
+                                    {order.number}
+                                </span>
+
+                                {order.placed_at
+                                    ? ` · ${text.orders.date}: ${order.placed_at}`
+                                    : ''}
+                            </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            <OrderStatusBadge
+                                status={order.status}
+                                label={order.status_label}
+                            />
+
+                            <PaymentStatusBadge
+                                status={order.payment_status}
+                                label={order.payment_status_label}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="border-t border-border pt-5">
+                        <OrderProgress
+                            status={order.status}
+                            labels={{
+                                pending: text.orders.stage_pending,
+                                processing: text.orders.stage_processing,
+                                shipped: text.orders.stage_shipped,
+                                delivered: text.orders.stage_delivered,
+                            }}
+                        />
+                    </div>
                 </section>
 
-                {link ? (
-                    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
-                        <span className="text-sm font-medium">
-                            {text.orders.payment_link}
-                        </span>
+                {link || failure || canPayAgain || order.payment?.requires_receipt ? (
+                    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                        <div className="flex items-center gap-2.5">
+                            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <CreditCard className="size-4.5" aria-hidden="true" />
+                            </span>
 
-                        <a href={link.url} target="_blank" rel="noopener noreferrer">
-                            <Button>{text.orders.pay_now}</Button>
-                        </a>
-                    </section>
-                ) : null}
+                            <h2 className="text-lg font-semibold tracking-tight">
+                                {text.orders.payment_title}
+                            </h2>
+                        </div>
 
-                {failure ? (
-                    <section className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-card p-4">
-                        <span className="text-sm text-destructive">{failure}</span>
+                        {link ? (
+                            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-4">
+                                <span className="text-sm font-medium">
+                                    {text.orders.payment_link}
+                                </span>
 
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    storePath(prefix, `pedidos/${order.uuid}/pagar`),
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                        >
-                            {text.orders.pay_now}
-                        </Button>
-                    </section>
-                ) : null}
+                                <a href={link.url} target="_blank" rel="noopener noreferrer">
+                                    <Button>
+                                        {text.orders.pay_now}
 
-                {canPayAgain ? (
-                    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
-                        <span className="text-sm font-medium">{text.orders.payment_pending}</span>
-
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    storePath(prefix, `pedidos/${order.uuid}/pagar`),
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                        >
-                            {text.orders.pay_now}
-                        </Button>
-                    </section>
-                ) : null}
-
-                {order.payment?.requires_receipt ? (
-                    <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                        <h2 className="text-lg font-semibold">{text.orders.receipt}</h2>
-
-                        {order.payment.instructions ? (
-                            <p className="text-sm text-muted-foreground">
-                                {order.payment.instructions}
-                            </p>
-                        ) : null}
-
-                        {flash?.receipt_sent ? (
-                            <p className="text-sm text-muted-foreground">
-                                {flash.receipt_sent}
-                            </p>
-                        ) : null}
-
-                        {receipt ? (
-                            <div className="flex flex-col gap-3">
-                                <div className="flex flex-wrap items-center gap-3">
-                                    {receipt.is_image ? (
-                                        <img
-                                            src={receipt.url}
-                                            alt={text.orders.receipt}
-                                            className="size-24 rounded-md border border-border object-contain"
-                                        />
-                                    ) : null}
-
-                                    <div className="flex flex-col gap-1 text-sm">
-                                        <span className="font-medium">{receipt.name}</span>
-
-                                        {receipt.uploaded_at ? (
-                                            <span className="text-muted-foreground">
-                                                {text.orders.receipt_sent_at}{' '}
-                                                {receipt.uploaded_at}
-                                            </span>
-                                        ) : null}
-                                    </div>
-
-                                    <a
-                                        href={receipt.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <Button type="button" variant="outline">
-                                            {text.orders.receipt_open}
-                                        </Button>
-                                    </a>
-                                </div>
-
-                                <p className="text-sm text-muted-foreground">
-                                    {order.payment_status === 'paid'
-                                        ? text.orders.receipt_approved
-                                        : order.payment_status === 'failed'
-                                          ? text.orders.receipt_rejected
-                                          : text.orders.receipt_waiting}
-                                </p>
+                                        <CreditCard />
+                                    </Button>
+                                </a>
                             </div>
                         ) : null}
 
-                        {canSendReceipt ? (
-                            <form
-                                onSubmit={sendReceipt}
-                                className="flex flex-col gap-3"
-                                encType="multipart/form-data"
-                            >
-                                <div className="flex flex-col gap-2">
-                                    <Label htmlFor="receipt">
-                                        {text.orders.receipt_file}
-                                    </Label>
+                        {failure ? (
+                            <div className="flex flex-col gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
+                                <span className="text-sm text-destructive">{failure}</span>
 
-                                    <Input
-                                        id="receipt"
-                                        name="receipt"
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                                        onChange={(event) =>
-                                            setData(
-                                                'receipt',
-                                                event.target.files?.[0] ?? null,
-                                            )
-                                        }
-                                    />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                        router.post(
+                                            storePath(prefix, `pedidos/${order.uuid}/pagar`),
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    {text.orders.pay_now}
+                                </Button>
+                            </div>
+                        ) : null}
 
-                                    <p className="text-sm text-muted-foreground">
-                                        {text.orders.receipt_hint}
+                        {canPayAgain ? (
+                            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-4">
+                                <span className="text-sm font-medium">
+                                    {text.orders.payment_pending}
+                                </span>
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                        router.post(
+                                            storePath(prefix, `pedidos/${order.uuid}/pagar`),
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    {text.orders.pay_now}
+                                </Button>
+                            </div>
+                        ) : null}
+
+                        {order.payment?.requires_receipt ? (
+                            <div className="flex flex-col gap-4">
+                                {order.payment.instructions ? (
+                                    <p className="text-sm leading-relaxed text-muted-foreground">
+                                        {order.payment.instructions}
                                     </p>
+                                ) : null}
 
-                                    {receiptErrors.receipt ? (
-                                        <p className="text-sm text-destructive">
-                                            {receiptErrors.receipt}
-                                        </p>
-                                    ) : null}
-                                </div>
+                                {flash?.receipt_sent ? (
+                                    <p className="flex items-center gap-2 rounded-xl bg-success/10 px-4 py-3 text-sm text-foreground">
+                                        <CircleCheck
+                                            className="size-4 shrink-0 text-success"
+                                            aria-hidden="true"
+                                        />
 
-                                <div className="flex flex-wrap gap-2">
-                                    <Button type="submit" disabled={processing}>
-                                        {receipt
-                                            ? text.orders.receipt_replace
-                                            : text.orders.receipt_send}
-                                    </Button>
-                                </div>
-                            </form>
+                                        {flash.receipt_sent}
+                                    </p>
+                                ) : null}
+
+                                {receipt ? (
+                                    <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            {receipt.is_image ? (
+                                                <img
+                                                    src={receipt.url}
+                                                    alt={text.orders.receipt}
+                                                    className="size-20 rounded-lg border border-border object-contain"
+                                                />
+                                            ) : (
+                                                <span className="flex size-20 items-center justify-center rounded-lg border border-border text-muted-foreground">
+                                                    <Receipt className="size-6" aria-hidden="true" />
+                                                </span>
+                                            )}
+
+                                            <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+                                                <span className="truncate font-medium">
+                                                    {receipt.name}
+                                                </span>
+
+                                                {receipt.uploaded_at ? (
+                                                    <span className="text-muted-foreground">
+                                                        {text.orders.receipt_sent_at}{' '}
+                                                        {receipt.uploaded_at}
+                                                    </span>
+                                                ) : null}
+
+                                                <span className="text-muted-foreground">
+                                                    {order.payment_status === 'paid'
+                                                        ? text.orders.receipt_approved
+                                                        : order.payment_status === 'failed'
+                                                          ? text.orders.receipt_rejected
+                                                          : text.orders.receipt_waiting}
+                                                </span>
+                                            </div>
+
+                                            <a
+                                                href={receipt.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <Button type="button" variant="outline">
+                                                    {text.orders.receipt_open}
+                                                </Button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                {canSendReceipt ? (
+                                    <form
+                                        onSubmit={sendReceipt}
+                                        className="flex flex-col gap-3"
+                                        encType="multipart/form-data"
+                                    >
+                                        <div className="flex flex-col gap-2">
+                                            <Label htmlFor="receipt">
+                                                {text.orders.receipt_file}
+                                            </Label>
+
+                                            <label
+                                                htmlFor="receipt"
+                                                className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50"
+                                            >
+                                                <Upload
+                                                    className="size-6 text-muted-foreground"
+                                                    aria-hidden="true"
+                                                />
+
+                                                <span className="text-sm font-medium">
+                                                    {text.orders.receipt_hint}
+                                                </span>
+
+                                                <Input
+                                                    id="receipt"
+                                                    name="receipt"
+                                                    type="file"
+                                                    className="sr-only"
+                                                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                                                    onChange={(event) =>
+                                                        setData(
+                                                            'receipt',
+                                                            event.target.files?.[0] ?? null,
+                                                        )
+                                                    }
+                                                />
+                                            </label>
+
+                                            {data.receipt ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    {data.receipt.name}
+                                                </span>
+                                            ) : null}
+
+                                            {receiptErrors.receipt ? (
+                                                <p className="text-sm text-destructive">
+                                                    {receiptErrors.receipt}
+                                                </p>
+                                            ) : null}
+                                        </div>
+
+                                        <div className="flex flex-wrap gap-2">
+                                            <Button type="submit" disabled={processing}>
+                                                {data.receipt
+                                                    ? text.orders.receipt_replace
+                                                    : text.orders.receipt_send}
+                                            </Button>
+                                        </div>
+                                    </form>
+                                ) : null}
+                            </div>
                         ) : null}
                     </section>
                 ) : null}
 
-                <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-                    <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                        <h2 className="text-lg font-semibold">{text.orders.items}</h2>
+                <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+                    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                        <div className="flex items-center gap-2.5">
+                            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <Package className="size-4.5" aria-hidden="true" />
+                            </span>
 
-                        <div className="flex flex-col gap-3">
+                            <h2 className="text-lg font-semibold tracking-tight">
+                                {text.orders.items_title}
+                            </h2>
+                        </div>
+
+                        <ul className="flex flex-col divide-y divide-border">
                             {order.items.map((item, index) => (
-                                <div
+                                <li
                                     key={`${item.name}-${index}`}
-                                    className="flex items-start justify-between gap-4"
+                                    className="flex items-start gap-4 py-4 first:pt-0 last:pb-0"
                                 >
-                                    <span className="text-sm">
-                                        {item.quantity} × {item.name}
-                                    </span>
+                                    <ProductThumb
+                                        src={item.image}
+                                        alt={item.name}
+                                        className="size-16 shrink-0 rounded-xl border border-border"
+                                    />
 
-                                    <span className="text-sm font-medium">
+                                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                        <span className="font-medium leading-snug">
+                                            {item.name}
+                                        </span>
+
+                                        {item.sku ? (
+                                            <span className="text-xs text-muted-foreground">
+                                                {text.cart.unit}: {item.sku}
+                                            </span>
+                                        ) : null}
+
+                                        <span className="text-sm text-muted-foreground tabular-nums">
+                                            {item.quantity} ×{' '}
+                                            {moneyWithCurrency(
+                                                item.unit_price,
+                                                order.currency,
+                                                locale,
+                                            )}
+                                        </span>
+                                    </div>
+
+                                    <span className="shrink-0 font-semibold tabular-nums">
                                         {moneyWithCurrency(
                                             item.line_total,
                                             order.currency,
                                             locale,
                                         )}
                                     </span>
-                                </div>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
 
-                        <Separator />
+                        <div className="flex flex-col gap-1.5 border-t border-border pt-4 text-sm">
+                            <span className="flex justify-between gap-4">
+                                <span className="text-muted-foreground">
+                                    {text.orders.status}:
+                                </span>
 
-                        <div className="flex flex-col gap-1 text-sm">
-                            <span className="text-muted-foreground">
-                                {text.orders.status}: {order.status_label}
+                                <span className="font-medium">{order.status_label}</span>
                             </span>
 
-                            <span className="text-muted-foreground">
-                                {text.orders.payment}: {order.payment_status_label}
+                            <span className="flex justify-between gap-4">
+                                <span className="text-muted-foreground">
+                                    {text.orders.payment}:
+                                </span>
+
+                                <span className="font-medium">
+                                    {order.payment_status_label}
+                                </span>
                             </span>
 
                             {order.shipping_method ? (
-                                <span className="text-muted-foreground">
-                                    {order.shipping_method}
+                                <span className="flex justify-between gap-4">
+                                    <span className="text-muted-foreground">
+                                        {text.orders.shipping_method}:
+                                    </span>
+
+                                    <span className="font-medium">
+                                        {order.shipping_method}
+                                    </span>
                                 </span>
                             ) : null}
                         </div>
                     </section>
 
-                    <aside className="flex h-fit flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                        <h2 className="text-lg font-semibold">{text.checkout.summary}</h2>
-
-                        <CartTotals
+                    <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+                        <OrderSummary
+                            title={text.checkout.summary}
                             totals={order.totals}
                             currency={order.currency}
                             locale={locale}
-                            labels={{
-                                subtotal: text.cart.subtotal,
-                                discount: text.cart.discount,
-                                tax: text.cart.tax,
-                                shipping: text.cart.shipping,
-                                grand_total: text.cart.grand_total,
-                            }}
+                            labels={labels}
                         />
 
                         {order.shipping_address ? (
-                            <>
-                                <Separator />
+                            <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                        <MapPin className="size-4.5" aria-hidden="true" />
+                                    </span>
 
-                                <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-                                    {Object.entries(order.shipping_address).map(
-                                        ([key, value]) =>
-                                            typeof value === 'string' && value !== '' ? (
-                                                <span key={key}>{value}</span>
-                                            ) : null,
-                                    )}
+                                    <h2 className="text-base font-semibold tracking-tight">
+                                        {text.orders.address_title}
+                                    </h2>
                                 </div>
-                            </>
+
+                                <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
+                                    {Object.entries(order.shipping_address)
+                                        .map(
+                                            ([key, value]) =>
+                                                typeof value === 'string' && value !== ''
+                                                    ? { key, value }
+                                                    : null,
+                                        )
+                                        .filter((line): line is { key: string; value: string } =>
+                                            line !== null,
+                                        )
+                                        .filter(
+                                            (line, index, lines) =>
+                                                index === 0 ||
+                                                lines[index - 1].value !== line.value,
+                                        )
+                                        .map((line) => (
+                                            <span key={line.key}>{line.value}</span>
+                                        ))}
+                                </div>
+                            </section>
                         ) : null}
                     </aside>
                 </div>
             </div>
-        </StorefrontLayout>
+        </CustomerLayout>
     )
 }

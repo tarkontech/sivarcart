@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { Button } from '@storefront/components/ui/button'
 import { currentQuery } from '@storefront/lib/query'
@@ -15,11 +16,13 @@ export function Pagination({
     only,
     previous,
     next,
+    of = 'de',
 }: {
     meta: PaginationMeta
     only: string[]
     previous: string
     next: string
+    of?: string
 }) {
     if (meta.last_page <= 1) {
         return null
@@ -34,9 +37,9 @@ export function Pagination({
     }
 
     return (
-        <nav className="flex items-center justify-between gap-4 border-t border-border pt-4">
-            <span className="text-sm text-muted-foreground">
-                {meta.from ?? 0}–{meta.to ?? 0} de {meta.total}
+        <nav className="flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row">
+            <span className="text-sm text-muted-foreground tabular-nums">
+                {meta.from ?? 0}–{meta.to ?? 0} {of} {meta.total}
             </span>
 
             <div className="flex items-center gap-2">
@@ -47,11 +50,12 @@ export function Pagination({
                     disabled={meta.current_page <= 1}
                     onClick={() => go(meta.current_page - 1)}
                 >
+                    <ChevronLeft />
                     {previous}
                 </Button>
 
-                <span className="text-sm text-muted-foreground">
-                    {meta.current_page} de {meta.last_page}
+                <span className="px-1 text-sm text-muted-foreground tabular-nums">
+                    {meta.current_page} {of} {meta.last_page}
                 </span>
 
                 <Button
@@ -62,6 +66,7 @@ export function Pagination({
                     onClick={() => go(meta.current_page + 1)}
                 >
                     {next}
+                    <ChevronRight />
                 </Button>
             </div>
         </nav>

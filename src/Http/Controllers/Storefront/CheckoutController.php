@@ -82,7 +82,9 @@ final class CheckoutController
         $address = $this->customers->defaultAddress($buyer);
 
         return Inertia::render('Storefront/Checkout/Index', [
-            'cart' => StorefrontPresenter::cart($cart->load(['items', 'coupon'])),
+            'cart' => StorefrontPresenter::cart(
+                $cart->load(['items', 'items.variant', 'items.product', 'coupon']),
+            ),
             'payment_methods' => $paymentMethods,
             'shipping_methods' => $shippingMethods,
             'departments' => $departments,

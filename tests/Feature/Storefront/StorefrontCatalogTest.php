@@ -120,3 +120,30 @@ it('shows the categorías of la tienda en el header', function () {
             ->where('categories.0.name', 'Bebidas'),
         );
 });
+
+it('gives the categorías of la tienda the id that filters the catalog', function () {
+    /*
+    | El menú de la tienda y el filtro del catálogo hablan el mismo idioma:
+    | los dos usan el id de la categoría. Con el uuid, el catálogo recibía un
+    | filtro que no entendía y el comprador volvía a la portada.
+    */
+    Store::factory()->create();
+
+    $category = Category::factory()->create(['name' => 'Bebidas']);
+
+    $product = Product::factory()->create();
+    $product->categories()->attach($category->getKey());
+
+    Product::factory()->create();
+
+    $this->get('/tienda')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('categories', 1)
+            ->where('categories.0.id', $category->getKey()),
+        );
+
+    $this->get('/tienda/productos?category_id='.$category->getKey())
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('products.data', 1));
+});

@@ -1,7 +1,9 @@
 import { usePage } from '@inertiajs/react'
-import { CircleCheck, CircleX } from 'lucide-react'
+import { CircleCheck, CircleX, X } from 'lucide-react'
+import { useState } from 'react'
 
 import { Alert } from '@storefront/components/ui/alert'
+import { Button } from '@storefront/components/ui/button'
 import type { StorefrontSharedProps } from '@storefront/types'
 
 /**
@@ -14,29 +16,60 @@ import type { StorefrontSharedProps } from '@storefront/types'
  */
 export function Flash() {
     const page = usePage<StorefrontSharedProps>()
-    const flash = page.flash as { type?: unknown } | undefined
+    const flash = page.flash as { type?: unknown; notice?: unknown } | undefined
     const errors = page.props.errors as Record<string, string> | undefined
 
+    const [dismissed, setDismissed] = useState(false)
+
     const notice = typeof flash?.type === 'string' ? flash.type : null
+    const message =
+        typeof flash?.notice === 'string' && flash.notice !== ''
+            ? flash.notice
+            : (page.props.text?.common?.saved ?? '')
+
     const failure = errors?.checkout ?? errors?.payment ?? errors?.status ?? null
 
-    if (!notice && !failure) {
+    if ((!notice && !failure) || dismissed) {
         return null
     }
 
     return (
         <div className="flex flex-col gap-2">
             {notice ? (
-                <Alert tone="success">
+                <Alert tone="success" className="pr-2">
                     <CircleCheck />
-                    <span>{page.props.text?.common?.saved}</span>
+
+                    <span className="flex-1">{message}</span>
+
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="-my-1 size-7"
+                        onClick={() => setDismissed(true)}
+                        aria-label={page.props.text?.common?.close ?? 'Cerrar'}
+                    >
+                        <X />
+                    </Button>
                 </Alert>
             ) : null}
 
             {failure ? (
-                <Alert tone="danger">
+                <Alert tone="danger" className="pr-2">
                     <CircleX />
-                    <span>{failure}</span>
+
+                    <span className="flex-1">{failure}</span>
+
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="-my-1 size-7"
+                        onClick={() => setDismissed(true)}
+                        aria-label={page.props.text?.common?.close ?? 'Cerrar'}
+                    >
+                        <X />
+                    </Button>
                 </Alert>
             ) : null}
         </div>

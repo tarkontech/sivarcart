@@ -159,7 +159,7 @@ final class CartController
 
         $cart = $this->carts->findOrCreate((int) $buyer->getKey());
 
-        return $cart->load(['items', 'coupon']);
+        return $cart->load(['items', 'items.variant', 'items.product', 'coupon']);
     }
 
     /**

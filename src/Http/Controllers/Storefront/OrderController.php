@@ -45,7 +45,7 @@ final class OrderController
 
         $orders = Order::query()
             ->where('customer_id', $buyer->getKey())
-            ->with(['items', 'payments.method'])
+            ->with(['items', 'items.variant', 'items.product', 'payments.method'])
             ->orderByDesc('placed_at')
             ->orderByDesc('id')
             ->paginate(max(1, min($request->integer('per_page', 15), 100)));
@@ -65,7 +65,13 @@ final class OrderController
      */
     public function show(string $order): Response
     {
-        $model = $this->order($order)->load(['items', 'payments.method', 'payments.receipt']);
+        $model = $this->order($order)->load([
+            'items',
+            'items.variant',
+            'items.product',
+            'payments.method',
+            'payments.receipt',
+        ]);
 
         return Inertia::render('Storefront/Orders/Show', [
             'order' => StorefrontPresenter::order($model),

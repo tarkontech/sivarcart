@@ -32,6 +32,9 @@ return [
         'featured_empty' => 'Todavía no hay productos en la tienda.',
         'categories' => 'Categorías',
         'view_all' => 'Ver todos los productos',
+        'body' => 'Compra lo que necesitas, paga como lo pida la tienda y sigue tu pedido desde tu cuenta.',
+        'categories_hint' => 'Empieza por la categoría que buscas.',
+        'featured_hint' => 'Los productos que la tienda recomienda.',
     ],
 
     'catalog' => [
@@ -47,6 +50,8 @@ return [
         'filter' => 'Filtrar',
         'clear' => 'Limpiar',
         'empty' => 'No hay productos que respondan a la búsqueda.',
+        'title_hint' => 'Todos los productos de la tienda, con los filtros que necesitas.',
+        'price' => 'Precio',
         'previous' => 'Anterior',
         'next' => 'Siguiente',
         'results' => 'productos',
@@ -66,6 +71,7 @@ return [
         'choose_variant' => 'Elige la variante',
         'variant' => 'Variante',
         'back' => 'Volver al catálogo',
+        'shipping_hint' => 'El envío lo calcula la tienda con tu dirección y el método que elijas.',
     ],
 
     'cart' => [
@@ -90,6 +96,7 @@ return [
         'checkout' => 'Ir al checkout',
         'continue' => 'Seguir comprando',
         'unit' => 'Código',
+        'title_hint' => 'Revisa lo que compraste antes de confirmar el pedido.',
     ],
 
     'checkout' => [
@@ -116,6 +123,11 @@ return [
         'place_order' => 'Confirmar el pedido',
         'estimated_days' => 'Llega en',
         'shipping_quote' => 'Calcular el envío',
+        'title_hint' => 'Completa tus datos y confirma el pedido.',
+        'step_cart' => 'Carrito',
+        'step_data' => 'Datos',
+        'step_confirm' => 'Confirmar',
+        'note_section' => 'Nota para la tienda',
     ],
 
     'orders' => [
@@ -127,6 +139,7 @@ return [
         'status' => 'Estado',
         'payment' => 'Pago',
         'items' => 'productos',
+        'item' => 'producto',
         'view' => 'Ver',
         'back' => 'Volver a mis pedidos',
         'pay_now' => 'Pagar ahora',
@@ -148,6 +161,16 @@ return [
         'receipt_waiting' => 'Tu comprobante está en revisión.',
         'receipt_approved' => 'La tienda aprobó tu comprobante.',
         'receipt_rejected' => 'La tienda rechazó tu comprobante. Puedes enviarlo de nuevo.',
+        'title_hint' => 'Aquí están todos los pedidos que hiciste.',
+        'empty_hint' => 'Cuando compres algo, tu pedido aparecerá aquí.',
+        'stage_pending' => 'Pendiente',
+        'stage_processing' => 'En preparación',
+        'stage_shipped' => 'Enviado',
+        'stage_delivered' => 'Entregado',
+        'items_title' => 'Productos del pedido',
+        'payment_title' => 'Pago del pedido',
+        'address_title' => 'Dirección de entrega',
+        'shipping_method' => 'Método de envío',
     ],
 
     'account' => [
@@ -170,6 +193,7 @@ return [
         'new_password' => 'Contraseña nueva',
         'confirm_password' => 'Repetir la contraseña',
         'password_changed' => 'Tu contraseña cambió.',
+        'title_hint' => 'Tus datos, tus direcciones y tu clave.',
     ],
 
     'auth' => [
@@ -201,6 +225,9 @@ return [
         'saved' => 'Listo.',
         'required' => 'Este campo es obligatorio.',
         'back' => 'Volver',
+        'close' => 'Cerrar',
+        'decrease' => 'Quitar una unidad',
+        'increase' => 'Agregar una unidad',
     ],
 
 ];

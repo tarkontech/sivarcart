@@ -1,10 +1,13 @@
 import { Head, router, usePage } from '@inertiajs/react'
+import { PackageSearch, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { EmptyState } from '@storefront/components/EmptyState'
+import { PageHeader } from '@storefront/components/PageHeader'
 import { Pagination } from '@storefront/components/Pagination'
 import { ProductCard } from '@storefront/components/ProductCard'
 import { Button } from '@storefront/components/ui/button'
+import { Checkbox } from '@storefront/components/ui/checkbox'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
 import {
@@ -57,168 +60,227 @@ export default function CatalogIndex({
         )
     }
 
+    const clear = () => {
+        setSearch('')
+
+        router.get(
+            storePath(prefix, 'productos'),
+            {},
+            { preserveState: true, preserveScroll: true, only: ['products'] },
+        )
+    }
+
     return (
         <StorefrontLayout>
             <Head title={text.catalog.title} />
 
             <div className="flex flex-col gap-6">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {text.catalog.title}
-                </h1>
+                <PageHeader
+                    title={text.catalog.title}
+                    description={text.catalog.title_hint}
+                />
 
-                <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
-                    <aside className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="search">{text.catalog.search}</Label>
+                <div className="grid gap-6 lg:grid-cols-[17rem_1fr] lg:items-start">
+                    <aside className="lg:sticky lg:top-24">
+                        <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm">
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="search">{text.catalog.search}</Label>
 
-                            <form
-                                onSubmit={(event) => {
-                                    event.preventDefault()
-                                    apply({ search: search === '' ? undefined : search })
-                                }}
-                            >
-                                <Input
-                                    id="search"
-                                    value={search}
-                                    onChange={(event) => setSearch(event.target.value)}
-                                    placeholder={text.catalog.search_placeholder}
+                                <form
+                                    onSubmit={(event) => {
+                                        event.preventDefault()
+
+                                        apply({
+                                            search: search === '' ? undefined : search,
+                                        })
+                                    }}
+                                >
+                                    <div className="relative">
+                                        <Search
+                                            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                                            aria-hidden="true"
+                                        />
+
+                                        <Input
+                                            id="search"
+                                            type="search"
+                                            value={search}
+                                            onChange={(event) =>
+                                                setSearch(event.target.value)
+                                            }
+                                            placeholder={text.catalog.search_placeholder}
+                                            className="pl-9"
+                                        />
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="category">
+                                    {text.catalog.all_categories}
+                                </Label>
+
+                                <Select
+                                    items={[
+                                        {
+                                            value: 'all',
+                                            label: text.catalog.all_categories,
+                                        },
+                                        ...categories.map((category) => ({
+                                            value: String(category.id),
+                                            label: category.name,
+                                        })),
+                                    ]}
+                                    value={
+                                        filters.category_id
+                                            ? String(filters.category_id)
+                                            : 'all'
+                                    }
+                                    onValueChange={(value) =>
+                                        apply({
+                                            category_id:
+                                                value === null || value === 'all'
+                                                    ? undefined
+                                                    : value,
+                                        })
+                                    }
+                                >
+                                    <SelectTrigger id="category">
+                                        <SelectValue />
+                                    </SelectTrigger>
+
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            {text.catalog.all_categories}
+                                        </SelectItem>
+
+                                        {categories.map((category) => (
+                                            <SelectItem
+                                                key={category.uuid}
+                                                value={String(category.id)}
+                                            >
+                                                {category.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="brand">
+                                    {text.catalog.all_brands}
+                                </Label>
+
+                                <Select
+                                    items={[
+                                        {
+                                            value: 'all',
+                                            label: text.catalog.all_brands,
+                                        },
+                                        ...brands.map((brand) => ({
+                                            value: String(brand.id),
+                                            label: brand.name,
+                                        })),
+                                    ]}
+                                    value={
+                                        filters.brand_id ? String(filters.brand_id) : 'all'
+                                    }
+                                    onValueChange={(value) =>
+                                        apply({
+                                            brand_id:
+                                                value === null || value === 'all'
+                                                    ? undefined
+                                                    : value,
+                                        })
+                                    }
+                                >
+                                    <SelectTrigger id="brand">
+                                        <SelectValue />
+                                    </SelectTrigger>
+
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            {text.catalog.all_brands}
+                                        </SelectItem>
+
+                                        {brands.map((brand) => (
+                                            <SelectItem
+                                                key={brand.id}
+                                                value={String(brand.id)}
+                                            >
+                                                {brand.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label>{text.catalog.price}</Label>
+
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder={text.catalog.min_price}
+                                        defaultValue={filters.min_price ?? ''}
+                                        onBlur={(event) =>
+                                            apply({
+                                                min_price:
+                                                    event.target.value === ''
+                                                        ? undefined
+                                                        : event.target.value,
+                                            })
+                                        }
+                                        aria-label={text.catalog.min_price}
+                                    />
+
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder={text.catalog.max_price}
+                                        defaultValue={filters.max_price ?? ''}
+                                        onBlur={(event) =>
+                                            apply({
+                                                max_price:
+                                                    event.target.value === ''
+                                                        ? undefined
+                                                        : event.target.value,
+                                            })
+                                        }
+                                        aria-label={text.catalog.max_price}
+                                    />
+                                </div>
+                            </div>
+
+                            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                                <Checkbox
+                                    checked={filters.in_stock}
+                                    onCheckedChange={(checked) =>
+                                        apply({
+                                            in_stock: checked ? '1' : undefined,
+                                        })
+                                    }
                                 />
-                            </form>
+
+                                <span>{text.catalog.in_stock}</span>
+                            </label>
+
+                            <Button type="button" variant="outline" onClick={clear}>
+                                {text.catalog.clear}
+                            </Button>
                         </div>
-
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="category">{text.catalog.all_categories}</Label>
-
-                            <Select
-                                items={categories.map((category) => ({
-                                    value: category.uuid,
-                                    label: category.name,
-                                }))}
-                                value={filters.category_id ? String(filters.category_id) : 'all'}
-                                onValueChange={(value) =>
-                                    apply({
-                                        category_id:
-                                            value === null || value === 'all' ? undefined : value,
-                                    })
-                                }
-                            >
-                                <SelectTrigger id="category">
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                <SelectContent>
-                                    <SelectItem value="all">
-                                        {text.catalog.all_categories}
-                                    </SelectItem>
-
-                                    {categories.map((category) => (
-                                        <SelectItem key={category.uuid} value={category.uuid}>
-                                            {category.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="brand">{text.catalog.all_brands}</Label>
-
-                            <Select
-                                items={brands.map((brand) => ({
-                                    value: String(brand.id),
-                                    label: brand.name,
-                                }))}
-                                value={filters.brand_id ? String(filters.brand_id) : 'all'}
-                                onValueChange={(value) =>
-                                    apply({
-                                        brand_id:
-                                            value === null || value === 'all' ? undefined : value,
-                                    })
-                                }
-                            >
-                                <SelectTrigger id="brand">
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                <SelectContent>
-                                    <SelectItem value="all">
-                                        {text.catalog.all_brands}
-                                    </SelectItem>
-
-                                    {brands.map((brand) => (
-                                        <SelectItem key={brand.id} value={String(brand.id)}>
-                                            {brand.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                placeholder={text.catalog.min_price}
-                                defaultValue={filters.min_price ?? ''}
-                                onBlur={(event) =>
-                                    apply({
-                                        min_price:
-                                            event.target.value === '' ? undefined : event.target.value,
-                                    })
-                                }
-                                aria-label={text.catalog.min_price}
-                            />
-
-                            <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                placeholder={text.catalog.max_price}
-                                defaultValue={filters.max_price ?? ''}
-                                onBlur={(event) =>
-                                    apply({
-                                        max_price:
-                                            event.target.value === '' ? undefined : event.target.value,
-                                    })
-                                }
-                                aria-label={text.catalog.max_price}
-                            />
-                        </div>
-
-                        <label className="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
-                                checked={filters.in_stock}
-                                onChange={(event) =>
-                                    apply({
-                                        in_stock: event.target.checked ? '1' : undefined,
-                                    })
-                                }
-                            />
-
-                            <span>{text.catalog.in_stock}</span>
-                        </label>
-
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() =>
-                                router.get(
-                                    storePath(prefix, 'productos'),
-                                    {},
-                                    { preserveState: true, preserveScroll: true, only: ['products'] },
-                                )
-                            }
-                        >
-                            {text.catalog.clear}
-                        </Button>
                     </aside>
 
                     <div className="flex flex-col gap-4">
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm">
                             <span className="text-sm text-muted-foreground">
-                                {products.meta.total} {text.catalog.results}
+                                <span className="font-semibold text-foreground tabular-nums">
+                                    {products.meta.total}
+                                </span>{' '}
+                                {text.catalog.results}
                             </span>
 
                             <Select
@@ -228,7 +290,7 @@ export default function CatalogIndex({
                                     apply({ sort: value === null ? undefined : value })
                                 }
                             >
-                                <SelectTrigger className="w-48">
+                                <SelectTrigger className="w-52">
                                     <SelectValue placeholder={text.catalog.sort} />
                                 </SelectTrigger>
 
@@ -243,9 +305,11 @@ export default function CatalogIndex({
                         </div>
 
                         {products.data.length === 0 ? (
-                            <EmptyState>{text.catalog.empty}</EmptyState>
+                            <EmptyState icon={PackageSearch}>
+                                {text.catalog.empty}
+                            </EmptyState>
                         ) : (
-                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                                 {products.data.map((product) => (
                                     <ProductCard
                                         key={product.uuid}

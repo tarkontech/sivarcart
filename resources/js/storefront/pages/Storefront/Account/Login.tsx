@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react'
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
+import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
 import { AccountLayout } from '@storefront/layouts/AccountLayout'
 import type { StorefrontSharedProps } from '@storefront/types'
@@ -30,80 +31,74 @@ export default function Login({
         <AccountLayout>
             <Head title={text.auth.login_title} />
 
-            <div className="flex flex-col gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {text.auth.login_title}
-                </h1>
-
-                <p className="text-sm text-muted-foreground">{text.auth.login_body}</p>
-            </div>
-
-            <form
-                method="POST"
-                action={storePath(prefix, 'cuenta/entrar')}
-                className="flex flex-col gap-4"
-            >
-                <input type="hidden" name="_token" value={csrfToken()} />
-
-                {redirect ? <input type="hidden" name="redirect" value={redirect} /> : null}
-
+            <section className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="email">{text.auth.email}</Label>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        {text.auth.login_title}
+                    </h1>
 
-                    <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        defaultValue={email}
-                        autoComplete="username"
-                        required
-                        autoFocus
-                    />
-
-                    {errors?.email ? (
-                        <p className="text-sm text-destructive">{errors.email}</p>
-                    ) : null}
+                    <p className="text-sm text-muted-foreground">{text.auth.login_body}</p>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                    <Label htmlFor="password">{text.auth.password}</Label>
+                <form
+                    method="POST"
+                    action={storePath(prefix, 'cuenta/entrar')}
+                    className="flex flex-col gap-4"
+                >
+                    <input type="hidden" name="_token" value={csrfToken()} />
 
-                    <Input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        required
-                    />
-                </div>
+                    {redirect ? <input type="hidden" name="redirect" value={redirect} /> : null}
 
-                <Button type="submit">{text.auth.submit_login}</Button>
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="email">{text.auth.email}</Label>
 
-                <div className="flex items-center justify-between text-sm">
-                    <Link
-                        href={storePath(prefix, 'cuenta/recuperar')}
-                        className="text-muted-foreground hover:text-foreground hover:underline"
-                    >
-                        {text.auth.forgot}
-                    </Link>
+                        <Input
+                            id="email"
+                            name="email"
+                            type="email"
+                            defaultValue={email}
+                            autoComplete="username"
+                            required
+                            autoFocus
+                        />
 
-                    <Link
-                        href={storePath(prefix, 'cuenta/registro')}
-                        className="text-primary hover:underline"
-                    >
-                        {text.auth.no_account}
-                    </Link>
-                </div>
-            </form>
+                        {errors?.email ? (
+                            <p className="text-sm text-destructive">{errors.email}</p>
+                        ) : null}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="password">{text.auth.password}</Label>
+
+                        <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autoComplete="current-password"
+                            required
+                        />
+                    </div>
+
+                    <Button type="submit">{text.auth.submit_login}</Button>
+
+                    <div className="flex items-center justify-between text-sm">
+                        <Link
+                            href={storePath(prefix, 'cuenta/recuperar')}
+                            className="text-muted-foreground hover:text-foreground hover:underline"
+                        >
+                            {text.auth.forgot}
+                        </Link>
+
+                        <Link
+                            href={storePath(prefix, 'cuenta/registro')}
+                            className="text-primary hover:underline"
+                        >
+                            {text.auth.no_account}
+                        </Link>
+                    </div>
+                </form>
+            </section>
+
         </AccountLayout>
-    )
-}
-
-/**
- * The token of the CSRF of the page.
- */
-function csrfToken(): string {
-    return (
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? ''
     )
 }

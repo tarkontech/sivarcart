@@ -1,13 +1,15 @@
-import { Head, Link, usePage } from '@inertiajs/react'
+import { Head, usePage } from '@inertiajs/react'
+import { KeyRound, MapPin, Package, Save, User } from 'lucide-react'
 
 import { EmptyState } from '@storefront/components/EmptyState'
 import { LinkButton } from '@storefront/components/LinkButton'
+import { PageHeader } from '@storefront/components/PageHeader'
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { Separator } from '@storefront/components/ui/separator'
+import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
-import { StorefrontLayout } from '@storefront/layouts/StorefrontLayout'
+import { CustomerLayout } from '@storefront/layouts/CustomerLayout'
 import type { AddressItem, BuyerProfile, StorefrontSharedProps } from '@storefront/types'
 
 /**
@@ -31,25 +33,43 @@ export default function AccountIndex({
         | undefined
 
     return (
-        <StorefrontLayout>
+        <CustomerLayout>
             <Head title={text.account.title} />
 
             <div className="flex flex-col gap-6">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {text.account.title}
-                </h1>
+                <PageHeader
+                    title={text.account.title}
+                    description={text.account.title_hint}
+                    actions={
+                        <LinkButton
+                            href={storePath(prefix, 'pedidos')}
+                            variant="outline"
+                            size="sm"
+                        >
+                            <Package />
 
-                <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+                            {text.orders.title}
+                        </LinkButton>
+                    }
+                />
+
+                <div className="grid gap-6 xl:grid-cols-[1fr_20rem] xl:items-start">
                     <div className="flex flex-col gap-6">
-                        <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                            <h2 className="text-lg font-semibold">
-                                {text.account.profile}
-                            </h2>
+                        <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                    <User className="size-4.5" aria-hidden="true" />
+                                </span>
+
+                                <h2 className="text-lg font-semibold tracking-tight">
+                                    {text.account.profile}
+                                </h2>
+                            </div>
 
                             <form
                                 method="POST"
                                 action={storePath(prefix, 'cuenta')}
-                                className="flex flex-col gap-4"
+                                className="flex flex-col gap-5"
                             >
                                 <input type="hidden" name="_token" value={csrfToken()} />
                                 <input type="hidden" name="_method" value="PUT" />
@@ -78,17 +98,19 @@ export default function AccountIndex({
                                             defaultValue={buyer.last_name}
                                         />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="flex flex-col gap-2">
-                                        <Label htmlFor="email">{text.account.email}</Label>
+                                        <Label htmlFor="email">
+                                            {text.account.email}
+                                        </Label>
 
                                         <Input id="email" value={buyer.email} disabled />
                                     </div>
 
                                     <div className="flex flex-col gap-2">
-                                        <Label htmlFor="phone">{text.account.phone}</Label>
+                                        <Label htmlFor="phone">
+                                            {text.account.phone}
+                                        </Label>
 
                                         <Input
                                             id="phone"
@@ -97,9 +119,7 @@ export default function AccountIndex({
                                             defaultValue={buyer.phone ?? ''}
                                         />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="flex flex-col gap-2">
                                         <Label htmlFor="document_type">
                                             {text.account.document_type}
@@ -109,7 +129,7 @@ export default function AccountIndex({
                                             id="document_type"
                                             name="document_type"
                                             defaultValue={buyer.document_type ?? ''}
-                                            className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                            className="h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                         >
                                             <option value="">
                                                 {text.account.document_none}
@@ -142,8 +162,13 @@ export default function AccountIndex({
                                     </div>
                                 </div>
 
-                                <label className="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" name="accepts_marketing" value="1" />
+                                <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        name="accepts_marketing"
+                                        value="1"
+                                        className="size-4 rounded accent-primary"
+                                    />
 
                                     <span>{text.auth.accept_marketing}</span>
                                 </label>
@@ -154,21 +179,29 @@ export default function AccountIndex({
                                     </p>
                                 ) : null}
 
-                                <Button type="submit" className="self-start">
+                                <Button type="submit" className="w-fit">
+                                    <Save />
+
                                     {text.account.save}
                                 </Button>
                             </form>
                         </section>
 
-                        <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                            <h2 className="text-lg font-semibold">
-                                {text.account.change_password}
-                            </h2>
+                        <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                    <KeyRound className="size-4.5" aria-hidden="true" />
+                                </span>
+
+                                <h2 className="text-lg font-semibold tracking-tight">
+                                    {text.account.change_password}
+                                </h2>
+                            </div>
 
                             <form
                                 method="POST"
                                 action={storePath(prefix, 'cuenta/clave')}
-                                className="flex flex-col gap-4"
+                                className="flex flex-col gap-5"
                             >
                                 <input type="hidden" name="_token" value={csrfToken()} />
                                 <input type="hidden" name="_method" value="PUT" />
@@ -223,69 +256,96 @@ export default function AccountIndex({
                                     </div>
                                 </div>
 
-                                <Button type="submit" className="self-start">
+                                <Button type="submit" className="w-fit">
+                                    <Save />
+
                                     {text.account.save}
                                 </Button>
                             </form>
                         </section>
                     </div>
 
-                    <aside className="flex h-fit flex-col gap-4 rounded-lg border border-border bg-card p-4">
-                        <h2 className="text-lg font-semibold">{text.account.orders}</h2>
-
-                        <LinkButton href={storePath(prefix, 'pedidos')} variant="outline">
-                            {text.orders.title}
-                        </LinkButton>
-
-                        <Separator />
-
-                        <h2 className="text-lg font-semibold">{text.account.addresses}</h2>
-
-                        {addresses.length === 0 ? (
-                            <EmptyState>{text.account.no_addresses}</EmptyState>
-                        ) : (
-                            <div className="flex flex-col gap-3 text-sm">
-                                {addresses.map((address, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex flex-col gap-0.5 text-muted-foreground"
-                                    >
-                                        <span className="font-medium text-foreground">
-                                            {address.address_line1}
-                                        </span>
-
-                                        {address.municipality ? (
-                                            <span>{address.municipality}</span>
-                                        ) : null}
-
-                                        {address.department ? (
-                                            <span>{address.department}</span>
-                                        ) : null}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <Separator />
-
-                        <Link
-                            href={storePath(prefix, 'cuenta/registro')}
-                            className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+                    <aside className="flex flex-col gap-4">
+                        <section
+                            id="direcciones"
+                            className="flex scroll-mt-24 flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
                         >
-                            {text.account.no_addresses}
-                        </Link>
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                    <MapPin className="size-4.5" aria-hidden="true" />
+                                </span>
+
+                                <h2 className="text-base font-semibold tracking-tight">
+                                    {text.account.addresses}
+                                </h2>
+                            </div>
+
+                            {addresses.length === 0 ? (
+                                <EmptyState icon={MapPin}>
+                                    {text.account.no_addresses}
+                                </EmptyState>
+                            ) : (
+                                <ul className="flex flex-col gap-3">
+                                    {addresses.map((address, index) => (
+                                        <li
+                                            key={index}
+                                            className="flex flex-col gap-1 rounded-xl border border-border p-4 text-sm"
+                                        >
+                                            {address.label ? (
+                                                <span className="text-xs font-semibold tracking-wide text-primary uppercase">
+                                                    {address.label}
+                                                </span>
+                                            ) : null}
+
+                                            <span className="font-medium text-foreground">
+                                                {address.address_line1}
+                                            </span>
+
+                                            {address.address_line2 ? (
+                                                <span className="text-muted-foreground">
+                                                    {address.address_line2}
+                                                </span>
+                                            ) : null}
+
+                                            {address.municipality ? (
+                                                <span className="text-muted-foreground">
+                                                    {address.municipality}
+                                                </span>
+                                            ) : null}
+
+                                            {address.department ? (
+                                                <span className="text-muted-foreground">
+                                                    {address.department}
+                                                </span>
+                                            ) : null}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+
+                        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                    <Package className="size-4.5" aria-hidden="true" />
+                                </span>
+
+                                <h2 className="text-base font-semibold tracking-tight">
+                                    {text.account.orders}
+                                </h2>
+                            </div>
+
+                            <LinkButton
+                                href={storePath(prefix, 'pedidos')}
+                                variant="outline"
+                                className="w-full"
+                            >
+                                {text.orders.title}
+                            </LinkButton>
+                        </section>
                     </aside>
                 </div>
             </div>
-        </StorefrontLayout>
-    )
-}
-
-/**
- * The token of the CSRF of the page.
- */
-function csrfToken(): string {
-    return (
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? ''
+        </CustomerLayout>
     )
 }

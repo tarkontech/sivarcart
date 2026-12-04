@@ -2,6 +2,31 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### La tienda del comprador se ve como una tienda
+
+- **la portada es una portada**: el nombre de la tienda, lo que ofrece y el camino al catálogo, con las
+  categorías a un clic y los destacados debajo
+- **el catálogo filtra en una columna**: la búsqueda, las categorías, las marcas, el precio y las
+  existencias viven en un panel pegado al borde, y el orden de la lista en una barra arriba
+- **el carrito muestra lo que se va a comprar**: cada línea trae su foto, su código y un control de
+  unidades, y el resumen es una caja que acompaña al comprador mientras baja
+- **el checkout va paso a paso**: los pasos de arriba y las secciones numeradas —tus datos, la
+  dirección, el envío, el pago y la nota— ordenan lo que hay que llenar, y el resumen queda a la
+  derecha con el botón de confirmar
+- **los pedidos se siguen en un panel**: el comprador ve sus pedidos en una columna, con su estado,
+  el estado de su pago, las fotos de lo que compró y su total
+- **el pedido cuenta su historia**: la línea de tiempo —pendiente, en preparación, enviado,
+  entregado— le dice al comprador dónde está su pedido
+- **el panel del comprador tiene su propia barra**: sus datos, sus pedidos y sus direcciones, con el
+  lugar en el que está pintado en el color de la marca
+- **los estados tienen color y las fotos tienen su lugar**: el estado del pedido y el de su pago se
+  leen de un vistazo, y las imágenes que faltan dejan un espacio y no un hueco roto
+- **las categorías ya no ensanchan la cabecera**: viven en un panel que se abre bajo la cabecera, con
+  su foto y las subcategorías debajo, y los nombres largos se cortan con puntos suspensivos en vez de
+  partirse en dos líneas
+- **el menú de la tienda y el filtro del catálogo hablan el mismo idioma**: las categorías viajan
+  con su id, así que el enlace de una categoría filtra el catálogo en vez de devolver al comprador
+  a la portada
 ### El panel tiene barra lateral
 
 - **la navegación vive en una barra lateral**: la de shadcn/ui, con su proveedor, su riel y sus
