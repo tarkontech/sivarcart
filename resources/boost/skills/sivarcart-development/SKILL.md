@@ -285,8 +285,11 @@ php artisan sivarcart:restock SKU-123 --stock=25
   `laravel-wompi` package, because both would answer the same path
 - the controller always answers 200: a webhook that cannot be applied is logged, and
   answering with an error would make Wompi deliver it over and over
-- mark an order as paid only when the transaction was approved **and** was a real
-  charge: a test transaction (`EsProductiva` false) was never billed to the customer
+- mark an order as paid only when the package of Wompi says the transaction was successful
+  (`WompiWebhook::isSuccessful()`), so the core never repeats the rule of the package: a
+  transaction of test (`EsProductiva` false) was never billed to the customer, so the
+  package does not count it as a payment unless the store asks for it with
+  `WOMPI_REQUIRE_PRODUCTIVE_TRANSACTION=false` while it integrates with a sandbox account
 - the webhook is idempotent: `payment_transactions.idempotency_key` has a unique index,
   so a repeated delivery never charges or moves the stock twice
 - the package registers the route of the return too: `GET payments/wompi/return`, named

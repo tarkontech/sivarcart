@@ -39,8 +39,10 @@ final class HandleWompiPayment
     /**
      * Apply the payment of a webhook.
      *
-     * A payment is only settled when the transaction was approved *and* it
-     * was a real charge: a transaction of test never billed the shopper.
+     * Whether the payment was successful is decided by the package of Wompi,
+     * and the core does not repeat the rule: a transaction of test never
+     * billed the shopper, so the package does not count it as a payment unless
+     * the store asks for it while it integrates.
      */
     public function execute(WompiWebhook $webhook): void
     {

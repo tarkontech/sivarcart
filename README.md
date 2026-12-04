@@ -851,8 +851,15 @@ responde 200: un webhook que no se puede aplicar se registra en el log, pero res
 con un error haría que Wompi entregara el mismo webhook una y otra vez.
 
 La orden solo se marca pagada si la transacción fue aprobada **y** fue un cobro real
-(`EsAprobada && EsProductiva`). Una transacción de prueba deja el pago fallido, la orden
-sin pagar y su reserva intacta.
+(`EsAprobada && EsProductiva`). La regla es del paquete de Wompi —el núcleo pregunta a
+`WompiWebhook::isSuccessful()` y no la repite—, así que una transacción de prueba deja el
+pago fallido, la orden sin pagar y su reserva intacta.
+
+Mientras la tienda integra contra una cuenta de Wompi en modo de pruebas, el paquete
+acepta la transacción de prueba como un pago exitoso con
+`WOMPI_REQUIRE_PRODUCTIVE_TRANSACTION=false`, para que las órdenes sí se paguen en el
+sandbox. En producción esa opción tiene que quedar en `true`: una transacción de prueba
+nunca debe marcar una orden como pagada.
 
 El webhook es idempotente: la segunda entrega del mismo pago no vuelve a cobrar ni a
 mover el stock, porque `payment_transactions.idempotency_key` tiene un índice único.

@@ -105,6 +105,28 @@ it('does not mark the order as paid when the transaction was only a test', funct
     Event::assertNotDispatched(OrderPaid::class);
 });
 
+it('marks the order as paid when the Wompi package accepts a test transaction', function () use ($orderWaitingForWompi) {
+    Event::fake([OrderPaid::class, PaymentFailed::class]);
+
+    // The package decides what a successful payment is, so the core follows
+    // it: a store that integrates with a sandbox account can tell the package
+    // that a transaction of test counts as a payment.
+    config(['wompi.payment.require_productive_transaction' => false]);
+
+    $order = $orderWaitingForWompi();
+    $payment = $order->payments->first();
+
+    app(HandleWompiPayment::class)->execute(
+        WompiPayload::approved($payment->reference, production: false),
+    );
+
+    expect($payment->fresh()->status)->toBe(PaymentRecordStatus::PAID)
+        ->and($order->fresh()->payment_status)->toBe(PaymentStatus::PAID);
+
+    Event::assertDispatched(OrderPaid::class);
+    Event::assertNotDispatched(PaymentFailed::class);
+});
+
 it('leaves the payment of the order failed when the payment was rejected', function () use ($orderWaitingForWompi) {
     $order = $orderWaitingForWompi();
 

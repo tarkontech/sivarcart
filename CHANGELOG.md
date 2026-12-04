@@ -2,6 +2,16 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### La regla del pago exitoso es del paquete de Wompi
+
+- **el webhook marca la orden pagada cuando el paquete de Wompi lo dice**: el núcleo pregunta a
+  `WompiWebhook::isSuccessful()` y no repite la regla, así que el paquete y el núcleo nunca
+  cuentan distinto
+- **una transacción de prueba cuenta como pago cuando la tienda lo pide**: con
+  `WOMPI_REQUIRE_PRODUCTIVE_TRANSACTION=false` el paquete acepta una transacción aprobada que
+  no fue un cobro real, que es lo que necesita una tienda que integra contra una cuenta en
+  modo de pruebas; en producción esa opción tiene que quedar en `true`
+
 ### Las tablas del panel son el cuerpo de su card
 
 - **la tabla ya no flota dentro de la card**: la tabla de una lista es el cuerpo de la card que la
