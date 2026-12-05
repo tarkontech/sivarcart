@@ -1,0 +1,1 @@
+import{s as e,u as t}from"./storefront.js";var n=t(e(),1),r=`sivarcart-product`,i=null,a=new Set;function o(){return i}function s(){a.forEach(e=>e())}function c(e){return a.add(e),()=>{a.delete(e)}}function l(e,t){(i?.uuid!==e||i.direction!==t)&&(i={uuid:e,direction:t},s())}function u(){return(0,n.useSyncExternalStore)(c,o,o)}export{l as n,u as r,r as t};

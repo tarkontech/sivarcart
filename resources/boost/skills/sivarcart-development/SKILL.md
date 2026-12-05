@@ -206,6 +206,9 @@ SivarCart::admin()->page(
   application
 - the store brings its own compiled bundle and its own tokens, and it is themed from the
   `storefront.theme` section of the configuration, separately from the panel's theme
+- the picture of a product **travels from the card to the ficha and back**: the store uses the
+  View Transitions API of Inertia, so a browser that does not bring it changes the page the same
+  way, only without the animation
 - the **portada of the store is configurable from the panel**: the hero, its fondo and the
   sections that the shopper sees are written in the store row and travel to the page in the
   props `homepage` and `sections`. The sections that are turned off are not even looked for,

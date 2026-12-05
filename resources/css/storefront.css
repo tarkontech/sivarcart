@@ -214,3 +214,58 @@
         }
     }
 }
+
+/*
+ | The transition of the ficha.
+ |
+ | The picture of a product travels from the card to the ficha and back: the
+ | browser joins the old state and the new state by the name of the picture,
+ | so the picture grows from the card into the ficha instead of the page
+ | changing under the feet of the shopper.
+ */
+::view-transition-group(sivarcart-product) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ | The picture is not deformed while it grows: it covers the box that is
+ | being animated.
+ */
+::view-transition-image-pair(sivarcart-product) {
+    isolation: auto;
+}
+
+::view-transition-old(sivarcart-product),
+::view-transition-new(sivarcart-product) {
+    animation-duration: 420ms;
+    height: 100%;
+    object-fit: cover;
+}
+
+/*
+ | The rest of the page fades short while the picture travels: the effect is
+ | the picture that moves, not the page that changes.
+ */
+::view-transition-old(root) {
+    animation-duration: 180ms;
+}
+
+::view-transition-new(root) {
+    animation-duration: 260ms;
+}
+
+/*
+ | Without movement for the shopper that asked for it. The universal selector
+ | of the store does not reach the pseudo-elements of the transition, so the
+ | rule is written again here.
+ */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(sivarcart-product),
+    ::view-transition-old(sivarcart-product),
+    ::view-transition-new(sivarcart-product),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0.01ms !important;
+    }
+}

@@ -8,6 +8,11 @@ import { Separator } from '@storefront/components/ui/separator'
 import { Button } from '@storefront/components/ui/button'
 import { moneyWithCurrency } from '@storefront/lib/format'
 import { storePath } from '@storefront/lib/url'
+import {
+    PRODUCT_TRANSITION_NAME,
+    armProduct,
+    useArmedProduct,
+} from '@storefront/lib/transition'
 import { StorefrontLayout } from '@storefront/layouts/StorefrontLayout'
 import type { ProductDetail, StorefrontSharedProps } from '@storefront/types'
 
@@ -28,6 +33,15 @@ export default function ProductShow({ product }: { product: ProductDetail }) {
             product.images[0]?.url ??
             null,
     )
+
+    const armed = useArmedProduct()
+
+    /*
+    | The picture of the ficha wears the name of the transition while the
+    | shopper is in it, so it can travel back to the card it came from.
+    */
+    const transitionName =
+        armed?.uuid === product.uuid ? PRODUCT_TRANSITION_NAME : undefined
 
     const errors = usePage<StorefrontSharedProps>().props.errors as
         | Record<string, string>
@@ -54,6 +68,8 @@ export default function ProductShow({ product }: { product: ProductDetail }) {
             <div className="flex flex-col gap-6">
                 <Link
                     href={storePath(prefix, 'productos')}
+                    viewTransition
+                    onClick={() => armProduct(product.uuid, 'back')}
                     className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" aria-hidden="true" />
@@ -66,6 +82,7 @@ export default function ProductShow({ product }: { product: ProductDetail }) {
                         <ProductThumb
                             src={image}
                             alt={product.name}
+                            transitionName={transitionName}
                             className="aspect-square w-full rounded-2xl border border-border shadow-sm"
                         />
 

@@ -1122,6 +1122,10 @@ deja la API; un comerciante que quiere una tienda ya funcionando deja las dos.
   orden. Los filtros viajan en la dirección, así que el catálogo se puede compartir y recargar.
 - **La ficha del producto** con su galería, sus variantes y sus existencias. El comprador
   elige la variante y la pone en el carrito.
+- **La transición de la ficha**: la foto del producto viaja desde la tarjeta hasta la ficha y
+  vuelve a su tarjeta cuando el comprador pulsa "volver". La tienda usa la API de transiciones de
+  vista de Inertia, así que un navegador que no la trae cambia de página igual, solo que sin la
+  animación.
 - **El carrito** con sus líneas, su código de descuento y sus totales. Los totales los
   calcula el servidor: el cliente solo los muestra.
 - **El checkout** con los datos del comprador, la dirección de entrega, el método de envío

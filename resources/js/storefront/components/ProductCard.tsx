@@ -1,8 +1,14 @@
 import { Link, usePage } from '@inertiajs/react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@storefront/lib/utils'
 import { moneyRange } from '@storefront/lib/format'
 import { storePath } from '@storefront/lib/url'
+import {
+    PRODUCT_TRANSITION_NAME,
+    armProduct,
+    useArmedProduct,
+} from '@storefront/lib/transition'
 import type { ProductCard as ProductCardData, StorefrontSharedProps } from '@storefront/types'
 
 /**
@@ -31,9 +37,64 @@ export function ProductCard({
 
     const price = moneyRange(product.price_min, product.price_max, locale)
 
+    const armed = useArmedProduct()
+    const [clicked, setClicked] = useState(false)
+    const imageRef = useRef<HTMLImageElement>(null)
+
+    /*
+    | The picture wears the name of the transition when it is the picture the
+    | shopper clicked, or the picture the shopper comes back to. The name is
+    | written by hand and not with the "style" of React, so React never takes
+    | it away from the picture.
+    |
+    | Only this card wears the name when the shopper clicks it, so a product
+    | that the portada shows twice never wears the name twice, and the card
+    | that was clicked before stops wearing it as soon as the shopper clicks
+    | another one.
+    */
+    const isArmed = armed?.uuid === product.uuid
+    const isBackTarget = armed?.direction === 'back' && isArmed
+
+    useLayoutEffect(() => {
+        const image = imageRef.current
+
+        if (!image) {
+            return
+        }
+
+        if ((clicked && isArmed) || isBackTarget) {
+            image.style.setProperty(
+                'view-transition-name',
+                PRODUCT_TRANSITION_NAME,
+            )
+        } else {
+            image.style.removeProperty('view-transition-name')
+        }
+    }, [clicked, isArmed, isBackTarget])
+
     return (
         <Link
             href={storePath(prefix, `productos/${product.uuid}`)}
+            viewTransition
+            onClick={(event) => {
+                /*
+                | A click with a modifier opens the product in another tab,
+                | and there is no transition there: the picture is left
+                | alone.
+                */
+                if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.button !== 0
+                ) {
+                    return
+                }
+
+                setClicked(true)
+                armProduct(product.uuid, 'forward')
+            }}
             className={cn(
                 'group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md',
                 className,
@@ -42,6 +103,7 @@ export function ProductCard({
             <div className="relative aspect-square overflow-hidden bg-muted">
                 {product.image ? (
                     <img
+                        ref={imageRef}
                         src={product.image}
                         alt={product.name}
                         loading="lazy"
