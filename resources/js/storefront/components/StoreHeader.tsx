@@ -127,14 +127,8 @@ export function StoreHeader() {
                             </span>
                         )}
 
-                        <span className="flex min-w-0 flex-col leading-tight">
-                            <span className="truncate text-base font-semibold tracking-tight">
-                                {store.name ?? 'SivarCart'}
-                            </span>
-
-                            <span className="hidden truncate text-xs text-muted-foreground sm:block">
-                                {text.title}
-                            </span>
+                        <span className="truncate text-base font-semibold tracking-tight">
+                            {store.name ?? 'SivarCart'}
                         </span>
                     </Link>
 
