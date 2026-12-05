@@ -179,6 +179,18 @@ Route::prefix($prefix)->middleware(array_merge($web, ['sivarcart.admin', HandleA
         ->name('sivarcart.admin.homepage.image');
 
     /*
+    | The pictures of the portada also leave the store when the staff says
+    | so: a hero without a fondo es un hero con el color del fondo.
+    */
+    Route::delete('homepage/background', [HomepageController::class, 'destroyBackground'])
+        ->middleware('store.permission:settings.update')
+        ->name('sivarcart.admin.homepage.background.destroy');
+
+    Route::delete('homepage/image', [HomepageController::class, 'destroyImage'])
+        ->middleware('store.permission:settings.update')
+        ->name('sivarcart.admin.homepage.image.destroy');
+
+    /*
     | The catalog: the products and their variants, the categories, the
     | brands, the shipping methods and the payment methods. The forms are
     | read with the permission of reading the catalog, and the writes are

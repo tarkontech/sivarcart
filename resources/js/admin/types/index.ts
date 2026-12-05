@@ -578,6 +578,10 @@ export interface PanelText {
         background_hint: string
         image: string
         image_hint: string
+        remove_background: string
+        remove_background_confirm: string
+        remove_image: string
+        remove_image_confirm: string
         sections: string
         sections_hint: string
         section_title: string

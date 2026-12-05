@@ -1,6 +1,7 @@
 import { useForm, usePage } from '@inertiajs/react'
 import { useEffect, useRef, useState } from 'react'
 
+import { DeleteButton } from '@/components/DeleteButton'
 import { Field } from '@/components/Form'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,6 +19,10 @@ import type { PanelSharedProps } from '@/types'
  * the screen of the settings writes its files one address away. A screen that
  * writes its files somewhere else —the logo of a brand, for example— gives
  * the address and the component uses it.
+ *
+ * A picture that the store already has can also be taken off it: the screen
+ * gives the address of the removal and the component asks before it does it,
+ * because a removal is not something the staff can undo from where they are.
  */
 export function ImageUpload({
     name,
@@ -25,12 +30,18 @@ export function ImageUpload({
     hint,
     url,
     action,
+    removeAction,
+    removeLabel,
+    removeConfirm,
 }: {
     name: string
     label: string
     hint: string
     url: string | null
     action?: string
+    removeAction?: string
+    removeLabel?: string
+    removeConfirm?: string
 }) {
     const { text } = usePage<PanelSharedProps>().props
 
@@ -100,10 +111,18 @@ export function ImageUpload({
                 </div>
             </Field>
 
-            <div>
+            <div className="flex items-center gap-2">
                 <Button type="submit" size="sm" disabled={processing || data[name] === null}>
                     {text.settings.save}
                 </Button>
+
+                {removeAction && url ? (
+                    <DeleteButton
+                        url={removeAction}
+                        label={removeLabel ?? label}
+                        confirm={removeConfirm ?? label}
+                    />
+                ) : null}
             </div>
         </form>
     )

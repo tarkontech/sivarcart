@@ -293,6 +293,9 @@ export default function HomepageIndex({
                             label={text.homepage.background}
                             hint={text.homepage.background_hint}
                             url={homepage.background}
+                            removeAction={url + '/background'}
+                            removeLabel={text.homepage.remove_background}
+                            removeConfirm={text.homepage.remove_background_confirm}
                         />
 
                         <ImageUpload
@@ -300,6 +303,9 @@ export default function HomepageIndex({
                             label={text.homepage.image}
                             hint={text.homepage.image_hint}
                             url={homepage.image}
+                            removeAction={url + '/image'}
+                            removeLabel={text.homepage.remove_image}
+                            removeConfirm={text.homepage.remove_image_confirm}
                         />
                     </CardContent>
                 </Card>

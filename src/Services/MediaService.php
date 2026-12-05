@@ -202,6 +202,51 @@ final class MediaService
     }
 
     /**
+     * Take the image of the hero of the portada off the store.
+     *
+     * The file goes with it: the store does not keep the address of a
+     * picture that is not there anymore.
+     */
+    public function deleteStoreHeroImage(Store $store): void
+    {
+        $this->deleteStoreImage($store, 'hero');
+
+        $store->hero_image_path = null;
+        $store->save();
+    }
+
+    /**
+     * Take the fondo of the hero of the portada off the store.
+     */
+    public function deleteStoreHeroBackground(Store $store): void
+    {
+        $this->deleteStoreImage($store, 'hero_background');
+
+        $store->hero_background_path = null;
+        $store->save();
+    }
+
+    /**
+     * Take the files of a collection of the store off it.
+     *
+     * The media of the store lives in the table of the images of the
+     * package, so the files are found by the model of the store and the
+     * name of the collection.
+     */
+    private function deleteStoreImage(Store $store, string $collection): void
+    {
+        $images = ProductImage::query()
+            ->where('model_type', $store->getMorphClass())
+            ->where('model_id', $store->getKey())
+            ->where('collection_name', $collection)
+            ->get();
+
+        foreach ($images as $image) {
+            $this->delete($image);
+        }
+    }
+
+    /**
      * Make an image the main one of its product.
      */
     public function makePrimary(ProductImage $image): void

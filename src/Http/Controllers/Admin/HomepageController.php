@@ -99,6 +99,45 @@ final class HomepageController
     }
 
     /**
+     * Take the fondo of the hero off the portada.
+     *
+     * The file goes with it, and the store forgets its address: a hero
+     * without a fondo is a hero with the color del fondo.
+     */
+    public function destroyBackground(): RedirectResponse
+    {
+        $store = app(StoreService::class)->current();
+
+        if (! $store instanceof Store) {
+            abort(404, __('sivarcart::admin.homepage.not_found'));
+        }
+
+        app(MediaService::class)->deleteStoreHeroBackground($store);
+
+        Inertia::flash('notice', __('sivarcart::admin.homepage.background_removed'));
+
+        return back()->setStatusCode(303);
+    }
+
+    /**
+     * Take the image that goes next to the text of the hero off the portada.
+     */
+    public function destroyImage(): RedirectResponse
+    {
+        $store = app(StoreService::class)->current();
+
+        if (! $store instanceof Store) {
+            abort(404, __('sivarcart::admin.homepage.not_found'));
+        }
+
+        app(MediaService::class)->deleteStoreHeroImage($store);
+
+        Inertia::flash('notice', __('sivarcart::admin.homepage.image_removed'));
+
+        return back()->setStatusCode(303);
+    }
+
+    /**
      * The image that goes next to the text of the hero.
      */
     public function image(Request $request): RedirectResponse

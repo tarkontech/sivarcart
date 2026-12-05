@@ -1146,7 +1146,8 @@ La portada —la pantalla donde entra el comprador— **se configura desde el pa
   tienda (`/tienda/productos`) o a una dirección de internet; una dirección externa se abre
   como un enlace y no como una visita de la tienda.
 - **El fondo del hero**: una imagen y el velo que se le pone encima para que el texto se lea.
-  El velo usa el color del fondo de la tienda, y el merchant puede escribir el suyo.
+  El velo usa el color del fondo de la tienda, y el merchant puede escribir el suyo. Las dos
+  imágenes se quitan también: el botón de la papelera las borra y el hero vuelve a su color.
 - **Las secciones** que la tienda muestra, en el orden en que las muestra.
 
 Las secciones son seis: la **portada** (el hero), las **categorías**, los **destacados**, las
@@ -1180,6 +1181,9 @@ Las reglas de la pantalla:
 - Los productos de cada sección solo se buscan cuando la sección está encendida. Cuántos son
   lo dice `storefront.homepage.products_limit` (8 por defecto); los destacados usan el tamaño
   de página del catálogo (`storefront.per_page`).
+- El fondo y la imagen del hero se quitan con el botón de la papelera, que pregunta antes de
+  hacerlo. La imagen va con su archivo: el store no guarda la dirección de un archivo que ya no
+  está.
 
 ### Los tokens de la tienda
 

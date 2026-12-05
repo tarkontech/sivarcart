@@ -176,6 +176,53 @@ it('writes the image of the hero', function () {
     expect($store->fresh()->hero_image_path)->not->toBeNull();
 });
 
+it('takes the fondo of the hero off the portada', function () {
+    staffOfTheHomepage(['settings.update']);
+
+    $store = Store::factory()->create();
+
+    $this->post('/sivarcart/admin/homepage/background', [
+        'background' => imageOfTheHomepage('fondo.png'),
+    ])->assertRedirect();
+
+    expect($store->fresh()->hero_background_path)->not->toBeNull();
+
+    $this->delete('/sivarcart/admin/homepage/background')->assertRedirect();
+
+    expect($store->fresh()->hero_background_path)->toBeNull()
+        ->and($store->fresh()->getMedia('hero_background'))->toHaveCount(0);
+});
+
+it('takes the image of the hero off the portada', function () {
+    staffOfTheHomepage(['settings.update']);
+
+    $store = Store::factory()->create();
+
+    $this->post('/sivarcart/admin/homepage/image', [
+        'image' => imageOfTheHomepage('imagen.png'),
+    ])->assertRedirect();
+
+    expect($store->fresh()->hero_image_path)->not->toBeNull();
+
+    $this->delete('/sivarcart/admin/homepage/image')->assertRedirect();
+
+    expect($store->fresh()->hero_image_path)->toBeNull()
+        ->and($store->fresh()->getMedia('hero'))->toHaveCount(0);
+});
+
+it('does not take the images of the portada off to the staff that cannot', function () {
+    staffOfTheHomepage(['settings.view']);
+
+    $store = Store::factory()->create();
+
+    $this->delete('/sivarcart/admin/homepage/background')->assertForbidden();
+
+    $this->delete('/sivarcart/admin/homepage/image')->assertForbidden();
+
+    expect($store->fresh()->hero_background_path)->toBeNull()
+        ->and($store->fresh()->hero_image_path)->toBeNull();
+});
+
 it('does not write a file that the store does not accept', function () {
     staffOfTheHomepage(['settings.update']);
 
