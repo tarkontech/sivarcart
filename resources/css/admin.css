@@ -11,6 +11,11 @@
  | color of the palette of Tailwind in the components of the panel, so a
  | theme is a change of the CSS and never a change of the components.
  |
+ | The colors are the ones of the **Tarkon** brand: Negro Nucleo, Grafito
+ | Infraestructura, Cian Senal, Magenta Circuito and Blanco Hielo, plus the
+ | two deep accents the brand derives for the light backgrounds. The dark
+ | theme is the default of the brand; the light one is an adaptation of it.
+ |
  | The names of the classes start with "siv-", so they never collide with the
  | classes of the application that installs the package.
  */
@@ -79,85 +84,127 @@
     --sidebar-width-icon: 3rem;
     --sidebar-width-mobile: 18rem;
 
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --primary-hover: oklch(0.145 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.985 0 0);
-    --success: oklch(0.596 0.145 163.225);
-    --success-foreground: oklch(0.985 0 0);
-    --warning: oklch(0.666 0.179 58.318);
-    --warning-foreground: oklch(0.145 0 0);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-    --overlay: oklch(0 0 0 / 50%);
+    /*
+    | El tema claro del panel, con los colores de Tarkon.
+    |
+    | La marca tiene cinco colores y ningún otro, así que el tema claro es
+    | una adaptación de ellos: el cian de marca no alcanza sobre fondo
+    | claro, así que aquí va el cian profundo, y lo mismo con el magenta.
+    |
+    | Los valores están en oklch, que es como los escribe Tailwind 4, y cada
+    | uno dice el hexadecimal de la marca del que viene.
+    */
+
+    /* Superficie 1: el fondo de la página. */
+    --background: oklch(0.9468 0.0086 247.92);
+    /* Texto 1: Negro Núcleo. */
+    --foreground: oklch(0.1540 0.0092 264.28);
+    /* Superficie 0: la tarjeta, la capa más clara. */
+    --card: oklch(0.9687 0.0051 247.88);
+    --card-foreground: oklch(0.1540 0.0092 264.28);
+    --popover: oklch(0.9687 0.0051 247.88);
+    --popover-foreground: oklch(0.1540 0.0092 264.28);
+    /* Cian profundo: el cian de marca no alcanza sobre fondo claro. */
+    --primary: oklch(0.4999 0.0867 210.85);
+    --primary-foreground: oklch(0.9687 0.0051 247.88);
+    --primary-hover: color-mix(in srgb, #00707f 88%, #0a0c10);
+    /* Superficie 2. */
+    --secondary: oklch(0.9125 0.0122 247.96);
+    --secondary-foreground: oklch(0.1540 0.0092 264.28);
+    --muted: oklch(0.9125 0.0122 247.96);
+    /* Texto 3. */
+    --muted-foreground: oklch(0.5650 0.0287 255.64);
+    --accent: oklch(0.9125 0.0122 247.96);
+    --accent-foreground: oklch(0.1540 0.0092 264.28);
+    /* Magenta profundo: la alarma, sobre fondo claro. */
+    --destructive: oklch(0.5656 0.2283 2.23);
+    --destructive-foreground: oklch(0.9687 0.0051 247.88);
+    /* El cian es lo encendido: el estado bueno. */
+    --success: oklch(0.4999 0.0867 210.85);
+    --success-foreground: oklch(0.9687 0.0051 247.88);
+    /* Un estado que no es alarma: el segundo tono de texto de la marca. */
+    --warning: oklch(0.4490 0.0304 255.68);
+    --warning-foreground: oklch(0.9687 0.0051 247.88);
+    /* Borde. */
+    --border: oklch(0.8599 0.0170 250.86);
+    --input: oklch(0.8599 0.0170 250.86);
+    --ring: oklch(0.4999 0.0867 210.85);
+    --chart-1: oklch(0.4999 0.0867 210.85);
+    --chart-2: oklch(0.5656 0.2283 2.23);
+    --chart-3: oklch(0.4490 0.0304 255.68);
+    --chart-4: oklch(0.5650 0.0287 255.64);
+    --chart-5: oklch(0.7833 0.0217 248.10);
+    /* Superficie 0: la navegación, la capa más clara. */
+    --sidebar: oklch(0.9687 0.0051 247.88);
+    --sidebar-foreground: oklch(0.1540 0.0092 264.28);
+    --sidebar-primary: oklch(0.4999 0.0867 210.85);
+    --sidebar-primary-foreground: oklch(0.9687 0.0051 247.88);
+    --sidebar-accent: oklch(0.9125 0.0122 247.96);
+    --sidebar-accent-foreground: oklch(0.1540 0.0092 264.28);
+    --sidebar-border: oklch(0.8599 0.0170 250.86);
+    --sidebar-ring: oklch(0.4999 0.0867 210.85);
+    --overlay: oklch(0.1540 0.0092 264.28 / 50%);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --primary-hover: oklch(0.985 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.985 0 0);
-    --success: oklch(0.696 0.17 162.48);
-    --success-foreground: oklch(0.145 0 0);
-    --warning: oklch(0.828 0.189 84.429);
-    --warning-foreground: oklch(0.145 0 0);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 18%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 12%);
-    --sidebar-ring: oklch(0.556 0 0);
-    --overlay: oklch(0 0 0 / 60%);
+    /*
+    | El tema oscuro es el tema de la marca: el fondo es el Negro Núcleo, las
+    | superficies elevadas son el Grafito Infraestructura, el acento encendido
+    | es el Cian Señal y la alarma es el Magenta Circuito.
+    |
+    | Los cinco colores de la marca, nada más. El magenta es el elemento
+    | raro, así que solo lo llevan los estados que son una alarma.
+    */
+
+    /* Negro Núcleo: el fondo donde vive el sistema. */
+    --background: oklch(0.1540 0.0092 264.28);
+    /* Blanco Hielo: el texto. */
+    --foreground: oklch(0.9687 0.0051 247.88);
+    /* Grafito Infraestructura: la tarjeta, la superficie elevada. */
+    --card: oklch(0.2400 0.0243 267.00);
+    --card-foreground: oklch(0.9687 0.0051 247.88);
+    --popover: oklch(0.2400 0.0243 267.00);
+    --popover-foreground: oklch(0.9687 0.0051 247.88);
+    /* Cian Señal: el acento encendido, el CTA principal. */
+    --primary: oklch(0.8281 0.1418 206.25);
+    --primary-foreground: oklch(0.1540 0.0092 264.28);
+    --primary-hover: oklch(0.8800 0.1156 202.82);
+    /* Superficie 2. */
+    --secondary: oklch(0.2846 0.0277 263.98);
+    --secondary-foreground: oklch(0.9687 0.0051 247.88);
+    --muted: oklch(0.2846 0.0277 263.98);
+    /* Texto 3. */
+    --muted-foreground: oklch(0.6706 0.0256 250.18);
+    --accent: oklch(0.2846 0.0277 263.98);
+    --accent-foreground: oklch(0.9687 0.0051 247.88);
+    /* Magenta Circuito: la alarma. */
+    --destructive: oklch(0.6358 0.2474 4.53);
+    --destructive-foreground: oklch(0.1540 0.0092 264.28);
+    /* El cian es lo encendido: el estado bueno. */
+    --success: oklch(0.8281 0.1418 206.25);
+    --success-foreground: oklch(0.1540 0.0092 264.28);
+    /* Un estado que no es alarma: el segundo tono de texto de la marca. */
+    --warning: oklch(0.8645 0.0183 245.42);
+    --warning-foreground: oklch(0.1540 0.0092 264.28);
+    /* Borde y borde fuerte. */
+    --border: oklch(0.3267 0.0278 259.13);
+    --input: oklch(0.3939 0.0314 255.71);
+    --ring: oklch(0.8281 0.1418 206.25);
+    --chart-1: oklch(0.8281 0.1418 206.25);
+    --chart-2: oklch(0.6358 0.2474 4.53);
+    --chart-3: oklch(0.8645 0.0183 245.42);
+    --chart-4: oklch(0.6706 0.0256 250.18);
+    --chart-5: oklch(0.3939 0.0314 255.71);
+    /* Grafito Infraestructura: la navegación, la superficie elevada. */
+    --sidebar: oklch(0.2400 0.0243 267.00);
+    --sidebar-foreground: oklch(0.9687 0.0051 247.88);
+    --sidebar-primary: oklch(0.8281 0.1418 206.25);
+    --sidebar-primary-foreground: oklch(0.1540 0.0092 264.28);
+    --sidebar-accent: oklch(0.2846 0.0277 263.98);
+    --sidebar-accent-foreground: oklch(0.9687 0.0051 247.88);
+    --sidebar-border: oklch(0.3267 0.0278 259.13);
+    --sidebar-ring: oklch(0.8281 0.1418 206.25);
+    --overlay: oklch(0.1540 0.0092 264.28 / 60%);
 }
 
 @layer base {

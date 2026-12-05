@@ -294,16 +294,20 @@ return [
         | background, the cards, the muted text— belong to the stylesheet of
         | the package, because they are the ones that keep the panel readable
         | in the light theme and in the dark one.
+        |
+        | The colors are the ones of the Tarkon brand. On a light background
+        | the cyan of the brand does not read, so the deep cyan goes here,
+        | and the deep magenta with it.
         */
         'theme' => [
-            'primary' => '#1d4ed8',
-            'primary_foreground' => '#ffffff',
-            'destructive' => '#b91c1c',
-            'destructive_foreground' => '#ffffff',
-            'success' => '#15803d',
-            'success_foreground' => '#ffffff',
-            'warning' => '#b45309',
-            'warning_foreground' => '#ffffff',
+            'primary' => '#00707f',
+            'primary_foreground' => '#f2f5f8',
+            'destructive' => '#d6006b',
+            'destructive_foreground' => '#f2f5f8',
+            'success' => '#00707f',
+            'success_foreground' => '#f2f5f8',
+            'warning' => '#4a5666',
+            'warning_foreground' => '#f2f5f8',
             'radius' => '0.5rem',
             'font' => 'system-ui, -apple-system, "Segoe UI", sans-serif',
         ],
@@ -312,8 +316,21 @@ return [
         | The theme of the panel for the dark mode. These values are written
         | after the ones of the light theme, so they win on it. When they are
         | empty the panel uses the brand of the light theme in the dark one.
+        |
+        | The dark mode is the default of the Tarkon brand: the background is
+        | the Negro Nucleo, the accent that is on is the Cian Senal and the
+        | alarm is the Magenta Circuito.
         */
-        'theme_dark' => [],
+        'theme_dark' => [
+            'primary' => '#00e0f4',
+            'primary_foreground' => '#0a0c10',
+            'destructive' => '#f81878',
+            'destructive_foreground' => '#0a0c10',
+            'success' => '#00e0f4',
+            'success_foreground' => '#0a0c10',
+            'warning' => '#c9d4de',
+            'warning_foreground' => '#0a0c10',
+        ],
 
         /*
         | The bundle of the panel.
