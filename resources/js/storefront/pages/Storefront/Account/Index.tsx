@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react'
+import { Form, Head, usePage } from '@inertiajs/react'
 import { KeyRound, MapPin, Package, Save, User } from 'lucide-react'
 
 import { EmptyState } from '@storefront/components/EmptyState'
@@ -7,7 +7,6 @@ import { PageHeader } from '@storefront/components/PageHeader'
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
 import { CustomerLayout } from '@storefront/layouts/CustomerLayout'
 import type { AddressItem, BuyerProfile, StorefrontSharedProps } from '@storefront/types'
@@ -16,8 +15,8 @@ import type { AddressItem, BuyerProfile, StorefrontSharedProps } from '@storefro
  * The page of the account of the buyer.
  *
  * The page shows el perfil del comprador, sus direcciones y el acceso a sus
- * órdenes. El perfil se escribe con formularios normales, así que funciona
- * aunque el script de la tienda no haya cargado.
+ * órdenes. El perfil y la clave se escriben con formularios de Inertia, así
+ * que la tienda se repinta sola y no cambia de pantalla entera.
  */
 export default function AccountIndex({
     buyer,
@@ -66,14 +65,11 @@ export default function AccountIndex({
                                 </h2>
                             </div>
 
-                            <form
-                                method="POST"
+                            <Form
+                                method="put"
                                 action={storePath(prefix, 'cuenta')}
                                 className="flex flex-col gap-5"
                             >
-                                <input type="hidden" name="_token" value={csrfToken()} />
-                                <input type="hidden" name="_method" value="PUT" />
-
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="flex flex-col gap-2">
                                         <Label htmlFor="first_name">
@@ -184,7 +180,7 @@ export default function AccountIndex({
 
                                     {text.account.save}
                                 </Button>
-                            </form>
+                            </Form>
                         </section>
 
                         <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
@@ -198,14 +194,11 @@ export default function AccountIndex({
                                 </h2>
                             </div>
 
-                            <form
-                                method="POST"
+                            <Form
+                                method="put"
                                 action={storePath(prefix, 'cuenta/clave')}
                                 className="flex flex-col gap-5"
                             >
-                                <input type="hidden" name="_token" value={csrfToken()} />
-                                <input type="hidden" name="_method" value="PUT" />
-
                                 <div className="flex flex-col gap-2">
                                     <Label htmlFor="current_password">
                                         {text.account.current_password}
@@ -261,7 +254,7 @@ export default function AccountIndex({
 
                                     {text.account.save}
                                 </Button>
-                            </form>
+                            </Form>
                         </section>
                     </div>
 

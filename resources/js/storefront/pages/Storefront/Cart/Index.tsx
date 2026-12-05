@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react'
+import { Form, Head, Link, router, usePage } from '@inertiajs/react'
 import { ShoppingCart, Tag, Trash2 } from 'lucide-react'
 
 import { EmptyState } from '@storefront/components/EmptyState'
@@ -167,28 +167,23 @@ export default function CartIndex({ cart }: { cart: CartData }) {
                                     <Label htmlFor="code">{text.cart.coupon}</Label>
                                 </div>
 
-                                <form
+                                <Form
+                                    method="post"
+                                    action={storePath(prefix, 'carrito/cupon')}
+                                    options={{ preserveScroll: true }}
+                                    onBefore={(visit) =>
+                                        String(
+                                            (visit.data as { code?: string })
+                                                .code ?? '',
+                                        ) === ''
+                                            ? false
+                                            : undefined
+                                    }
                                     className="flex flex-col gap-2 sm:flex-row"
-                                    onSubmit={(event) => {
-                                        event.preventDefault()
-
-                                        const input = document.getElementById(
-                                            'code',
-                                        ) as HTMLInputElement | null
-
-                                        if (!input || input.value === '') {
-                                            return
-                                        }
-
-                                        router.post(
-                                            storePath(prefix, 'carrito/cupon'),
-                                            { code: input.value },
-                                            { preserveScroll: true },
-                                        )
-                                    }}
                                 >
                                     <Input
                                         id="code"
+                                        name="code"
                                         placeholder={text.cart.coupon_placeholder}
                                         className="flex-1"
                                     />
@@ -196,7 +191,7 @@ export default function CartIndex({ cart }: { cart: CartData }) {
                                     <Button type="submit" variant="outline">
                                         {text.cart.apply}
                                     </Button>
-                                </form>
+                                </Form>
 
                                 {errors?.code ? (
                                     <p className="text-sm text-destructive">{errors.code}</p>

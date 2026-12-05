@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react'
+import { Form, Head, usePage } from '@inertiajs/react'
 import {
     CreditCard,
     MapPin,
@@ -8,7 +8,7 @@ import {
     User,
 } from 'lucide-react'
 import { useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
 import { CheckoutSteps } from '@storefront/components/CheckoutSteps'
@@ -62,14 +62,6 @@ export default function CheckoutIndex({
 
     const [quote, setQuote] = useState<number | null>(null)
     const [quoting, setQuoting] = useState(false)
-
-    const submit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-
-        const form = new FormData(event.currentTarget)
-
-        router.post(storePath(prefix, 'checkout'), form, { preserveScroll: true })
-    }
 
     const askForTheQuote = async (form: HTMLFormElement) => {
         const data = new FormData(form)
@@ -154,8 +146,10 @@ export default function CheckoutIndex({
                     current={1}
                 />
 
-                <form
-                    onSubmit={submit}
+                <Form
+                    method="post"
+                    action={storePath(prefix, 'checkout')}
+                    options={{ preserveScroll: true }}
                     className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start"
                 >
                     <div className="flex flex-col gap-4">
@@ -584,7 +578,7 @@ export default function CheckoutIndex({
                             }
                         />
                     </aside>
-                </form>
+                </Form>
             </div>
         </StorefrontLayout>
     )

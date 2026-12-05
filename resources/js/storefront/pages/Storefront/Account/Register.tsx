@@ -1,9 +1,8 @@
-import { Head, Link, usePage } from '@inertiajs/react'
+import { Form, Head, Link, usePage } from '@inertiajs/react'
 
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
 import { AccountLayout } from '@storefront/layouts/AccountLayout'
 import type { StorefrontSharedProps } from '@storefront/types'
@@ -35,13 +34,11 @@ export default function Register({
                     <p className="text-sm text-muted-foreground">{text.auth.register_body}</p>
                 </div>
 
-                <form
-                    method="POST"
+                <Form
+                    method="post"
                     action={storePath(prefix, 'cuenta/registro')}
                     className="flex flex-col gap-4"
                 >
-                    <input type="hidden" name="_token" value={csrfToken()} />
-
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="first_name">{text.account.first_name}</Label>
@@ -147,7 +144,7 @@ export default function Register({
                             {text.auth.submit_login}
                         </Link>
                     </p>
-                </form>
+                </Form>
             </section>
 
         </AccountLayout>

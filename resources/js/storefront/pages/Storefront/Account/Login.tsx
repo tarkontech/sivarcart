@@ -1,9 +1,8 @@
-import { Head, Link, usePage } from '@inertiajs/react'
+import { Form, Head, Link, usePage } from '@inertiajs/react'
 
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
 import { AccountLayout } from '@storefront/layouts/AccountLayout'
 import type { StorefrontSharedProps } from '@storefront/types'
@@ -11,8 +10,9 @@ import type { StorefrontSharedProps } from '@storefront/types'
 /**
  * The screen of entry of the buyer.
  *
- * The form es un formulario normal, no uno de Inertia, así que el comprador
- * puede entrar aunque el script de la tienda no haya cargado.
+ * The form es un formulario de Inertia, así que la tienda no cambia de
+ * pantalla entera cuando el comprador entra: el servidor responde con la
+ * página que sigue y la tienda la pinta sola.
  */
 export default function Login({
     email,
@@ -40,13 +40,11 @@ export default function Login({
                     <p className="text-sm text-muted-foreground">{text.auth.login_body}</p>
                 </div>
 
-                <form
-                    method="POST"
+                <Form
+                    method="post"
                     action={storePath(prefix, 'cuenta/entrar')}
                     className="flex flex-col gap-4"
                 >
-                    <input type="hidden" name="_token" value={csrfToken()} />
-
                     {redirect ? <input type="hidden" name="redirect" value={redirect} /> : null}
 
                     <div className="flex flex-col gap-2">
@@ -96,7 +94,7 @@ export default function Login({
                             {text.auth.no_account}
                         </Link>
                     </div>
-                </form>
+                </Form>
             </section>
 
         </AccountLayout>

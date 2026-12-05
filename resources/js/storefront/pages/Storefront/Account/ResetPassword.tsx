@@ -1,9 +1,8 @@
-import { Head, usePage } from '@inertiajs/react'
+import { Form, Head, usePage } from '@inertiajs/react'
 
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Label } from '@storefront/components/ui/label'
-import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
 import { AccountLayout } from '@storefront/layouts/AccountLayout'
 import type { StorefrontSharedProps } from '@storefront/types'
@@ -40,13 +39,11 @@ export default function ResetPassword({
                     <p className="text-sm text-muted-foreground">{text.auth.reset_body}</p>
                 </div>
 
-                <form
-                    method="POST"
+                <Form
+                    method="post"
                     action={storePath(prefix, `cuenta/recuperar/${token}`)}
                     className="flex flex-col gap-4"
                 >
-                    <input type="hidden" name="_token" value={csrfToken()} />
-
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="email">{text.auth.email}</Label>
 
@@ -92,7 +89,7 @@ export default function ResetPassword({
                     </div>
 
                     <Button type="submit">{text.auth.submit_reset}</Button>
-                </form>
+                </Form>
             </section>
 
         </AccountLayout>

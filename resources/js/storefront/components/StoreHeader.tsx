@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { Link, router, usePage } from '@inertiajs/react'
+import { Form, Link, usePage } from '@inertiajs/react'
 import {
     LogOut,
     Mail,
@@ -17,7 +17,6 @@ import { CategoriesMenu } from '@storefront/components/CategoriesMenu'
 import { Button } from '@storefront/components/ui/button'
 import { Input } from '@storefront/components/ui/input'
 import { Separator } from '@storefront/components/ui/separator'
-import { csrfToken } from '@storefront/lib/csrf'
 import { currentQuery } from '@storefront/lib/query'
 import { storePath } from '@storefront/lib/url'
 import type { StorefrontSharedProps } from '@storefront/types'
@@ -42,16 +41,17 @@ export function StoreHeader() {
 
     const catalog = storePath(prefix, 'productos')
 
-    const searchIn = (term: string) => {
+    /*
+    | The filters of the catalog travel in the address, so the search keeps
+    | the ones that are already written and the shopper only writes the term.
+    */
+    const filtersInTheAddress = () => {
         const query = currentQuery()
 
         delete query.page
+        delete query.search
 
-        router.get(
-            catalog,
-            { ...query, search: term === '' ? undefined : term },
-            { preserveState: true, preserveScroll: false, only: ['products'] },
-        )
+        return query
     }
 
     return (
@@ -148,14 +148,27 @@ export function StoreHeader() {
                         <CategoriesMenu categories={categories} />
                     </nav>
 
-                    <form
-                        className="ml-auto hidden max-w-xs flex-1 xl:block"
-                        onSubmit={(event) => {
-                            event.preventDefault()
-
-                            searchIn(search)
+                    <Form
+                        method="get"
+                        action={catalog}
+                        options={{
+                            preserveState: true,
+                            preserveScroll: false,
+                            only: ['products'],
                         }}
+                        className="ml-auto hidden max-w-xs flex-1 xl:block"
                     >
+                        {Object.entries(filtersInTheAddress()).map(
+                            ([name, value]) => (
+                                <input
+                                    key={name}
+                                    type="hidden"
+                                    name={name}
+                                    value={value}
+                                />
+                            ),
+                        )}
+
                         <div className="relative">
                             <Search
                                 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -164,6 +177,7 @@ export function StoreHeader() {
 
                             <Input
                                 type="search"
+                                name={search === '' ? undefined : 'search'}
                                 value={search}
                                 onChange={(event) => setSearch(event.target.value)}
                                 placeholder={text.catalog.search_placeholder}
@@ -171,7 +185,7 @@ export function StoreHeader() {
                                 className="pl-9"
                             />
                         </div>
-                    </form>
+                    </Form>
 
                     <div className="ml-auto flex items-center gap-1 xl:ml-0">
                         <Link
@@ -204,12 +218,10 @@ export function StoreHeader() {
                                     </span>
                                 </Link>
 
-                                <form
-                                    method="POST"
+                                <Form
+                                    method="post"
                                     action={storePath(prefix, 'cuenta/salir')}
                                 >
-                                    <input type="hidden" name="_token" value={csrfToken()} />
-
                                     <Button
                                         type="submit"
                                         variant="ghost"
@@ -218,7 +230,7 @@ export function StoreHeader() {
                                     >
                                         <LogOut />
                                     </Button>
-                                </form>
+                                </Form>
                             </div>
                         ) : (
                             <Link
@@ -264,16 +276,28 @@ export function StoreHeader() {
                             </Dialog.Close>
                         </div>
 
-                        <form
-                            className="flex flex-col gap-2"
-                            onSubmit={(event) => {
-                                event.preventDefault()
-
-                                searchIn(search)
-
-                                setOpen(false)
+                        <Form
+                            method="get"
+                            action={catalog}
+                            options={{
+                                preserveState: true,
+                                preserveScroll: false,
+                                only: ['products'],
                             }}
+                            onSuccess={() => setOpen(false)}
+                            className="flex flex-col gap-2"
                         >
+                            {Object.entries(filtersInTheAddress()).map(
+                                ([name, value]) => (
+                                    <input
+                                        key={name}
+                                        type="hidden"
+                                        name={name}
+                                        value={value}
+                                    />
+                                ),
+                            )}
+
                             <div className="relative">
                                 <Search
                                     className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -282,6 +306,7 @@ export function StoreHeader() {
 
                                 <Input
                                     type="search"
+                                    name={search === '' ? undefined : 'search'}
                                     value={search}
                                     onChange={(event) => setSearch(event.target.value)}
                                     placeholder={text.catalog.search_placeholder}
@@ -289,7 +314,7 @@ export function StoreHeader() {
                                     className="pl-9"
                                 />
                             </div>
-                        </form>
+                        </Form>
 
                         <nav className="flex flex-col gap-1">
                             <Link
@@ -326,22 +351,16 @@ export function StoreHeader() {
                                         {text.nav.account}
                                     </Link>
 
-                                    <form
-                                        method="POST"
+                                    <Form
+                                        method="post"
                                         action={storePath(prefix, 'cuenta/salir')}
                                     >
-                                        <input
-                                            type="hidden"
-                                            name="_token"
-                                            value={csrfToken()}
-                                        />
-
                                         <Button type="submit" variant="outline" className="w-full">
                                             <LogOut />
 
                                             {text.nav.logout}
                                         </Button>
-                                    </form>
+                                    </Form>
                                 </>
                             ) : (
                                 <>

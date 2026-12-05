@@ -1134,6 +1134,9 @@ deja la API; un comerciante que quiere una tienda ya funcionando deja las dos.
   pasarela falla, la orden existe igual y el comprador puede pedir el enlace otra vez.
 - **La cuenta del comprador**: entrar, registrarse, restablecer la contraseña y cambiar el
   perfil.
+- **Los formularios de la tienda son de Inertia**: la entrada, el registro, el perfil, la clave,
+  el cupón, el checkout y el comprobante del pago se mandan como visitas de Inertia, así que la
+  tienda se repinta sola y el comprador nunca ve una pantalla en blanco.
 - **La portada configurable**: el hero, su fondo y las secciones que la tienda muestra se
   escriben desde el panel, sin tocar el código.
 

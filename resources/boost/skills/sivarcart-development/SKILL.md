@@ -209,6 +209,9 @@ SivarCart::admin()->page(
 - the picture of a product **travels from the card to the ficha and back**: the store uses the
   View Transitions API of Inertia, so a browser that does not bring it changes the page the same
   way, only without the animation
+- the store writes **with the forms of Inertia**, like the panel: the entry, the signup, the
+  profile, the password, the coupon, the checkout and the receipt of the payment travel as
+  visits of Inertia, so the store repaints itself and never changes the whole screen
 - the **portada of the store is configurable from the panel**: the hero, its fondo and the
   sections that the shopper sees are written in the store row and travel to the page in the
   props `homepage` and `sections`. The sections that are turned off are not even looked for,

@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react'
+import { Form, Head, router, usePage } from '@inertiajs/react'
 import { PackageSearch, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -60,6 +60,19 @@ export default function CatalogIndex({
         )
     }
 
+    /*
+    | The filters of the catalog travel in the address, so the search carries
+    | the ones that are already written and the shopper only writes the term.
+    */
+    const filtersInTheAddress = () => {
+        const query = currentQuery()
+
+        delete query.page
+        delete query.search
+
+        return query
+    }
+
     const clear = () => {
         setSearch('')
 
@@ -86,15 +99,26 @@ export default function CatalogIndex({
                             <div className="flex flex-col gap-2">
                                 <Label htmlFor="search">{text.catalog.search}</Label>
 
-                                <form
-                                    onSubmit={(event) => {
-                                        event.preventDefault()
-
-                                        apply({
-                                            search: search === '' ? undefined : search,
-                                        })
+                                <Form
+                                    method="get"
+                                    action={storePath(prefix, 'productos')}
+                                    options={{
+                                        preserveState: true,
+                                        preserveScroll: true,
+                                        only: ['products'],
                                     }}
                                 >
+                                    {Object.entries(filtersInTheAddress()).map(
+                                        ([name, value]) => (
+                                            <input
+                                                key={name}
+                                                type="hidden"
+                                                name={name}
+                                                value={value}
+                                            />
+                                        ),
+                                    )}
+
                                     <div className="relative">
                                         <Search
                                             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -104,6 +128,7 @@ export default function CatalogIndex({
                                         <Input
                                             id="search"
                                             type="search"
+                                            name={search === '' ? undefined : 'search'}
                                             value={search}
                                             onChange={(event) =>
                                                 setSearch(event.target.value)
@@ -112,7 +137,7 @@ export default function CatalogIndex({
                                             className="pl-9"
                                         />
                                     </div>
-                                </form>
+                                </Form>
                             </div>
 
                             <div className="flex flex-col gap-2">

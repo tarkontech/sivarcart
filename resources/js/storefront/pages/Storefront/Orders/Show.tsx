@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
+import { Form, Head, Link, router, usePage } from '@inertiajs/react'
 import {
     ArrowLeft,
     CircleCheck,
@@ -8,7 +8,7 @@ import {
     Receipt,
     Upload,
 } from 'lucide-react'
-import type { FormEvent } from 'react'
+import { useState } from 'react'
 
 import { OrderProgress } from '@storefront/components/OrderProgress'
 import { OrderSummary } from '@storefront/components/OrderSummary'
@@ -57,23 +57,11 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
         order.payment?.requires_receipt === true &&
         ['unpaid', 'pending', 'failed'].includes(order.payment_status)
 
-    const { data, setData, post, processing, errors: receiptErrors } = useForm<{
-        receipt: File | null
-    }>({ receipt: null })
-
-    const sendReceipt = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-
-        if (data.receipt === null) {
-            return
-        }
-
-        post(storePath(prefix, `pedidos/${order.uuid}/comprobante`), {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => setData('receipt', null),
-        })
-    }
+    /*
+    | El comprobante que el comprador eligió: la tienda lo muestra para que
+    | sepa qué archivo va a subir.
+    */
+    const [receiptFile, setReceiptFile] = useState<File | null>(null)
 
     /*
     | El comprador siempre tiene que poder pagar su pedido: cuando el enlace
@@ -296,65 +284,80 @@ export default function OrdersShow({ order }: { order: OrderItemData }) {
                                 ) : null}
 
                                 {canSendReceipt ? (
-                                    <form
-                                        onSubmit={sendReceipt}
-                                        className="flex flex-col gap-3"
+                                    <Form
+                                        method="post"
+                                        action={storePath(
+                                            prefix,
+                                            `pedidos/${order.uuid}/comprobante`,
+                                        )}
                                         encType="multipart/form-data"
+                                        options={{ preserveScroll: true }}
+                                        onSuccess={() => setReceiptFile(null)}
+                                        resetOnSuccess
+                                        className="flex flex-col gap-3"
                                     >
-                                        <div className="flex flex-col gap-2">
-                                            <Label htmlFor="receipt">
-                                                {text.orders.receipt_file}
-                                            </Label>
+                                        {({ errors, processing }) => (
+                                            <>
+                                                <div className="flex flex-col gap-2">
+                                                    <Label htmlFor="receipt">
+                                                        {text.orders.receipt_file}
+                                                    </Label>
 
-                                            <label
-                                                htmlFor="receipt"
-                                                className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50"
-                                            >
-                                                <Upload
-                                                    className="size-6 text-muted-foreground"
-                                                    aria-hidden="true"
-                                                />
+                                                    <label
+                                                        htmlFor="receipt"
+                                                        className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/50"
+                                                    >
+                                                        <Upload
+                                                            className="size-6 text-muted-foreground"
+                                                            aria-hidden="true"
+                                                        />
 
-                                                <span className="text-sm font-medium">
-                                                    {text.orders.receipt_hint}
-                                                </span>
+                                                        <span className="text-sm font-medium">
+                                                            {text.orders.receipt_hint}
+                                                        </span>
 
-                                                <Input
-                                                    id="receipt"
-                                                    name="receipt"
-                                                    type="file"
-                                                    className="sr-only"
-                                                    accept="image/jpeg,image/png,image/webp,application/pdf"
-                                                    onChange={(event) =>
-                                                        setData(
-                                                            'receipt',
-                                                            event.target.files?.[0] ?? null,
-                                                        )
-                                                    }
-                                                />
-                                            </label>
+                                                        <Input
+                                                            id="receipt"
+                                                            name="receipt"
+                                                            type="file"
+                                                            className="sr-only"
+                                                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                                                            required
+                                                            onChange={(event) =>
+                                                                setReceiptFile(
+                                                                    event.target
+                                                                        .files?.[0] ?? null,
+                                                                )
+                                                            }
+                                                        />
+                                                    </label>
 
-                                            {data.receipt ? (
-                                                <span className="text-xs text-muted-foreground">
-                                                    {data.receipt.name}
-                                                </span>
-                                            ) : null}
+                                                    {receiptFile ? (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {receiptFile.name}
+                                                        </span>
+                                                    ) : null}
 
-                                            {receiptErrors.receipt ? (
-                                                <p className="text-sm text-destructive">
-                                                    {receiptErrors.receipt}
-                                                </p>
-                                            ) : null}
-                                        </div>
+                                                    {errors.receipt ? (
+                                                        <p className="text-sm text-destructive">
+                                                            {errors.receipt}
+                                                        </p>
+                                                    ) : null}
+                                                </div>
 
-                                        <div className="flex flex-wrap gap-2">
-                                            <Button type="submit" disabled={processing}>
-                                                {data.receipt
-                                                    ? text.orders.receipt_replace
-                                                    : text.orders.receipt_send}
-                                            </Button>
-                                        </div>
-                                    </form>
+                                                <div className="flex flex-wrap gap-2">
+                                                    <Button
+                                                        type="submit"
+                                                        disabled={processing}
+                                                    >
+                                                        {receiptFile
+                                                            ? text.orders.receipt_replace
+                                                            : text.orders.receipt_send}
+                                                    </Button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </Form>
                                 ) : null}
                             </div>
                         ) : null}

@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react'
+import { Form, Link, usePage } from '@inertiajs/react'
 import { LogOut, MapPin, Package, User } from 'lucide-react'
 import type * as React from 'react'
 
@@ -6,7 +6,6 @@ import { CustomerNav } from '@storefront/components/CustomerNav'
 import { Flash } from '@storefront/components/Flash'
 import { StoreHeader } from '@storefront/components/StoreHeader'
 import { Button } from '@storefront/components/ui/button'
-import { csrfToken } from '@storefront/lib/csrf'
 import { storePath } from '@storefront/lib/url'
 import type { StorefrontSharedProps } from '@storefront/types'
 
@@ -56,16 +55,10 @@ export function CustomerLayout({ children }: { children: React.ReactNode }) {
                         <CustomerNav
                             items={items}
                             footer={
-                                <form
-                                    method="POST"
+                                <Form
+                                    method="post"
                                     action={storePath(prefix, 'cuenta/salir')}
                                 >
-                                    <input
-                                        type="hidden"
-                                        name="_token"
-                                        value={csrfToken()}
-                                    />
-
                                     <Button
                                         type="submit"
                                         variant="outline"
@@ -75,7 +68,7 @@ export function CustomerLayout({ children }: { children: React.ReactNode }) {
 
                                         {text.nav.logout}
                                     </Button>
-                                </form>
+                                </Form>
                             }
                         />
 
