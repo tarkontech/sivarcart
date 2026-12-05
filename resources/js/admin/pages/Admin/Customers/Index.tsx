@@ -31,7 +31,7 @@ export default function CustomersIndex({
     const { text } = usePage<PanelSharedProps>().props
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'customers' }]}>
             <Head title={text.customers.title} />
 
             <PageHeader title={text.customers.title} />

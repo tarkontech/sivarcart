@@ -92,7 +92,17 @@ export default function CategoriesForm({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout
+            breadcrumbs={[
+                { key: 'categories' },
+                {
+                    title:
+                        category === null
+                            ? text.breadcrumb.new
+                            : text.breadcrumb.edit,
+                },
+            ]}
+        >
             <Head title={text.categories.edit} />
 
             <div className="flex flex-col gap-4">

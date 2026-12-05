@@ -65,7 +65,7 @@ export default function RolesIndex({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'roles' }]}>
             <Head title={text.roles.title} />
 
             <PageHeader

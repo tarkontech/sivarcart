@@ -338,6 +338,12 @@ return [
         'not_found' => 'La tienda todavía no existe.',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Migas de pan',
+        'new' => 'Nuevo',
+        'edit' => 'Editar',
+    ],
+
     'roles' => [
         'title' => 'Roles',
         'description' => 'Los roles del personal de la tienda y los permisos que dan.',

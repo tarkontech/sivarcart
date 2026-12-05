@@ -134,7 +134,7 @@ export default function OrderShow({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'orders' }, { title: order.number }]}>
             <Head title={order.number} />
 
             <div className="flex flex-col gap-4">

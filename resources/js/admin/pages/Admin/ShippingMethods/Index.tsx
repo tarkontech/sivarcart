@@ -41,7 +41,7 @@ export default function ShippingMethodsIndex({
         nav.find((item) => item.key === 'shipping-methods')?.url ?? window.location.pathname
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'shipping-methods' }]}>
             <Head title={text.shipping_methods.title} />
 
             <PageHeader

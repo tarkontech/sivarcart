@@ -140,6 +140,10 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
 - **the navigation comes from the server, grouped and with icons**: every page of the panel
   belongs to a group (\`Tienda\`, \`Catálogo\`, \`Configuración\`) and the group and the icon travel in
   the nav of the props, so a page the application registers appears in its group with its icon
+- the header of the panel carries the **breadcrumb** of the page: the layout draws it and every
+  page configures its items with the prop `breadcrumbs`, an array of objects with the key of the
+  page of the panel (`key`) and the text of the item (`title`). An item that names a page takes
+  its name and its address from the navigation
 - **the panel does not ask the application for Node**: the bundle travels with the package
   already compiled and the package serves it, so the merchant installs the package and the panel
   is there. If the merchant compiles a bundle of its own, **theirs wins**

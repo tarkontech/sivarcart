@@ -94,7 +94,7 @@ export default function HomepageIndex({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'homepage' }]}>
             <Head title={text.homepage.title} />
 
             <PageHeader

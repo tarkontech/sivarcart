@@ -160,7 +160,17 @@ export default function ProductsForm({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout
+            breadcrumbs={[
+                { key: 'products' },
+                {
+                    title:
+                        product.uuid === null
+                            ? text.breadcrumb.new
+                            : text.breadcrumb.edit,
+                },
+            ]}
+        >
             <Head title={text.products.edit} />
 
             <div className="flex flex-col gap-4">

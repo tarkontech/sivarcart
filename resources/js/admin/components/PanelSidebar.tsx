@@ -70,8 +70,6 @@ export function PanelSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarSeparator />
-
             <SidebarContent>
                 {groups.map((group) => (
                     <SidebarGroup key={group.key}>

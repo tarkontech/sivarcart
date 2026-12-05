@@ -301,6 +301,24 @@ export interface HomepageSettings {
     sections: HomepageSectionItem[]
 }
 
+/**
+ * One item of the breadcrumb of the panel.
+ *
+ * The page says which are its items: the layout draws them. An item that
+ * names a page of the panel takes its name and its address from the
+ * navigation; one that only carries a title is a leaf of the breadcrumb.
+ */
+export interface BreadcrumbItem {
+    /** The key of the page of the panel the item points to. */
+    key?: string
+    /** The text of the item, when it does not point to a page of the panel. */
+    title?: string
+    /** The address of the item, when it points to something else. */
+    href?: string
+    /** Whether the item is the page the staff is in. */
+    disabled?: boolean
+}
+
 /** One widget of the dashboard. */
 export interface Widget {
     key: string
@@ -590,6 +608,11 @@ export interface PanelText {
         move_up: string
         move_down: string
         save: string
+    }
+    breadcrumb: {
+        label: string
+        new: string
+        edit: string
     }
     roles: {
         title: string

@@ -47,7 +47,17 @@ export default function BrandsForm({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout
+            breadcrumbs={[
+                { key: 'brands' },
+                {
+                    title:
+                        brand === null
+                            ? text.breadcrumb.new
+                            : text.breadcrumb.edit,
+                },
+            ]}
+        >
             <Head title={text.brands.edit} />
 
             <div className="flex flex-col gap-4">

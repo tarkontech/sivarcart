@@ -41,7 +41,7 @@ export default function CategoriesIndex({
     const parents = new Map(categories.data.map((category) => [category.id, category.name]))
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'categories' }]}>
             <Head title={text.categories.title} />
 
             <PageHeader

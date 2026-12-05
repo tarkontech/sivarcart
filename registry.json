@@ -324,6 +324,25 @@
             ]
         },
         {
+            "name": "breadcrumb",
+            "type": "registry:ui",
+            "title": "Breadcrumb",
+            "description": "El componente breadcrumb del panel de SivarCart, con tokens semanticos.",
+            "dependencies": [
+                "@inertiajs/react",
+                "clsx",
+                "lucide-react",
+                "tailwind-merge"
+            ],
+            "files": [
+                {
+                    "path": "resources/js/admin/components/ui/breadcrumb.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/breadcrumb.tsx"
+                }
+            ]
+        },
+        {
             "name": "admin",
             "type": "registry:base",
             "title": "El panel de administracion de SivarCart",
@@ -651,6 +670,21 @@
                     "path": "resources/js/admin/hooks/use-mobile.ts",
                     "type": "registry:lib",
                     "target": "resources/js/sivarcart/hooks/use-mobile.ts"
+                },
+                {
+                    "path": "resources/js/admin/components/ui/breadcrumb.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/breadcrumb.tsx"
+                },
+                {
+                    "path": "resources/js/admin/pages/Admin/Homepage/Index.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/pages/Admin/Homepage/Index.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/ImageGallery.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ImageGallery.tsx"
                 }
             ]
         },

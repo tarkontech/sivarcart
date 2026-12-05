@@ -1388,6 +1388,17 @@ En una pantalla angosta la navegación es un cajón que se abre sobre el conteni
 y los iconos de las páginas los manda el servidor, así que el personal ve solo las páginas que
 su permiso deja ver, cada una en su grupo y con su icono.
 
+La cabecera del panel lleva el **breadcrumb** de la página: el layout lo dibuja y cada página
+configura sus items con el prop `breadcrumbs`, un arreglo de objetos con la clave de la página
+del panel (`key`) y el texto del item (`title`).
+
+```tsx
+<PanelLayout breadcrumbs={[{ key: 'products' }, { title: 'Editar' }]}>
+```
+
+Un item que nombra una página del panel toma su nombre y su dirección de la navegación; uno que
+solo lleva un texto es una hoja del camino.
+
 El panel habla español: el [idioma del frontend](#el-idioma-del-frontend) cuenta cómo lo
 decide el paquete.
 

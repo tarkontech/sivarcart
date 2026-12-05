@@ -77,7 +77,7 @@ export default function StaffIndex({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'staff' }]}>
             <Head title={text.staff.title} />
 
             <PageHeader

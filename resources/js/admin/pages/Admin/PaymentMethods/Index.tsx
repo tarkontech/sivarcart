@@ -40,7 +40,7 @@ export default function PaymentMethodsIndex({
         nav.find((item) => item.key === 'payment-methods')?.url ?? window.location.pathname
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'payment-methods' }]}>
             <Head title={text.payment_methods.title} />
 
             <PageHeader

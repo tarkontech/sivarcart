@@ -40,7 +40,7 @@ export default function ProductsIndex({
     const base = nav.find((item) => item.key === 'products')?.url ?? window.location.pathname
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'products' }]}>
             <Head title={text.products.title} />
 
             <PageHeader

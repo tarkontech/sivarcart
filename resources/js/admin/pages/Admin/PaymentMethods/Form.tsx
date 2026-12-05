@@ -90,7 +90,17 @@ export default function PaymentMethodsForm({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout
+            breadcrumbs={[
+                { key: 'payment-methods' },
+                {
+                    title:
+                        method === null
+                            ? text.breadcrumb.new
+                            : text.breadcrumb.edit,
+                },
+            ]}
+        >
             <Head title={text.payment_methods.edit} />
 
             <div className="flex flex-col gap-4">

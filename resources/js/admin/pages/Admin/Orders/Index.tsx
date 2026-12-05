@@ -47,7 +47,7 @@ export default function OrdersIndex({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'orders' }]}>
             <Head title={text.orders.title} />
 
             <PageHeader title={text.orders.title} />

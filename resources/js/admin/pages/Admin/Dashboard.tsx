@@ -30,7 +30,7 @@ export default function Dashboard({
     const { text } = usePage<PanelSharedProps>().props
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ title: text.dashboard.title }]}>
             <Head title={text.dashboard.title} />
 
             <PageHeader title={text.dashboard.title} description={text.dashboard.description} />

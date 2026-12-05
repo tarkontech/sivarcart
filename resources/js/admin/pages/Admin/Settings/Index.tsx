@@ -47,7 +47,7 @@ export default function SettingsIndex({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout breadcrumbs={[{ key: 'settings' }]}>
             <Head title={text.settings.title} />
 
             <PageHeader title={text.settings.title} description={text.settings.description} />

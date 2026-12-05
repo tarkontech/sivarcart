@@ -62,7 +62,17 @@ export default function ShippingMethodsForm({
     }
 
     return (
-        <PanelLayout>
+        <PanelLayout
+            breadcrumbs={[
+                { key: 'shipping-methods' },
+                {
+                    title:
+                        method === null
+                            ? text.breadcrumb.new
+                            : text.breadcrumb.edit,
+                },
+            ]}
+        >
             <Head title={text.shipping_methods.edit} />
 
             <div className="flex flex-col gap-4">
