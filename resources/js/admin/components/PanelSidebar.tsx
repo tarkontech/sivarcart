@@ -54,7 +54,7 @@ export function PanelSidebar() {
                                 <img
                                     src={store.logo}
                                     alt=""
-                                    className="size-8 shrink-0 rounded-md object-cover"
+                                    className="size-8 shrink-0 rounded-md border border-border bg-background object-contain p-0.5"
                                 />
                             ) : (
                                 <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">

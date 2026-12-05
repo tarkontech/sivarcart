@@ -17,6 +17,7 @@ use RuntimeException;
 use Tarkontech\SivarCart\Admin\AdminBundle;
 use Tarkontech\SivarCart\Admin\AdminPanel;
 use Tarkontech\SivarCart\Admin\AdminPermissions;
+use Tarkontech\SivarCart\Admin\AdminPresenter;
 use Tarkontech\SivarCart\Services\StoreService;
 use Tarkontech\SivarCart\Support\Auth;
 use Tarkontech\SivarCart\Support\Language;
@@ -255,7 +256,12 @@ final class HandleAdminInertiaRequests extends Middleware
 
         return [
             'name' => is_string($name) ? $name : null,
-            'logo' => is_string($logo) ? $logo : null,
+            /*
+            | The logo travels with the address of the file and not with the
+            | path it has inside the disk: the panel shows it in una imagen,
+            | y el navegador no sabe leer el disco del paquete.
+            */
+            'logo' => is_string($logo) ? AdminPresenter::fileUrl($logo) : null,
         ];
     }
 

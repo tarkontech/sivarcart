@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tarkontech\SivarCart\Models\Store;
 use Tarkontech\SivarCart\Models\StoreRole;
+use Tarkontech\SivarCart\Services\MediaService;
+use Tarkontech\SivarCart\Support\Media;
 use Workbench\App\Models\User;
 
 /**
@@ -81,6 +84,26 @@ it('does not write a file that the store does not accept', function () {
     ])->assertRedirect();
 
     expect($store->fresh()->logo_path)->toBeNull();
+});
+
+it('sends the logo of the store to the panel with the address of the file', function () {
+    staffOfStore();
+
+    $store = Store::factory()->create();
+
+    app(MediaService::class)->storeStoreLogo(
+        $store,
+        UploadedFile::fake()->image('logo.png'),
+    );
+
+    $path = $store->fresh()->logo_path;
+
+    expect($path)->not->toBeNull();
+
+    $this->get('/sivarcart/admin/dashboard')
+        ->assertInertia(fn ($page) => $page
+            ->where('store.logo', Storage::disk(Media::disk())->url($path)),
+        );
 });
 
 it('does not write the images of the store to the staff that cannot', function () {
