@@ -11,6 +11,11 @@
  | color of the palette of Tailwind in the components of the store, so a
  | theme is a change of the CSS and never a change of the components.
  |
+ | The colors are the ones of the **Tarkon** brand: Negro Nucleo, Grafito
+ | Infraestructura, Cian Senal, Magenta Circuito and Blanco Hielo, plus the
+ | two deep accents the brand derives for the light backgrounds. The dark
+ | theme is the default of the brand; the light one is an adaptation of it.
+ |
  | The store has its own stylesheet and not the one of the panel: they are
  | two faces of the same store, and each one carries its own brand.
  |
@@ -66,59 +71,99 @@
     */
     --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    --background: oklch(0.99 0.002 250);
-    --foreground: oklch(0.21 0.01 250);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.21 0.01 250);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.21 0.01 250);
-    --primary: oklch(0.48 0.19 258);
-    --primary-foreground: oklch(0.985 0 0);
-    --primary-hover: oklch(0.42 0.19 258);
-    --secondary: oklch(0.96 0.008 250);
-    --secondary-foreground: oklch(0.28 0.02 250);
-    --muted: oklch(0.96 0.008 250);
-    --muted-foreground: oklch(0.52 0.015 250);
-    --accent: oklch(0.95 0.015 255);
-    --accent-foreground: oklch(0.3 0.06 258);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.985 0 0);
-    --success: oklch(0.596 0.145 163.225);
-    --success-foreground: oklch(0.985 0 0);
-    --warning: oklch(0.666 0.179 58.318);
-    --warning-foreground: oklch(0.145 0 0);
-    --border: oklch(0.9 0.008 250);
-    --input: oklch(0.9 0.008 250);
-    --ring: oklch(0.48 0.19 258);
-    --overlay: oklch(0.21 0.01 250 / 0.45);
+    /*
+    | El tema claro de la tienda, con los colores de Tarkon.
+    |
+    | La marca tiene cinco colores y ningún otro, así que el tema claro es
+    | una adaptación de ellos: el cian de marca no alcanza sobre fondo
+    | claro, así que aquí va el cian profundo, y lo mismo con el magenta.
+    |
+    | Los valores están en oklch, que es como los escribe Tailwind 4, y cada
+    | uno dice el hexadecimal de la marca del que viene.
+    */
+
+    /* Superficie 1: el fondo de la página. */
+    --background: oklch(0.9468 0.0086 247.92);
+    /* Texto 1: Negro Núcleo. */
+    --foreground: oklch(0.1540 0.0092 264.28);
+    /* Superficie 0: la tarjeta, la capa más clara. */
+    --card: oklch(0.9687 0.0051 247.88);
+    --card-foreground: oklch(0.1540 0.0092 264.28);
+    --popover: oklch(0.9687 0.0051 247.88);
+    --popover-foreground: oklch(0.1540 0.0092 264.28);
+    /* Cian profundo: el cian de marca no alcanza sobre fondo claro. */
+    --primary: oklch(0.4999 0.0867 210.85);
+    --primary-foreground: oklch(0.9687 0.0051 247.88);
+    --primary-hover: color-mix(in srgb, #00707f 88%, #0a0c10);
+    /* Superficie 2. */
+    --secondary: oklch(0.9125 0.0122 247.96);
+    --secondary-foreground: oklch(0.1540 0.0092 264.28);
+    --muted: oklch(0.9125 0.0122 247.96);
+    /* Texto 3. */
+    --muted-foreground: oklch(0.5650 0.0287 255.64);
+    --accent: oklch(0.9125 0.0122 247.96);
+    --accent-foreground: oklch(0.1540 0.0092 264.28);
+    /* Magenta profundo: la alarma, sobre fondo claro. */
+    --destructive: oklch(0.5656 0.2283 2.23);
+    --destructive-foreground: oklch(0.9687 0.0051 247.88);
+    /* El cian es lo encendido: el estado bueno. */
+    --success: oklch(0.4999 0.0867 210.85);
+    --success-foreground: oklch(0.9687 0.0051 247.88);
+    /* Un estado que no es alarma: el segundo tono de texto de la marca. */
+    --warning: oklch(0.4490 0.0304 255.68);
+    --warning-foreground: oklch(0.9687 0.0051 247.88);
+    /* Borde. */
+    --border: oklch(0.8599 0.0170 250.86);
+    --input: oklch(0.8599 0.0170 250.86);
+    --ring: oklch(0.4999 0.0867 210.85);
+    --overlay: oklch(0.1540 0.0092 264.28 / 45%);
 }
 
 .dark {
-    --background: oklch(0.16 0.01 250);
-    --foreground: oklch(0.97 0.005 250);
-    --card: oklch(0.21 0.012 250);
-    --card-foreground: oklch(0.97 0.005 250);
-    --popover: oklch(0.21 0.012 250);
-    --popover-foreground: oklch(0.97 0.005 250);
-    --primary: oklch(0.68 0.16 258);
-    --primary-foreground: oklch(0.16 0.01 250);
-    --primary-hover: oklch(0.74 0.15 258);
-    --secondary: oklch(0.27 0.012 250);
-    --secondary-foreground: oklch(0.97 0.005 250);
-    --muted: oklch(0.27 0.012 250);
-    --muted-foreground: oklch(0.7 0.015 250);
-    --accent: oklch(0.3 0.04 258);
-    --accent-foreground: oklch(0.96 0.01 250);
-    --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.985 0 0);
-    --success: oklch(0.696 0.17 162.48);
-    --success-foreground: oklch(0.145 0 0);
-    --warning: oklch(0.828 0.189 84.429);
-    --warning-foreground: oklch(0.145 0 0);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 18%);
-    --ring: oklch(0.68 0.16 258);
-    --overlay: oklch(0.08 0.01 250 / 0.65);
+    /*
+    | El tema oscuro es el tema de la marca: el fondo es el Negro Núcleo, las
+    | superficies elevadas son el Grafito Infraestructura, el acento encendido
+    | es el Cian Señal y la alarma es el Magenta Circuito.
+    |
+    | Los cinco colores de la marca, nada más. El magenta es el elemento
+    | raro, así que solo lo llevan los estados que son una alarma.
+    */
+
+    /* Negro Núcleo: el fondo donde vive el sistema. */
+    --background: oklch(0.1540 0.0092 264.28);
+    /* Blanco Hielo: el texto. */
+    --foreground: oklch(0.9687 0.0051 247.88);
+    /* Grafito Infraestructura: la tarjeta, la superficie elevada. */
+    --card: oklch(0.2400 0.0243 267.00);
+    --card-foreground: oklch(0.9687 0.0051 247.88);
+    --popover: oklch(0.2400 0.0243 267.00);
+    --popover-foreground: oklch(0.9687 0.0051 247.88);
+    /* Cian Señal: el acento encendido, el CTA principal. */
+    --primary: oklch(0.8281 0.1418 206.25);
+    --primary-foreground: oklch(0.1540 0.0092 264.28);
+    --primary-hover: oklch(0.8800 0.1156 202.82);
+    /* Superficie 2. */
+    --secondary: oklch(0.2846 0.0277 263.98);
+    --secondary-foreground: oklch(0.9687 0.0051 247.88);
+    --muted: oklch(0.2846 0.0277 263.98);
+    /* Texto 3. */
+    --muted-foreground: oklch(0.6706 0.0256 250.18);
+    --accent: oklch(0.2846 0.0277 263.98);
+    --accent-foreground: oklch(0.9687 0.0051 247.88);
+    /* Magenta Circuito: la alarma. */
+    --destructive: oklch(0.6358 0.2474 4.53);
+    --destructive-foreground: oklch(0.1540 0.0092 264.28);
+    /* El cian es lo encendido: el estado bueno. */
+    --success: oklch(0.8281 0.1418 206.25);
+    --success-foreground: oklch(0.1540 0.0092 264.28);
+    /* Un estado que no es alarma: el segundo tono de texto de la marca. */
+    --warning: oklch(0.8645 0.0183 245.42);
+    --warning-foreground: oklch(0.1540 0.0092 264.28);
+    /* Borde y borde fuerte. */
+    --border: oklch(0.3267 0.0278 259.13);
+    --input: oklch(0.3939 0.0314 255.71);
+    --ring: oklch(0.8281 0.1418 206.25);
+    --overlay: oklch(0.1540 0.0092 264.28 / 65%);
 }
 
 @layer base {

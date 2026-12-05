@@ -400,16 +400,20 @@ return [
         |
         | La tienda tiene su propio tema y no el del panel: son dos caras
         | distintas de la misma tienda, y cada una lleva su marca.
+        |
+        | Los colores son los de la marca Tarkon. Sobre fondo claro el cian
+        | de marca no se lee, así que aquí va el cian profundo, y el magenta
+        | profundo con él.
         */
         'theme' => [
-            'primary' => '#1d4ed8',
-            'primary_foreground' => '#ffffff',
-            'destructive' => '#b91c1c',
-            'destructive_foreground' => '#ffffff',
-            'success' => '#15803d',
-            'success_foreground' => '#ffffff',
-            'warning' => '#b45309',
-            'warning_foreground' => '#ffffff',
+            'primary' => '#00707f',
+            'primary_foreground' => '#f2f5f8',
+            'destructive' => '#d6006b',
+            'destructive_foreground' => '#f2f5f8',
+            'success' => '#00707f',
+            'success_foreground' => '#f2f5f8',
+            'warning' => '#4a5666',
+            'warning_foreground' => '#f2f5f8',
             'radius' => '0.5rem',
             'font' => 'system-ui, -apple-system, "Segoe UI", sans-serif',
         ],
@@ -417,8 +421,21 @@ return [
         /*
         | El tema de la tienda para el modo oscuro. Estos valores se escriben
         | después de los del tema claro, así que ganan sobre ellos.
+        |
+        | El modo oscuro es el que la marca trae de fábrica: el fondo es el
+        | Negro Nucleo, el acento encendido es el Cian Senal y la alarma es el
+        | Magenta Circuito.
         */
-        'theme_dark' => [],
+        'theme_dark' => [
+            'primary' => '#00e0f4',
+            'primary_foreground' => '#0a0c10',
+            'destructive' => '#f81878',
+            'destructive_foreground' => '#0a0c10',
+            'success' => '#00e0f4',
+            'success_foreground' => '#0a0c10',
+            'warning' => '#c9d4de',
+            'warning_foreground' => '#0a0c10',
+        ],
 
         /*
         | El bundle de la tienda.
