@@ -50,6 +50,13 @@ function SelectValue({
     )
 }
 
+/**
+ * The list of the options of the select.
+ *
+ * The list is as wide as the field that opens it and it shares its left
+ * edge, so the staff sees the options where the field is, not in the middle
+ * of the form.
+ */
 function SelectContent({
     className,
     children,
@@ -60,12 +67,13 @@ function SelectContent({
             <SelectPrimitive.Positioner
                 className="z-50"
                 sideOffset={4}
+                align="start"
                 alignItemWithTrigger={false}
             >
                 <SelectPrimitive.Popup
                     data-slot="select-content"
                     className={cn(
-                        'max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md transition-[transform,scale,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+                        'max-h-(--available-height) min-w-32 w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md transition-[transform,scale,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
                         className,
                     )}
                     {...props}
