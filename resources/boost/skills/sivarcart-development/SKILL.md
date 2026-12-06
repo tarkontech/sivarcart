@@ -98,22 +98,29 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
 ### 4. Use the administration panel of the package
 
 - the package brings the **administration panel of the staff**: the dashboard, the orders, the
-  catalog (the products, the categories, the brands, the shipping methods and the payment
-  methods), the customers, the settings of the store, the portada of the store, the roles of the
-  staff and the staff itself. It is mounted under `sivarcart/admin` (the `admin.prefix` of the
-  configuration) and it is turned off with `admin.enabled`
+  payments, the catalog (the products, the categories, the brands, the shipping methods and the
+  payment methods), the customers, the settings of the store, the portada of the store, the roles
+  of the staff and the staff itself. It is mounted under `sivarcart/admin` (the `admin.prefix` of
+  the configuration) and it is turned off with `admin.enabled`
 - the panel **does not authenticate anybody**: it uses the users, the guard and the session of
   the application, so the `HasStoreRoles` trait of the section above is required. Without it the
   panel shows its setup screen
 - every screen asks for the permissions the package already seeds (`orders.view`,
-  `catalog.view`, `customers.view`, `settings.view`), and the writing goes through the routes
-  of the panel: moving an order asks `orders.update` and saving the settings asks
-  `settings.update`
+  `payments.view`, `catalog.view`, `customers.view`, `settings.view`), and the writing goes
+  through the routes of the panel: moving an order asks `orders.update` and saving the settings
+  asks `settings.update`
 - **reading and writing are different permissions**: `catalog.update` writes the catalog and the
   images of its products and of its brands, `orders.update` moves and refunds the orders,
   `settings.update` writes the settings, their images and the portada of the store,
   `roles.update` writes the permissions of the roles and `staff.update` writes the staff.
   The panel hides the buttons the staff cannot use, and the routes refuse them anyway
+- the **payments of the store can be audited**: the detail of an order shows the payment card
+  (the reference, the amount, the method the buyer chose, the medium the money arrived with and the
+  date) and the book of transactions the gateway reported, with the id of the transaction, the
+  authorization code, the id of the link and whether the charge was real. Each transaction opens
+  the notice Wompi sent, read as rows of name and value —the names of the fields are in Spanish and
+  the path of the field travels with them—. The page of the payments lists them all with a search
+  over the numbers the gateway wrote and filters by the state of the payment and by the method
 - the **portada of the store** is the screen the shopper lands on, and the panel writes it: the
   texts of the hero, its fondo and the sections that the store shows. It lives in the row of the
   store (`sivarcart_stores`), in the columns `hero_*` and in `homepage_sections`
@@ -327,6 +334,11 @@ php artisan sivarcart:restock SKU-123 --stock=25
   `WOMPI_REQUIRE_PRODUCTIVE_TRANSACTION=false` while it integrates with a sandbox account
 - the webhook is idempotent: `payment_transactions.idempotency_key` has a unique index,
   so a repeated delivery never charges or moves the stock twice
+- every transaction keeps the numbers the gateway wrote —`IdTransaccion`, `IdIntentoPago`,
+  `IdEnlace`, `IdentificadorEnlaceComercio`, `CodigoAutorizacion` and `FormaPagoUtilizada`— in its
+  own columns, and the whole notice in `raw_payload`. The columns are what the search of the panel
+  walks; the notice is what the panel reads when the staff open the detail of a transaction, and
+  `WompiPayloadDetails::rows()` turns it into the rows a person reads
 - the package registers the route of the return too: `GET payments/wompi/return`, named
   `sivarcart.wompi.return`. It is where Wompi sends the shopper once the payment is
   done, and the application must **not** publish it either
@@ -355,7 +367,10 @@ php artisan sivarcart:restock SKU-123 --stock=25
 
 - `MarkOrderAsPaid` confirms a payment the store collected on its own, like the cash of
   a delivery order. It only moves the payment axis: the order stays `pending` until the
-  staff prepare and ship it
+  staff prepare and ship it. It also takes an optional `SettledPayment` with the medium the
+  money arrived with, the reference of the payment and a note of the staff: the medium is only
+  written down when it is not the one the buyer chose, so a payment that is only marked as paid
+  keeps the choice of the buyer
 - a payment the shopper collected on its own — a bank transfer — asks for a proof: the
   payment method carries `requires_receipt`, and the package copies it to the payment when
   the order is placed (`sivarcart_payments.requires_receipt`), so an old order keeps the

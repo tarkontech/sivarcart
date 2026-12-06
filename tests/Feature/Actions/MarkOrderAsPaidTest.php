@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
 use Tarkontech\SivarCart\Actions\MarkOrderAsPaid;
+use Tarkontech\SivarCart\Data\SettledPayment;
 use Tarkontech\SivarCart\Enums\OrderStatus;
 use Tarkontech\SivarCart\Enums\PaymentRecordStatus;
 use Tarkontech\SivarCart\Events\OrderPaid;
@@ -63,6 +64,48 @@ it('marks a payment the store collected on its own as paid', function () {
 
     expect($payment->fresh()->status)->toBe(PaymentRecordStatus::PAID)
         ->and($order->fresh()->status)->toBe(OrderStatus::PENDING);
+});
+
+it('writes down how the money arrived when the store collected the payment', function () {
+    $method = PaymentMethod::factory()->bankTransfer()->create();
+    $scenario = CheckoutScenario::buyer(paymentMethodCode: $method->code);
+
+    $order = app(OrderService::class)->place($scenario->cart, $scenario->data);
+    $payment = $order->payments->first();
+
+    app(MarkOrderAsPaid::class)->execute(
+        $order,
+        $payment,
+        null,
+        new SettledPayment(
+            methodCode: 'cash_on_delivery',
+            reference: 'TRANSFERENCIA-1234',
+            note: 'La pago un familiar en la sucursal.',
+        ),
+    );
+
+    expect($payment->fresh()->paid_method_code)->toBe('cash_on_delivery')
+        ->and($payment->fresh()->paid_reference)->toBe('TRANSFERENCIA-1234')
+        ->and($payment->fresh()->paid_note)->toBe('La pago un familiar en la sucursal.')
+        ->and($payment->fresh()->settledMethodCode())->toBe('cash_on_delivery');
+});
+
+it('keeps the medium the buyer chose when the staff confirms nothing', function () {
+    $method = PaymentMethod::factory()->bankTransfer()->create();
+    $scenario = CheckoutScenario::buyer(paymentMethodCode: $method->code);
+
+    $order = app(OrderService::class)->place($scenario->cart, $scenario->data);
+    $payment = $order->payments->first();
+
+    app(MarkOrderAsPaid::class)->execute(
+        $order,
+        $payment,
+        null,
+        new SettledPayment(methodCode: 'bank_transfer'),
+    );
+
+    expect($payment->fresh()->paid_method_code)->toBeNull()
+        ->and($payment->fresh()->settledMethodCode())->toBe('bank_transfer');
 });
 
 it('marks an order without a payment as paid', function () {

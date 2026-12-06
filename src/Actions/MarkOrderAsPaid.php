@@ -6,6 +6,7 @@ namespace Tarkontech\SivarCart\Actions;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\DB;
+use Tarkontech\SivarCart\Data\SettledPayment;
 use Tarkontech\SivarCart\Enums\PaymentRecordStatus;
 use Tarkontech\SivarCart\Events\OrderPaid;
 use Tarkontech\SivarCart\Models\Order;
@@ -31,16 +32,24 @@ final class MarkOrderAsPaid
 
     /**
      * Mark an order as paid.
+     *
+     * The detail says how the money arrived: the medium, the reference of the
+     * payment and a note. It is optional, and a payment that is settled
+     * without it keeps the medium the buyer chose.
      */
-    public function execute(Order $order, ?Payment $payment = null, ?Authenticatable $user = null): Order
-    {
-        return DB::transaction(function () use ($order, $payment, $user): Order {
+    public function execute(
+        Order $order,
+        ?Payment $payment = null,
+        ?Authenticatable $user = null,
+        ?SettledPayment $settled = null,
+    ): Order {
+        return DB::transaction(function () use ($order, $payment, $user, $settled): Order {
             $target = $payment ?? $order->payments()
                 ->where('status', PaymentRecordStatus::PENDING)
                 ->first();
 
             if ($target !== null) {
-                $this->payments->markPaid($target);
+                $this->payments->markPaid($target, null, $settled);
             }
 
             $this->orders->convertReservationToSale($order);

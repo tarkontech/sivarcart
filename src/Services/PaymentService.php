@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tarkontech\SivarCart\Services;
 
 use Rmirandasv\Wompi\Webhooks\WompiWebhook;
+use Tarkontech\SivarCart\Data\SettledPayment;
 use Tarkontech\SivarCart\Enums\DocumentSequenceType;
 use Tarkontech\SivarCart\Enums\PaymentRecordStatus;
 use Tarkontech\SivarCart\Enums\PaymentTransactionStatus;
@@ -58,6 +59,7 @@ final class PaymentService
             'gateway' => 'wompi',
             'gateway_transaction_id' => $webhook->idTransaccion(),
             'gateway_payment_attempt_id' => $webhook->paymentAttemptId(),
+            'gateway_payment_link_id' => $this->linkId($webhook),
             'idempotency_key' => $webhook->idempotencyKey(),
             'amount' => is_numeric($amount) ? (float) $amount : (float) $payment->amount,
             'currency' => $payment->currency,
@@ -77,9 +79,17 @@ final class PaymentService
 
     /**
      * Mark a payment as settled.
+     *
+     * A payment the store collected on its own carries the detail of how the
+     * money arrived: the medium, the reference of the payment and a note. The
+     * detail is optional, and a payment that arrives without it keeps the
+     * medium the buyer chose.
      */
-    public function markPaid(Payment $payment, ?string $gatewayReference = null): Payment
-    {
+    public function markPaid(
+        Payment $payment,
+        ?string $gatewayReference = null,
+        ?SettledPayment $settled = null,
+    ): Payment {
         $payment->status = PaymentRecordStatus::PAID;
         $payment->paid_at = now();
 
@@ -87,9 +97,41 @@ final class PaymentService
             $payment->gateway_reference = $gatewayReference;
         }
 
+        if ($settled !== null) {
+            /*
+            | The medium is only written down when it is not the one the buyer
+            | chose: a payment that is only marked as paid keeps the choice of
+            | the buyer, and nothing is invented.
+            */
+            $payment->paid_method_code = $settled->methodCode !== null
+                && $settled->methodCode !== $payment->method_code
+                    ? $settled->methodCode
+                    : null;
+
+            $payment->paid_reference = $settled->reference;
+            $payment->paid_note = $settled->note;
+        }
+
         $payment->save();
 
         return $payment;
+    }
+
+    /**
+     * The identifier of the payment link the gateway charged.
+     *
+     * The link of a payment can be asked for again, so the transaction keeps
+     * the link that was charged even when the payment points to a new one.
+     */
+    private function linkId(WompiWebhook $webhook): ?string
+    {
+        $link = $webhook->paymentLinkId();
+
+        if ($link === null) {
+            return null;
+        }
+
+        return (string) $link;
     }
 
     /**

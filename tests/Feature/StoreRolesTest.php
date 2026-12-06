@@ -149,6 +149,7 @@ it('seeds the vocabulary of the permissions of the store', function () {
             'catalog.view',
             'orders.view',
             'orders.update',
+            'payments.view',
             'customers.view',
         ]);
 });

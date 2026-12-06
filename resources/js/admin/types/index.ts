@@ -96,6 +96,77 @@ export interface OrderHistoryEntry {
     text: string | null
 }
 
+/** One row of the notice of Wompi. */
+export interface WompiPayloadRow {
+    key: string
+    label: string
+    value: string
+}
+
+/** One transaction of a payment. */
+export interface PaymentTransactionDetail {
+    status: State
+    is_approved: boolean
+    is_production: boolean
+    payment_method: string | null
+    payment_method_label: string | null
+    authorization_code: string | null
+    gateway_transaction_id: string | null
+    gateway_payment_attempt_id: string | null
+    gateway_payment_link_id: string | null
+    merchant_reference: string | null
+    amount: number
+    currency: string
+    occurred_at: string | null
+    payload_rows: WompiPayloadRow[]
+}
+
+/** The payment of an order. */
+export interface PaymentDetail {
+    reference: string
+    status: State
+    method_code: string
+    method_label: string
+    medium_code: string | null
+    medium_label: string | null
+    paid_method_code: string | null
+    paid_method_label: string | null
+    paid_reference: string | null
+    paid_note: string | null
+    amount: number
+    currency: string
+    gateway: string | null
+    gateway_reference: string | null
+    paid_at: string | null
+    failed_at: string | null
+    failure_reason: string | null
+    refunded_amount: number
+    attempt_count: number
+    transactions: PaymentTransactionDetail[]
+}
+
+/** One payment of the list of the payments. */
+export interface PaymentListItem {
+    uuid: string
+    order_uuid: string
+    order_number: string
+    customer: string
+    method_label: string
+    medium_label: string | null
+    reference: string
+    amount: number
+    currency: string
+    status: State
+    date: string | null
+    transaction_id: string | null
+}
+
+/** One method of payment of the store, as the panel offers them. */
+export interface PaymentMethodOption {
+    code: string
+    label: string
+}
+
 /** One order of the detail of an order. */
 export interface OrderDetail {
     uuid: string
@@ -108,6 +179,7 @@ export interface OrderDetail {
     totals: OrderTotals
     buyer: OrderBuyer
     receipt: PaymentReceiptItem | null
+    payment_detail: PaymentDetail | null
     timeline: OrderHistoryEntry[]
 }
 
@@ -380,6 +452,51 @@ export interface PanelText {
         receipt_reject_confirm: string
         payment_approved: string
         receipt_rejected: string
+        payment_title: string
+        payment_method: string
+        payment_method_hint: string
+        payment_medium: string
+        payment_reference: string
+        payment_paid_reference: string
+        payment_paid_note: string
+        payment_amount: string
+        payment_paid_at: string
+        payment_attempts: string
+        payment_refunded: string
+        payment_failure: string
+        payment_transactions: string
+        payment_no_transactions: string
+        payment_transaction_approved: string
+        payment_transaction_rejected: string
+        payment_production: string
+        payment_test: string
+        payment_authorization_code: string
+        payment_transaction_id: string
+        payment_attempt_id: string
+        payment_link_id: string
+        payment_merchant_reference: string
+        payment_occurred_at: string
+        payment_wompi_detail: string
+        payment_wompi_detail_hint: string
+        payment_wompi_detail_open: string
+        payment_wompi_detail_close: string
+    }
+    payments: {
+        title: string
+        description: string
+        search: string
+        all_statuses: string
+        all_methods: string
+        empty: string
+        order: string
+        customer: string
+        method: string
+        medium: string
+        reference: string
+        amount: string
+        status: string
+        date: string
+        transaction: string
     }
     products: {
         title: string

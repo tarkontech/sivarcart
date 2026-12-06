@@ -49,6 +49,15 @@ final class AdminPermissions
     public const string ORDERS_UPDATE = 'orders.update';
 
     /**
+     * See the payments of the store.
+     *
+     * The payments carry the money and the transactions the gateway made, so
+     * the staff that sees them can reconcile what was charged with what the
+     * store received.
+     */
+    public const string PAYMENTS_VIEW = 'payments.view';
+
+    /**
      * See the buyers of the store.
      */
     public const string CUSTOMERS_VIEW = 'customers.view';
@@ -94,6 +103,7 @@ final class AdminPermissions
             self::CATALOG_UPDATE,
             self::ORDERS_VIEW,
             self::ORDERS_UPDATE,
+            self::PAYMENTS_VIEW,
             self::CUSTOMERS_VIEW,
             self::ROLES_VIEW,
             self::ROLES_UPDATE,

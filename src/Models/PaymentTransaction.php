@@ -36,6 +36,7 @@ class PaymentTransaction extends Model
         'gateway',
         'gateway_transaction_id',
         'gateway_payment_attempt_id',
+        'gateway_payment_link_id',
         'idempotency_key',
         'amount',
         'currency',

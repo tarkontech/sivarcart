@@ -2,6 +2,21 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### Los pagos se pueden auditar
+
+- **el detalle del pedido dice cómo se pagó**: una tarjeta "Pago" con la referencia del pago, el
+  monto, el método que eligió el comprador, el medio con el que llegó el dinero y la fecha
+- **las transacciones se ven una por una**: cada intento que reportó la pasarela con su fecha, su
+  medio, su estado, su id de transacción, su código de autorización, su id de enlace y si fue un
+  cobro real o una prueba
+- **el aviso de Wompi se lee**: cada transacción abre el aviso que envió la pasarela con los
+  nombres de los campos en español y la ruta del campo al lado, sin perder ni un campo
+- **hay una página de pagos**: la lista de los pagos de la tienda con búsqueda por los números que
+  escribió la pasarela y filtros por estado y método, para conciliar con el tablero de Wompi
+- **el medio se puede confirmar**: al marcar como pagado un cobro que recogió la tienda, el
+  personal puede dejar el medio que eligió el comprador o cambiarlo, y anotar la referencia del
+  cobro y una nota
+
 ### La tienda del comprador se ve como una tienda
 
 - **la portada es una portada**: el nombre de la tienda, lo que ofrece y el camino al catálogo, con las

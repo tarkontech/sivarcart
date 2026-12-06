@@ -44,6 +44,16 @@ it('creates every table of the data model', function () {
     expect($tables)->toHaveCount(29);
 });
 
+it('keeps the detail of the payment the store collected on its own', function () {
+    expect(Schema::hasColumn('sivarcart_payments', 'paid_method_code'))->toBeTrue();
+    expect(Schema::hasColumn('sivarcart_payments', 'paid_reference'))->toBeTrue();
+    expect(Schema::hasColumn('sivarcart_payments', 'paid_note'))->toBeTrue();
+});
+
+it('keeps the link the gateway charged in the transaction', function () {
+    expect(Schema::hasColumn('sivarcart_payment_transactions', 'gateway_payment_link_id'))->toBeTrue();
+});
+
 it('keeps the rule of the receipt in the payment and in the method', function () {
     expect(Schema::hasColumn('sivarcart_payment_methods', 'requires_receipt'))->toBeTrue();
     expect(Schema::hasColumn('sivarcart_payments', 'requires_receipt'))->toBeTrue();

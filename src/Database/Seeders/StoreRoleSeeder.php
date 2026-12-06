@@ -47,6 +47,7 @@ class StoreRoleSeeder extends Seeder
                     'catalog.view',
                     'orders.view',
                     'orders.update',
+                    'payments.view',
                     'customers.view',
                 ],
             ],

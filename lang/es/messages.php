@@ -40,6 +40,11 @@ return [
         'logged_out' => 'La sesión se cerró.',
     ],
 
+    'boolean' => [
+        'yes' => 'Sí',
+        'no' => 'No',
+    ],
+
     'catalog_sort' => [
         'recent' => 'Más recientes',
         'price_asc' => 'Precio de menor a mayor',
@@ -260,6 +265,44 @@ return [
         'unknown_payment' => 'No encontramos el pedido de este pago. Revisa tus pedidos.',
         'invalid_redirect' => 'No pudimos verificar el regreso del pago. Revisa el estado de tu pedido.',
         'no_payment_form' => 'La tienda no habilitó ninguna forma de pago en el enlace de Wompi.',
+    ],
+
+    'wompi_payment_method' => [
+        'PagoNormal' => 'Pago normal',
+        'Puntos' => 'Puntos',
+        'Cuotas' => 'Cuotas',
+        'Bitcoin' => 'Bitcoin',
+        'TarjetaCreditoDebito' => 'Tarjeta de crédito o débito',
+        'QuickPay' => 'QuickPay',
+        'Nequi' => 'Nequi',
+    ],
+
+    'wompi_payload' => [
+        'IdTransaccion' => 'ID. Transacción',
+        'IdIntentoPago' => 'Intento de pago',
+        'EnlacePago' => 'Enlace de pago',
+        'IdentificadorEnlaceComercio' => 'Referencia del comercio',
+        'IdEnlace' => 'Id del enlace',
+        'NombreProducto' => 'Nombre del producto',
+        'Monto' => 'Monto',
+        'EsAprobada' => 'Aprobada',
+        'EsProductiva' => 'Cobro real',
+        'ResultadoTransaccion' => 'Resultado',
+        'FormaPagoUtilizada' => 'Medio de pago',
+        'FechaTransaccion' => 'Fecha de la transacción',
+        'CodigoAutorizacion' => 'Código de autorización',
+        'ModuloUtilizado' => 'Módulo',
+        'IdCuenta' => 'Cuenta',
+        'Cantidad' => 'Cantidad',
+        'DatosAdicionales' => 'Datos adicionales',
+        'cliente' => 'Pagador',
+        'aplicativo' => 'Aplicación',
+        'email' => 'Correo',
+        'nombre' => 'Nombre',
+        'apellido' => 'Apellido',
+        'documento' => 'Documento',
+        'telefono' => 'Teléfono',
+        'direccion' => 'Dirección',
     ],
 
 ];

@@ -376,6 +376,7 @@ persiste lo que llega:
 |---|---|
 | `gateway_transaction_id` | `IdTransaccion` |
 | `gateway_payment_attempt_id` | `IdIntentoPago` |
+| `gateway_payment_link_id` | `IdEnlace` |
 | `idempotency_key` | `idTransaccion:idIntentoPago` |
 | `merchant_reference` | `IdentificadorEnlaceComercio` |
 | `is_approved` | `EsAprobada` |
@@ -396,6 +397,36 @@ Una orden **nunca** se marca como pagada si la transacción fue de prueba. La re
 $transaction->isSuccessful();   // true solo si fue aprobada y fue un cobro real
 ```
 
+### La auditoría de los pagos
+
+El panel no dice solo si un pedido está pagado: dice **cómo se pagó**. El detalle de un pedido
+trae una tarjeta "Pago" con la referencia del pago, el monto, el método que eligió el comprador,
+el medio con el que llegó el dinero, la fecha, lo reembolsado y los intentos; y una tarjeta
+"Transacciones" con cada intento que reportó la pasarela: su fecha, su medio, su estado, su id de
+transacción, su código de autorización, su id de enlace, su referencia del comercio y si fue un
+cobro real o una prueba.
+
+Cada transacción trae un botón **"Ver detalle de Wompi"** que abre el aviso tal como lo envió la
+pasarela, leído: los nombres de los campos en español, el camino del campo al lado
+(`cliente.email`) y el valor como lo lee una persona —los booleanos como "Sí" o "No", los
+grupos como una cabecera—. Un campo que el paquete no conoce aparece con el nombre que Wompi le
+dio, y ninguno se pierde: el aviso se guarda entero en `raw_payload` y el panel solo lo lee.
+
+La **página "Pagos"** del panel lista los pagos de la tienda para conciliarlos con la pasarela.
+La búsqueda camina las columnas que escribió el gateway —el id de la transacción, el del intento,
+el del enlace, el código de autorización, la referencia del comercio, la referencia del pago y el
+número del pedido— y los filtros son el estado del pago y el método de la tienda. La búsqueda no
+entra al `raw_payload`: es un JSON y buscar dentro de él depende del motor de la base de datos.
+
+El **medio** del pago se decide en este orden:
+
+1. el medio que el personal confirmó al marcar el pago como pagado;
+2. el medio que reportó la pasarela (`FormaPagoUtilizada`);
+3. el método que eligió el comprador.
+
+El medio que la pasarela no conoce (una forma de pago que Wompi agrega después) se muestra con el
+código crudo: la auditoría tiene que decir lo que reportó el gateway.
+
 ### El comprobante de un pago recogido por su cuenta
 
 Un metodo de pago fuera de linea —una transferencia bancaria— no cobra nada por el paquete:
@@ -413,7 +444,9 @@ El flujo es este:
    las rutas de la tienda y del panel, nunca una direccion publica: un comprobante bancario
    lleva datos financieros del comprador.
 4. El personal de la tienda ve el comprobante en el detalle del pedido y lo aprueba —la orden
-   queda pagada— o lo rechaza, y el comprobante se borra.
+   queda pagada— o lo rechaza, y el comprobante se borra. Al aprobarlo puede confirmar **cómo
+   llegó el dinero**: el medio (por defecto, el que eligió el comprador), la referencia del cobro
+   y una nota. Queda en `sivarcart_payments.paid_method_code`, `paid_reference` y `paid_note`.
 
 El comprobante se puede reenviar mientras el pago no este liquidado: el nuevo reemplaza al
 anterior y el archivo viejo se borra.
@@ -425,6 +458,11 @@ anterior y el archivo viejo se borra.
 | `POST /api/sivarcart/orders/{pedido}/receipt` | Lo mismo, para la API de tienda. |
 | `POST sivarcart/admin/orders/{pedido}/payment` | El personal aprueba el comprobante: la orden queda pagada. |
 | `POST sivarcart/admin/orders/{pedido}/receipt/reject` | El personal lo rechaza: el comprobante se borra y el pago queda fallido. |
+
+El `POST` de la aprobación acepta `paid_method_code` (un método de la tienda), `paid_reference` y
+`paid_note`. El medio es opcional: si el personal no lo cambia, el pago conserva el método que
+eligió el comprador y el medio efectivo sigue siendo ese. Un medio que la tienda no tiene se
+rechaza.
 
 Y el codigo, para quien arma su propia interfaz:
 
@@ -1377,7 +1415,7 @@ errores no son los del frontend: el panel y la tienda los dicen en español.
 
 ## El panel de administración
 
-El paquete trae el **panel del personal de la tienda**: el tablero, los pedidos, el catálogo (los
+El paquete trae el **panel del personal de la tienda**: el tablero, los pedidos, los pagos, el catálogo (los
 productos, las categorías, las marcas, los métodos de envío y los de pago), los clientes, los
 ajustes de la tienda, la portada de la tienda, los roles y el personal. Vive bajo el prefijo de
 la sección `admin` de la configuración (`sivarcart/admin` por defecto) y se puede apagar con
@@ -1450,11 +1488,11 @@ panel esconde los botones al personal que no los tiene, pero la ruta los negarí
 | `roles.update` | Los permisos que da cada rol de la tienda |
 | `staff.update` | Dar de alta al personal y asignarle o quitarle sus roles |
 
-Leer es otra cosa: `catalog.view`, `orders.view`, `customers.view`, `settings.view`, `roles.view`
-y `staff.view` dejan ver. El vocabulario completo está en
+Leer es otra cosa: `catalog.view`, `orders.view`, `payments.view`, `customers.view`, `settings.view`,
+`roles.view` y `staff.view` dejan ver. El vocabulario completo está en
 `Tarkontech\SivarCart\Admin\AdminPermissions`, y el seeder de los roles del paquete deja
-`catalog.*`, `orders.*` y `customers.*` al administrador y `catalog.view`, `orders.view`,
-`orders.update` y `customers.view` al empleado.
+`catalog.*`, `orders.*`, `payments.*` y `customers.*` al administrador y `catalog.view`,
+`orders.view`, `orders.update`, `payments.view` y `customers.view` al empleado.
 
 > **Dar de baja al personal no borra al usuario de tu aplicación.** El panel le quita los roles
 > de la tienda, así que deja de ver el panel, y tu aplicación conserva el usuario. Borrar

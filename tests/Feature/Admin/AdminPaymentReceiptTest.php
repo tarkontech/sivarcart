@@ -84,6 +84,56 @@ it('marks the order as paid when the staff approves the receipt', function () {
         ->and($order->payments()->first()->fresh()->status)->toBe(PaymentRecordStatus::PAID);
 });
 
+it('writes down how the money arrived when the staff approves the receipt', function () {
+    staffOfTheReceipts();
+
+    PaymentMethod::factory()->cashOnDelivery()->create();
+
+    $order = orderWithTheReceipt();
+
+    $this->post('/sivarcart/admin/orders/'.$order->uuid.'/payment', [
+        'paid_method_code' => 'cash_on_delivery',
+        'paid_reference' => 'TRANSFERENCIA-1234',
+        'paid_note' => 'Pago en la sucursal.',
+    ])->assertRedirect();
+
+    $payment = $order->payments()->first()->fresh();
+
+    expect($payment->paid_method_code)->toBe('cash_on_delivery')
+        ->and($payment->paid_reference)->toBe('TRANSFERENCIA-1234')
+        ->and($payment->paid_note)->toBe('Pago en la sucursal.')
+        ->and($payment->status)->toBe(PaymentRecordStatus::PAID);
+});
+
+it('keeps the medium the buyer chose when the staff changes nothing', function () {
+    staffOfTheReceipts();
+
+    $order = orderWithTheReceipt();
+
+    $this->post('/sivarcart/admin/orders/'.$order->uuid.'/payment', [
+        'paid_method_code' => 'bank_transfer',
+    ])->assertRedirect();
+
+    $payment = $order->payments()->first()->fresh();
+
+    expect($payment->paid_method_code)->toBeNull()
+        ->and($payment->settledMethodCode())->toBe('bank_transfer')
+        ->and($payment->status)->toBe(PaymentRecordStatus::PAID);
+});
+
+it('does not approve a receipt with a method the store does not have', function () {
+    staffOfTheReceipts();
+
+    $order = orderWithTheReceipt();
+
+    $this->post('/sivarcart/admin/orders/'.$order->uuid.'/payment', [
+        'paid_method_code' => 'metodo-que-no-existe',
+    ])->assertSessionHasErrors('paid_method_code');
+
+    expect($order->fresh()->payment_status)->toBe(PaymentStatus::UNPAID)
+        ->and($order->payments()->first()->fresh()->status)->toBe(PaymentRecordStatus::PENDING);
+});
+
 it('throws the receipt away when the staff rejects it', function () {
     staffOfTheReceipts();
 

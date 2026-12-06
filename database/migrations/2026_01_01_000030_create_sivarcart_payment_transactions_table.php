@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('gateway', 64)->default('wompi');
             $table->string('gateway_transaction_id', 128)->nullable();
             $table->string('gateway_payment_attempt_id', 128)->nullable();
+            $table->string('gateway_payment_link_id', 64)->nullable();
             $table->string('idempotency_key', 191)->unique();
             $table->decimal('amount', 12, 2)->default(0);
             $table->char('currency', 3)->default('USD');
@@ -32,6 +33,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index('gateway_transaction_id');
+            $table->index('gateway_payment_link_id');
         });
     }
 

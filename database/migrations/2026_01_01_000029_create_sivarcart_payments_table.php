@@ -29,6 +29,9 @@ return new class extends Migration
             $table->decimal('refunded_amount', 12, 2)->default(0);
             $table->unsignedInteger('attempt_count')->default(0);
             $table->json('meta')->nullable();
+            $table->string('paid_method_code', 64)->nullable();
+            $table->string('paid_reference', 128)->nullable();
+            $table->string('paid_note', 255)->nullable();
             $table->timestamps();
 
             $table->index('status');

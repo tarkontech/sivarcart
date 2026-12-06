@@ -66,6 +66,38 @@ final class PaymentMethodService
     }
 
     /**
+     * The name of every method of the store, by its code.
+     *
+     * The names travel together so the panel can name a method without
+     * asking the database once per row.
+     *
+     * @return array<string, string>
+     */
+    public function labels(): array
+    {
+        return PaymentMethod::query()->pluck('name', 'code')->all();
+    }
+
+    /**
+     * Every method of the store, as the panel offers them.
+     *
+     * @return list<array{code: string, label: string}>
+     */
+    public function options(): array
+    {
+        $options = [];
+
+        foreach ($this->all() as $method) {
+            $options[] = [
+                'code' => (string) $method->code,
+                'label' => (string) $method->name,
+            ];
+        }
+
+        return $options;
+    }
+
+    /**
      * Create a payment method of the store.
      *
      * @param  array<string, mixed>  $attributes

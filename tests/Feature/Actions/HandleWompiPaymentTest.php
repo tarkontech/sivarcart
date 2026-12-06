@@ -54,11 +54,27 @@ it('records the transaction Wompi reported', function () use ($orderWaitingForWo
     expect($transaction->payment_id)->toBe($payment->getKey())
         ->and($transaction->gateway_transaction_id)->toBe('txn-1')
         ->and($transaction->gateway_payment_attempt_id)->toBe('attempt-1')
+        ->and($transaction->gateway_payment_link_id)->toBe('enlace-1')
         ->and($transaction->idempotency_key)->toBe('txn-1:attempt-1')
         ->and($transaction->merchant_reference)->toBe($payment->reference)
         ->and($transaction->is_approved)->toBeTrue()
         ->and($transaction->is_production)->toBeTrue()
         ->and($transaction->status->value)->toBe('approved');
+});
+
+it('keeps the notice of Wompi whole', function () use ($orderWaitingForWompi) {
+    $order = $orderWaitingForWompi();
+
+    app(HandleWompiPayment::class)->execute(WompiPayload::approved($order->payments->first()->reference));
+
+    $payload = PaymentTransaction::query()->firstOrFail()->raw_payload;
+
+    expect($payload)->toHaveKey('IdTransaccion', 'txn-1')
+        ->and($payload)->toHaveKey('CodigoAutorizacion', '123456')
+        ->and($payload)->toHaveKey('ModuloUtilizado', 'EnlacePago')
+        ->and($payload)->toHaveKey('IdCuenta', 'cuenta-1')
+        ->and($payload)->toHaveKey('Cantidad', 2)
+        ->and($payload['cliente']['email'])->toBe('pagador@ejemplo.com');
 });
 
 it('turns the reserved units into a sale when the payment is applied', function () {

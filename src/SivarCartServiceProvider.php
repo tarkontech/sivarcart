@@ -24,6 +24,7 @@ use Tarkontech\SivarCart\Admin\Pages\DashboardProps;
 use Tarkontech\SivarCart\Admin\Pages\HomepageIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\OrdersIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\PaymentMethodsIndexProps;
+use Tarkontech\SivarCart\Admin\Pages\PaymentsIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\ProductsIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\RolesIndexProps;
 use Tarkontech\SivarCart\Admin\Pages\SettingsIndexProps;
@@ -491,6 +492,22 @@ class SivarCartServiceProvider extends ServiceProvider
             props: new OrdersIndexProps,
             permission: 'orders.view',
             order: 20,
+        );
+
+        /*
+        | The payments of the store: the money that came in and the attempts
+        | the gateway made. The page lives next to the orders because that is
+        | where the staff reconciles what was charged with what it received.
+        */
+        $panel->page(
+            key: 'payments',
+            label: 'sivarcart::admin.payments.title',
+            icon: 'receipt',
+            group: 'sivarcart::admin.groups.store',
+            component: 'Admin/Payments/Index',
+            props: new PaymentsIndexProps,
+            permission: 'payments.view',
+            order: 21,
         );
 
         $panel->page(

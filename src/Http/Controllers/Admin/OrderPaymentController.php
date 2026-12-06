@@ -11,7 +11,9 @@ use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tarkontech\SivarCart\Actions\MarkOrderAsPaid;
 use Tarkontech\SivarCart\Actions\RejectPaymentReceipt;
+use Tarkontech\SivarCart\Data\SettledPayment;
 use Tarkontech\SivarCart\Exceptions\SivarCartException;
+use Tarkontech\SivarCart\Http\Requests\ApprovePaymentRequest;
 use Tarkontech\SivarCart\Models\Order;
 use Tarkontech\SivarCart\Models\PaymentReceipt;
 use Tarkontech\SivarCart\Services\Admin\OrderService as AdminOrderService;
@@ -33,15 +35,25 @@ final class OrderPaymentController
 {
     /**
      * Approve the receipt of the payment and mark the order as paid.
+     *
+     * The staff says how the money arrived: the medium, the reference of the
+     * payment and a note. The detail is optional, and a payment that is only
+     * marked as paid keeps the medium the buyer chose.
      */
-    public function approve(Request $request, string $order): RedirectResponse
+    public function approve(ApprovePaymentRequest $request, string $order): RedirectResponse
     {
         $model = $this->order($order);
 
         $this->assertCanUpdate();
 
+        $settled = new SettledPayment(
+            methodCode: $request->paidMethodCode(),
+            reference: $request->paidReference(),
+            note: $request->paidNote(),
+        );
+
         try {
-            app(MarkOrderAsPaid::class)->execute($model, null, Auth::user());
+            app(MarkOrderAsPaid::class)->execute($model, null, Auth::user(), $settled);
         } catch (Throwable $exception) {
             return back()
                 ->withErrors(['payment' => $exception->getMessage()])

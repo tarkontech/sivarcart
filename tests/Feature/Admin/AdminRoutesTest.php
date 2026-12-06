@@ -143,8 +143,9 @@ it('shows the navigation of the panel in Spanish', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Dashboard')
-            ->has('nav', 12)
-            ->where('nav.1.label', 'Pedidos'),
+            ->has('nav', 13)
+            ->where('nav.1.label', 'Pedidos')
+            ->where('nav.2.label', 'Pagos'),
         );
 });
 
@@ -162,8 +163,9 @@ it('shows the groups of the navigation in Spanish', function () {
             ->where('nav.0.group', null)
             ->where('nav.1.group', 'Tienda')
             ->where('nav.2.group', 'Tienda')
-            ->where('nav.3.group', 'Catálogo')
-            ->where('nav.8.group', 'Configuración'),
+            ->where('nav.3.group', 'Tienda')
+            ->where('nav.4.group', 'Catálogo')
+            ->where('nav.9.group', 'Configuración'),
         );
 });
 
@@ -184,9 +186,9 @@ it('keeps the group of a page the application registers', function () {
     $this->get('/sivarcart/admin/dashboard')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('nav', 13)
-            ->where('nav.12.label', 'Vista rápida')
-            ->where('nav.12.group', 'Mi tienda'),
+            ->has('nav', 14)
+            ->where('nav.13.label', 'Vista rápida')
+            ->where('nav.13.group', 'Mi tienda'),
         );
 });
 

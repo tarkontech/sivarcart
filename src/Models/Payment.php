@@ -46,6 +46,9 @@ class Payment extends Model
         'refunded_amount',
         'attempt_count',
         'meta',
+        'paid_method_code',
+        'paid_reference',
+        'paid_note',
     ];
 
     /**
@@ -105,6 +108,17 @@ class Payment extends Model
     public function receipt(): HasOne
     {
         return $this->hasOne(PaymentReceipt::class);
+    }
+
+    /**
+     * The medium the money arrived with.
+     *
+     * It is the medium the staff confirmed when the payment was settled, and
+     * the one the buyer chose when they did not confirm anything.
+     */
+    public function settledMethodCode(): string
+    {
+        return $this->paid_method_code ?? $this->method_code;
     }
 
     /**

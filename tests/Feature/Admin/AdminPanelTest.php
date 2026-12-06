@@ -24,6 +24,7 @@ it('gives every page of the package the name of its component', function () {
 
     expect($panel->find('dashboard')?->component)->toBe('Admin/Dashboard')
         ->and($panel->find('orders')?->component)->toBe('Admin/Orders/Index')
+        ->and($panel->find('payments')?->component)->toBe('Admin/Payments/Index')
         ->and($panel->find('products')?->component)->toBe('Admin/Products/Index')
         ->and($panel->find('customers')?->component)->toBe('Admin/Customers/Index')
         ->and($panel->find('settings')?->component)->toBe('Admin/Settings/Index')
@@ -34,6 +35,7 @@ it('gives every page of the package a permission', function () {
     $panel = app(AdminPanel::class);
 
     expect($panel->find('orders')?->permission)->toBe('orders.view')
+        ->and($panel->find('payments')?->permission)->toBe('payments.view')
         ->and($panel->find('products')?->permission)->toBe('catalog.view')
         ->and($panel->find('customers')?->permission)->toBe('customers.view')
         ->and($panel->find('settings')?->permission)->toBe('settings.view')
@@ -48,6 +50,7 @@ it('keeps the pages of a group together and in the order of the package', functi
     expect($keys)->toBe([
         'dashboard',
         'orders',
+        'payments',
         'customers',
         'products',
         'categories',

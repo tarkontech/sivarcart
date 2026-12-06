@@ -40,6 +40,11 @@ return [
         'logged_out' => 'The session was closed.',
     ],
 
+    'boolean' => [
+        'yes' => 'Yes',
+        'no' => 'No',
+    ],
+
     'catalog_sort' => [
         'recent' => 'Most recent',
         'price_asc' => 'Price from low to high',
@@ -260,6 +265,44 @@ return [
         'unknown_payment' => 'We did not find the order of this payment. Check your orders.',
         'invalid_redirect' => 'We could not verify the return of the payment. Check the state of your order.',
         'no_payment_form' => 'The store did not enable any payment form in the Wompi link.',
+    ],
+
+    'wompi_payment_method' => [
+        'PagoNormal' => 'Regular payment',
+        'Puntos' => 'Points',
+        'Cuotas' => 'Installments',
+        'Bitcoin' => 'Bitcoin',
+        'TarjetaCreditoDebito' => 'Credit or debit card',
+        'QuickPay' => 'QuickPay',
+        'Nequi' => 'Nequi',
+    ],
+
+    'wompi_payload' => [
+        'IdTransaccion' => 'ID. Transaction',
+        'IdIntentoPago' => 'Payment attempt',
+        'EnlacePago' => 'Payment link',
+        'IdentificadorEnlaceComercio' => 'Merchant reference',
+        'IdEnlace' => 'Link id',
+        'NombreProducto' => 'Product name',
+        'Monto' => 'Amount',
+        'EsAprobada' => 'Approved',
+        'EsProductiva' => 'Real charge',
+        'ResultadoTransaccion' => 'Result',
+        'FormaPagoUtilizada' => 'Payment method',
+        'FechaTransaccion' => 'Transaction date',
+        'CodigoAutorizacion' => 'Authorization code',
+        'ModuloUtilizado' => 'Module',
+        'IdCuenta' => 'Account',
+        'Cantidad' => 'Quantity',
+        'DatosAdicionales' => 'Additional data',
+        'cliente' => 'Payer',
+        'aplicativo' => 'Application',
+        'email' => 'Email',
+        'nombre' => 'Name',
+        'apellido' => 'Last name',
+        'documento' => 'Document',
+        'telefono' => 'Phone',
+        'direccion' => 'Address',
     ],
 
 ];

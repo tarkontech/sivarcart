@@ -42,6 +42,17 @@ final class WompiPayload
             'FormaPagoUtilizada' => 'PagoNormal',
             'FechaTransaccion' => '2026-01-15 10:00:00',
             'CodigoAutorizacion' => '123456',
+            'ModuloUtilizado' => 'EnlacePago',
+            'IdCuenta' => 'cuenta-1',
+            'Cantidad' => 2,
+            'DatosAdicionales' => ['order_number' => 'SIV-2026-00001'],
+            'cliente' => [
+                'email' => 'pagador@ejemplo.com',
+                'nombre' => 'Ana',
+                'apellido' => 'Rivas',
+                'documento' => '12345678-9',
+                'telefono' => '70000000',
+            ],
         ]);
     }
 

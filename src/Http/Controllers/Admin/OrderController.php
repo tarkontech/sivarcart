@@ -11,6 +11,7 @@ use Tarkontech\SivarCart\Admin\AdminPresenter;
 use Tarkontech\SivarCart\Enums\OrderStatus;
 use Tarkontech\SivarCart\Models\Order;
 use Tarkontech\SivarCart\Services\Admin\OrderService;
+use Tarkontech\SivarCart\Services\Admin\PaymentMethodService;
 use Tarkontech\SivarCart\Support\Auth;
 
 /**
@@ -34,9 +35,18 @@ final class OrderController
 
         $canUpdate = Auth::hasStorePermission(Auth::user(), 'orders.update');
 
+        $methods = app(PaymentMethodService::class);
+
         return Inertia::render('Admin/Orders/Show', [
-            'order' => AdminPresenter::orderDetail($model),
+            'order' => AdminPresenter::orderDetail($model, $methods->labels()),
             'canUpdate' => $canUpdate,
+
+            /*
+            | The staff confirms how the money arrived when the store collected
+            | the payment on its own, so the panel offers the methods of the
+            | store to choose from.
+            */
+            'paymentMethods' => $methods->options(),
 
             /*
             | The moves are the ones of the service of the orders. The staff

@@ -7,18 +7,22 @@ namespace Tarkontech\SivarCart\Admin;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Tarkontech\SivarCart\Models\Brand;
 use Tarkontech\SivarCart\Models\Category;
 use Tarkontech\SivarCart\Models\Customer;
 use Tarkontech\SivarCart\Models\Order;
+use Tarkontech\SivarCart\Models\Payment;
 use Tarkontech\SivarCart\Models\PaymentMethod;
 use Tarkontech\SivarCart\Models\PaymentReceipt;
+use Tarkontech\SivarCart\Models\PaymentTransaction;
 use Tarkontech\SivarCart\Models\Product;
 use Tarkontech\SivarCart\Models\ProductImage;
 use Tarkontech\SivarCart\Models\ProductVariant;
 use Tarkontech\SivarCart\Models\ShippingMethod;
 use Tarkontech\SivarCart\Models\StoreRole;
+use Tarkontech\SivarCart\Payments\WompiPayloadDetails;
 use Tarkontech\SivarCart\Services\HomepageService;
 use Tarkontech\SivarCart\Support\Media;
 use Throwable;
@@ -71,9 +75,10 @@ final class AdminPresenter
     /**
      * One order of the detail of the panel.
      *
-     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, timeline: list<array{date: string|null, text: string|null}>}
+     * @param  array<string, string>  $methodLabels
+     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, payment_detail: array<string, mixed>|null, timeline: list<array{date: string|null, text: string|null}>}
      */
-    public static function orderDetail(Order $order): array
+    public static function orderDetail(Order $order, array $methodLabels = []): array
     {
         $items = [];
 
@@ -120,6 +125,7 @@ final class AdminPresenter
                 'phone' => (string) $order->customer_phone,
             ],
             'receipt' => self::receipt($order),
+            'payment_detail' => self::paymentDetailOf($order, $methodLabels),
             'timeline' => $timeline,
         ];
     }
@@ -156,6 +162,261 @@ final class AdminPresenter
             'uploaded_at' => self::date($receipt->uploaded_at),
             'is_image' => $receipt->isImage(),
         ];
+    }
+
+    /**
+     * The payment of an order, as the panel shows it.
+     *
+     * The payment carries the money and the transactions are the attempts the
+     * gateway made. The medium is the way the money arrived: the one the
+     * staff confirmed, the one the gateway reported, or the one the buyer
+     * chose.
+     *
+     * @param  array<string, string>  $methodLabels
+     * @return array{reference: string, status: array{value: string, label: string, tone: string}, method_code: string, method_label: string, medium_code: string|null, medium_label: string|null, paid_method_code: string|null, paid_method_label: string|null, paid_reference: string|null, paid_note: string|null, amount: float, currency: string, gateway: string|null, gateway_reference: string|null, paid_at: string|null, failed_at: string|null, failure_reason: string|null, refunded_amount: float, attempt_count: int, transactions: list<array{status: array{value: string, label: string, tone: string}, is_approved: bool, is_production: bool, payment_method: string|null, payment_method_label: string|null, authorization_code: string|null, gateway_transaction_id: string|null, gateway_payment_attempt_id: string|null, gateway_payment_link_id: string|null, merchant_reference: string|null, amount: float, currency: string, occurred_at: string|null, payload_rows: list<array{key: string, label: string, value: string}>}>}
+     */
+    public static function paymentDetail(Payment $payment, array $methodLabels = []): array
+    {
+        $medium = self::medium($payment, $methodLabels);
+
+        $transactions = [];
+
+        foreach (self::transactions($payment) as $transaction) {
+            $transactions[] = self::paymentTransaction($transaction);
+        }
+
+        return [
+            'reference' => (string) $payment->reference,
+            'status' => self::state($payment->status->value, $payment->status->label()),
+            'method_code' => (string) $payment->method_code,
+            'method_label' => self::methodLabel((string) $payment->method_code, $methodLabels),
+            'medium_code' => $medium['code'],
+            'medium_label' => $medium['label'],
+            'paid_method_code' => self::text($payment->paid_method_code),
+            'paid_method_label' => self::text($payment->paid_method_code) === null
+                ? null
+                : self::methodLabel((string) $payment->paid_method_code, $methodLabels),
+            'paid_reference' => self::text($payment->paid_reference),
+            'paid_note' => self::text($payment->paid_note),
+            'amount' => (float) $payment->amount,
+            'currency' => (string) $payment->currency,
+            'gateway' => self::text($payment->gateway),
+            'gateway_reference' => self::text($payment->gateway_reference),
+            'paid_at' => self::date($payment->paid_at),
+            'failed_at' => self::date($payment->failed_at),
+            'failure_reason' => self::text($payment->failure_reason),
+            'refunded_amount' => (float) $payment->refunded_amount,
+            'attempt_count' => (int) $payment->attempt_count,
+            'transactions' => $transactions,
+        ];
+    }
+
+    /**
+     * One transaction of a payment, as the panel shows it.
+     *
+     * The rows of the notice are the ones Wompi sent, with a name a person
+     * reads. The notice is never modified: it is shown as it came.
+     *
+     * @return array{status: array{value: string, label: string, tone: string}, is_approved: bool, is_production: bool, payment_method: string|null, payment_method_label: string|null, authorization_code: string|null, gateway_transaction_id: string|null, gateway_payment_attempt_id: string|null, gateway_payment_link_id: string|null, merchant_reference: string|null, amount: float, currency: string, occurred_at: string|null, payload_rows: list<array{key: string, label: string, value: string}>}
+     */
+    public static function paymentTransaction(PaymentTransaction $transaction): array
+    {
+        $medium = self::mediumOfTransaction($transaction);
+
+        return [
+            'status' => self::state($transaction->status->value, $transaction->status->label()),
+            'is_approved' => (bool) $transaction->is_approved,
+            'is_production' => (bool) $transaction->is_production,
+            'payment_method' => $medium,
+            'payment_method_label' => $medium === null ? null : self::wompiMediumLabel($medium),
+            'authorization_code' => self::text($transaction->authorization_code),
+            'gateway_transaction_id' => self::text($transaction->gateway_transaction_id),
+            'gateway_payment_attempt_id' => self::text($transaction->gateway_payment_attempt_id),
+            'gateway_payment_link_id' => self::text($transaction->gateway_payment_link_id),
+            'merchant_reference' => self::text($transaction->merchant_reference),
+            'amount' => (float) $transaction->amount,
+            'currency' => (string) $transaction->currency,
+            'occurred_at' => self::date($transaction->occurred_at),
+            'payload_rows' => WompiPayloadDetails::rows($transaction->raw_payload),
+        ];
+    }
+
+    /**
+     * One payment of the list of the panel.
+     *
+     * @param  array<string, string>  $methodLabels
+     * @return array{uuid: string, order_uuid: string, order_number: string, customer: string, method_label: string, medium_label: string|null, reference: string, amount: float, currency: string, status: array{value: string, label: string, tone: string}, date: string|null, transaction_id: string|null}
+     */
+    public static function paymentListItem(Payment $payment, array $methodLabels = []): array
+    {
+        $medium = self::medium($payment, $methodLabels);
+
+        $order = $payment->order;
+
+        $transactions = self::transactions($payment);
+
+        $transaction = $transactions->first(
+            fn (PaymentTransaction $transaction): bool => $transaction->is_approved,
+        ) ?? $transactions->first();
+
+        return [
+            'uuid' => (string) $payment->uuid,
+            'order_uuid' => $order instanceof Order ? (string) $order->uuid : '',
+            'order_number' => $order instanceof Order ? (string) $order->order_number : '',
+            'customer' => $order instanceof Order ? (string) $order->customer_name : '',
+            'method_label' => self::methodLabel((string) $payment->method_code, $methodLabels),
+            'medium_label' => $medium['label'],
+            'reference' => (string) $payment->reference,
+            'amount' => (float) $payment->amount,
+            'currency' => (string) $payment->currency,
+            'status' => self::state($payment->status->value, $payment->status->label()),
+            'date' => self::date($payment->paid_at ?? $payment->created_at),
+            'transaction_id' => $transaction instanceof PaymentTransaction
+                ? self::text($transaction->gateway_transaction_id)
+                : null,
+        ];
+    }
+
+    /**
+     * The payment of an order, when the order has one.
+     *
+     * @param  array<string, string>  $methodLabels
+     * @return array<string, mixed>|null
+     */
+    private static function paymentDetailOf(Order $order, array $methodLabels): ?array
+    {
+        $payment = $order->relationLoaded('payments') ? $order->payments->first() : null;
+
+        if (! $payment instanceof Payment) {
+            return null;
+        }
+
+        return self::paymentDetail($payment, $methodLabels);
+    }
+
+    /**
+     * The medium the money arrived with.
+     *
+     * The staff knows it when the store collected the payment on its own, the
+     * gateway reports it when it charged, and the buyer chose it when nobody
+     * knows anything else.
+     *
+     * @param  array<string, string>  $methodLabels
+     * @return array{code: string|null, label: string|null}
+     */
+    private static function medium(Payment $payment, array $methodLabels): array
+    {
+        $confirmed = self::text($payment->paid_method_code);
+
+        if ($confirmed !== null) {
+            return [
+                'code' => $confirmed,
+                'label' => self::methodLabel($confirmed, $methodLabels),
+            ];
+        }
+
+        $transactions = self::transactions($payment);
+
+        $transaction = $transactions->first(
+            fn (PaymentTransaction $transaction): bool => $transaction->is_approved,
+        ) ?? $transactions->first();
+
+        $reported = $transaction instanceof PaymentTransaction
+            ? self::mediumOfTransaction($transaction)
+            : null;
+
+        if ($reported !== null) {
+            return [
+                'code' => $reported,
+                'label' => self::wompiMediumLabel($reported),
+            ];
+        }
+
+        return [
+            'code' => (string) $payment->method_code,
+            'label' => self::methodLabel((string) $payment->method_code, $methodLabels),
+        ];
+    }
+
+    /**
+     * The transactions of a payment, the newest one first.
+     *
+     * @return Collection<int, PaymentTransaction>
+     */
+    private static function transactions(Payment $payment): Collection
+    {
+        return $payment->transactions
+            ->sort(function (PaymentTransaction $left, PaymentTransaction $right): int {
+                $leftDate = $left->occurred_at?->getTimestamp() ?? 0;
+                $rightDate = $right->occurred_at?->getTimestamp() ?? 0;
+
+                if ($leftDate !== $rightDate) {
+                    return $rightDate <=> $leftDate;
+                }
+
+                return (int) $right->getKey() <=> (int) $left->getKey();
+            })
+            ->values();
+    }
+
+    /**
+     * The medium of a transaction, as the gateway named it.
+     *
+     * The cast of the package only knows the forms of payment of today, so a
+     * medium Wompi adds later is read from the attribute itself: the audit
+     * has to show what the gateway reported.
+     */
+    private static function mediumOfTransaction(PaymentTransaction $transaction): ?string
+    {
+        $medium = $transaction->payment_method?->value;
+
+        if (is_string($medium)) {
+            return $medium;
+        }
+
+        $raw = $transaction->getAttributes()['payment_method'] ?? null;
+
+        return is_string($raw) && $raw !== '' ? $raw : null;
+    }
+
+    /**
+     * The name of a payment method of the store.
+     *
+     * @param  array<string, string>  $methodLabels
+     */
+    private static function methodLabel(string $code, array $methodLabels): string
+    {
+        $label = $methodLabels[$code] ?? null;
+
+        return is_string($label) && $label !== '' ? $label : $code;
+    }
+
+    /**
+     * The name a person reads for a medium of payment of Wompi.
+     */
+    private static function wompiMediumLabel(string $code): string
+    {
+        $translation = trans("sivarcart::messages.wompi_payment_method.{$code}");
+
+        if (! is_string($translation) || $translation === "sivarcart::messages.wompi_payment_method.{$code}") {
+            return $code;
+        }
+
+        return $translation;
+    }
+
+    /**
+     * A text of the store, when it is there.
+     */
+    private static function text(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 
     /**
