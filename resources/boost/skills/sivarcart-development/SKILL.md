@@ -29,6 +29,8 @@ composer require tarkontech/sivarcart
 php artisan sivarcart:install
 ```
 
+- the package needs **PHP 8.3 or higher** and **Laravel 12 or 13**
+
 - the command accepts `--no-seed` to skip the base data and `--force` to overwrite
   the migrations that were already published
 - the server needs the **`exif` extension of PHP** and, for the thumbnails, the `gd` one:

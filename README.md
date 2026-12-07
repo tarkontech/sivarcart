@@ -18,6 +18,8 @@ tus servidores, publícalo, y úsalo como quieras.
 
 ## Installation
 
+El paquete necesita **PHP 8.3 o superior** y **Laravel 12 o 13**.
+
 Instala el paquete con Composer:
 
 ```bash

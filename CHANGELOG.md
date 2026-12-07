@@ -1,6 +1,8 @@
 # Release Notes
 
-## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
+## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...main)
+
+## [v0.1.0](https://github.com/tarkontech/sivarcart/tree/v0.1.0) - 2026-12-07
 
 ### El detalle del pedido se lee de un vistazo
 
@@ -603,7 +605,3 @@ Route::middleware(['auth', 'store.permission:orders.view'])->group(function (): 
   del workbench y no existe en un clon recién bajado. PHPStan se negaba a correr con
   ese error, así que la ruta se marca como opcional
 
-
-## [v0.1.0](https://github.com/tarkontech/sivarcart-core/compare/...v0.1.0) - 202x-xx-xx
-
-Initial pre-release.
