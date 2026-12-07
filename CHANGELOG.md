@@ -2,6 +2,27 @@
 
 ## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...1.x)
 
+### El detalle del pedido se lee de un vistazo
+
+- **el número del pedido está en la cabecera**: con la fecha de la orden al lado y un botón que lo
+  copia al portapapeles, para no escribirlo a mano
+- **los movimientos del pedido son una fila de píldoras**: el personal ve a qué estados puede llevar
+  el pedido y los alcanza de un clic, cada uno con el color de lo que abre
+- **la orden se resume**: una tarjeta con el total, las unidades compradas y el desglose del
+  subtotal, el descuento, el impuesto y el envío
+- **los productos llevan su número de línea**: la tabla muestra la línea, el producto, la
+  cantidad, el precio y el subtotal, con los totales alineados a la derecha
+- **el reembolso y la devolución tienen su propia tarjeta**: el monto a reembolsar con su símbolo,
+  el motivo del movimiento y hasta dónde llega el reembolso
+- **el comprador, el pago y las acciones se leen de un vistazo**: el comprador con sus iniciales y
+  su teléfono, el pago con su referencia, su monto, su método y su medio, y los movimientos del
+  pedido con su color
+- **la historia del pedido es una línea de tiempo**: cada cambio —la orden creada, el pedido
+  enviado, el pago confirmado— lleva su ícono, su fecha y el estado del pago en ese momento, así
+  que se lee qué pasó y cuándo
+- la suite lo vigila: pruebas nuevas cubren la tasa de impuesto de las líneas, el orden de la
+  historia, el estado del pago en cada momento y el color de cada movimiento
+
 ### Los pagos se pueden auditar
 
 - **el detalle del pedido dice cómo se pagó**: una tarjeta "Pago" con la referencia del pago, el

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Tarkontech\SivarCart\Enums\OrderStatus;
 use Tarkontech\SivarCart\Models\Brand;
 use Tarkontech\SivarCart\Models\Category;
 use Tarkontech\SivarCart\Models\Customer;
@@ -73,10 +74,32 @@ final class AdminPresenter
     }
 
     /**
+     * One move the staff of the store can make to an order.
+     *
+     * A move is not a state: the staff reads it as the door it opens, so it
+     * carries the tone of the door and not the tone of the state it leads to.
+     *
+     * @return array{value: string, label: string, tone: string}
+     */
+    public static function move(OrderStatus $status): array
+    {
+        return [
+            'value' => $status->value,
+            'label' => $status->label(),
+            'tone' => match ($status->value) {
+                'processing', 'delivered' => 'success',
+                'shipped' => 'warning',
+                'cancelled', 'refunded', 'returned' => 'danger',
+                default => 'neutral',
+            },
+        ];
+    }
+
+    /**
      * One order of the detail of the panel.
      *
      * @param  array<string, string>  $methodLabels
-     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, payment_detail: array<string, mixed>|null, timeline: list<array{date: string|null, text: string|null}>}
+     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float, tax_rate: float|null}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, payment_detail: array<string, mixed>|null, timeline: list<array{date: string|null, label: string|null, tone: string, axis: string, value: string, payment: string|null, payment_tone: string}>}
      */
     public static function orderDetail(Order $order, array $methodLabels = []): array
     {
@@ -88,19 +111,6 @@ final class AdminPresenter
                 'quantity' => (int) $item->quantity,
                 'unit_price' => (float) $item->unit_price,
                 'line_total' => (float) $item->line_total,
-            ];
-        }
-
-        $timeline = [];
-
-        foreach ($order->statusHistories->sortByDesc('created_at') as $history) {
-            $state = $history->axis->value === 'payment'
-                ? $history->payment_status?->label()
-                : $history->status?->label();
-
-            $timeline[] = [
-                'date' => self::date($history->created_at),
-                'text' => $state,
             ];
         }
 
@@ -118,6 +128,7 @@ final class AdminPresenter
                 'tax' => (float) $order->tax_total,
                 'shipping' => (float) $order->shipping_total,
                 'total' => (float) $order->total,
+                'tax_rate' => self::taxRateOf($order),
             ],
             'buyer' => [
                 'name' => (string) $order->customer_name,
@@ -126,8 +137,89 @@ final class AdminPresenter
             ],
             'receipt' => self::receipt($order),
             'payment_detail' => self::paymentDetailOf($order, $methodLabels),
-            'timeline' => $timeline,
+            'timeline' => self::timelineOf($order),
         ];
+    }
+
+    /**
+     * The tax rate the lines of an order pay.
+     *
+     * The rate is frozen in the lines when the order is placed, so it is the
+     * rate the store charged. When the lines do not pay the same rate, the
+     * highest one is the one the panel shows.
+     */
+    private static function taxRateOf(Order $order): ?float
+    {
+        $rates = [];
+
+        foreach ($order->items as $item) {
+            $rates[] = (float) $item->tax_rate;
+        }
+
+        if ($rates === []) {
+            return null;
+        }
+
+        return max($rates);
+    }
+
+    /**
+     * The history of an order, as the panel reads it.
+     *
+     * Every change of the order is one entry: the date it happened, the title
+     * of the event, the state it left behind and the state the payment was in
+     * at that moment. The order itself is the first event of its history: the
+     * moment the buyer placed it.
+     *
+     * @return list<array{date: string|null, label: string|null, tone: string, axis: string, value: string, payment: string|null, payment_tone: string}>
+     */
+    private static function timelineOf(Order $order): array
+    {
+        /*
+        | The history is walked from the oldest change to the newest one, so
+        | the payment of the order is known at every moment of it.
+        */
+        $payment = null;
+
+        $entries = [
+            [
+                'date' => self::date($order->placed_at),
+                'label' => null,
+                'tone' => 'neutral',
+                'axis' => 'created',
+                'value' => 'created',
+                'payment' => null,
+                'payment_tone' => 'neutral',
+            ],
+        ];
+
+        foreach ($order->statusHistories->sortBy('created_at') as $history) {
+            $isPayment = $history->axis->value === 'payment';
+
+            if ($isPayment) {
+                $payment = $history->payment_status;
+            }
+
+            $state = $isPayment ? $history->payment_status : $history->status;
+
+            if ($state === null) {
+                continue;
+            }
+
+            $value = $state->value;
+
+            $entries[] = [
+                'date' => self::date($history->created_at),
+                'label' => $state->label(),
+                'tone' => self::tone($value),
+                'axis' => $isPayment ? 'payment' : 'status',
+                'value' => $value,
+                'payment' => $payment?->label(),
+                'payment_tone' => $payment === null ? 'neutral' : self::tone($payment->value),
+            ];
+        }
+
+        return array_reverse($entries);
     }
 
     /**

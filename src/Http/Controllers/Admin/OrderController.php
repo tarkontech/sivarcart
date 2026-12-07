@@ -103,7 +103,7 @@ final class OrderController
                 continue;
             }
 
-            $transitions[] = AdminPresenter::state($status->value, $status->label());
+            $transitions[] = AdminPresenter::move($status);
         }
 
         return $transitions;

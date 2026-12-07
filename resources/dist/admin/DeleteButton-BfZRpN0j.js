@@ -1,0 +1,1 @@
+import{c as e,t}from"./admin.js";import{t as n}from"./trash-BP7i8DHj.js";import{n as r}from"./input-CQ5--iHc.js";var i=t();function a({url:t,label:a,confirm:o}){return(0,i.jsx)(r,{type:`button`,variant:`ghost`,size:`icon`,title:a,"aria-label":a,onClick:()=>{window.confirm(o)&&e.delete(t,{preserveScroll:!0})},children:(0,i.jsx)(n,{})})}export{a as t};

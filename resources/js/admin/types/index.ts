@@ -81,6 +81,8 @@ export interface OrderTotals {
     tax: number
     shipping: number
     total: number
+    /** The tax rate the lines of the order pay. */
+    tax_rate: number | null
 }
 
 /** The buyer of an order. */
@@ -93,7 +95,18 @@ export interface OrderBuyer {
 /** One entry of the history of an order. */
 export interface OrderHistoryEntry {
     date: string | null
-    text: string | null
+    /** The state the order was left in. */
+    label: string | null
+    /** The tone of that state. */
+    tone: Tone
+    /** The axis the change belongs to. */
+    axis: 'created' | 'status' | 'payment'
+    /** The value of the state. */
+    value: string
+    /** The state the payment was in at that moment. */
+    payment: string | null
+    /** The tone of the payment at that moment. */
+    payment_tone: Tone
 }
 
 /** One row of the notice of Wompi. */
@@ -416,6 +429,13 @@ export interface PanelText {
         all_statuses: string
         empty: string
         back: string
+        placed_at: string
+        copy_number: string
+        copied: string
+        summary: string
+        products_title: string
+        product: string
+        line_number: string
         number: string
         customer: string
         date: string
@@ -439,6 +459,7 @@ export interface PanelText {
         refund: string
         refund_amount: string
         refund_reason: string
+        refund_reason_placeholder: string
         refund_max: string
         refund_submit: string
         return: string
@@ -457,6 +478,7 @@ export interface PanelText {
         payment_method_hint: string
         payment_medium: string
         payment_reference: string
+        payment_paid_method: string
         payment_paid_reference: string
         payment_paid_note: string
         payment_amount: string
@@ -480,6 +502,8 @@ export interface PanelText {
         payment_wompi_detail_hint: string
         payment_wompi_detail_open: string
         payment_wompi_detail_close: string
+        /** The title of every event of the history of an order. */
+        history: Record<string, string | undefined>
     }
     payments: {
         title: string
