@@ -99,15 +99,29 @@ final class AdminPresenter
      * One order of the detail of the panel.
      *
      * @param  array<string, string>  $methodLabels
-     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float, tax_rate: float|null}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, payment_detail: array<string, mixed>|null, timeline: list<array{date: string|null, label: string|null, tone: string, axis: string, value: string, payment: string|null, payment_tone: string}>}
+     * @return array{uuid: string, number: string, date: string|null, currency: string, status: array{value: string, label: string, tone: string}, payment: array{value: string, label: string, tone: string}, items: list<array{name: string, product_name: string|null, variant_label: string|null, sku: string|null, quantity: int, unit_price: float, line_total: float}>, totals: array{subtotal: float, discount: float, tax: float, shipping: float, total: float, tax_rate: float|null}, buyer: array{name: string, email: string, phone: string}, receipt: array<string, mixed>|null, payment_detail: array<string, mixed>|null, timeline: list<array{date: string|null, label: string|null, tone: string, axis: string, value: string, payment: string|null, payment_tone: string}>}
      */
     public static function orderDetail(Order $order, array $methodLabels = []): array
     {
         $items = [];
 
         foreach ($order->items as $item) {
+            /*
+            | The line keeps the name it was sold with, but the panel reads the
+            | name of the product of the catalog: a line that was written with
+            | something else —an identifier, the name of the variant— is shown
+            | with the name of the product it belongs to. When the product is
+            | not in the catalog anymore, the name of the line is the one left.
+            */
+            $product = $item->product;
+            $variant = $item->variant;
+            $variantName = $variant instanceof ProductVariant ? self::text($variant->name) : null;
+
             $items[] = [
                 'name' => (string) $item->name,
+                'product_name' => $product instanceof Product ? (string) $product->name : null,
+                'variant_label' => $variantName,
+                'sku' => self::text($item->sku),
                 'quantity' => (int) $item->quantity,
                 'unit_price' => (float) $item->unit_price,
                 'line_total' => (float) $item->line_total,

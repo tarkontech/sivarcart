@@ -68,7 +68,14 @@ export interface OrderListItem {
 
 /** One item of an order. */
 export interface OrderItem {
+    /** The name the line was sold with, frozen when the order was placed. */
     name: string
+    /** The name of the product in the catalog, when the product still exists. */
+    product_name: string | null
+    /** The name of the variant the line bought, when the variant still exists. */
+    variant_label: string | null
+    /** The SKU the line was sold with. */
+    sku: string | null
     quantity: number
     unit_price: number
     line_total: number
@@ -436,6 +443,8 @@ export interface PanelText {
         products_title: string
         product: string
         line_number: string
+        sku: string
+        variant: string
         number: string
         customer: string
         date: string
@@ -471,9 +480,19 @@ export interface PanelText {
         receipt_approve: string
         receipt_reject: string
         receipt_reject_confirm: string
+        receipt_reject_confirm_title: string
         payment_approved: string
         receipt_rejected: string
         payment_title: string
+        payment_state: string
+        paid_yes: string
+        paid_no: string
+        timeline_payment: string
+        move_confirm_title: string
+        move_confirm_body: string
+        move_confirm_warning: string
+        move_confirm_accept: string
+        move_confirm_cancel: string
         payment_method: string
         payment_method_hint: string
         payment_medium: string

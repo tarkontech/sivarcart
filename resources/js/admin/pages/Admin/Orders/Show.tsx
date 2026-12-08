@@ -31,6 +31,14 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
@@ -90,6 +98,16 @@ const toneText: Record<Tone, string> = {
 }
 
 /**
+ * The action that waits for the staff to confirm it in a window.
+ *
+ * A change of state is never written from the click that asks for it: the
+ * click opens the window and the window is the one that writes.
+ */
+type Confirmation =
+    | { kind: 'move'; transition: State }
+    | { kind: 'receipt' }
+
+/**
  * One order of the store.
  *
  * The staff of the store reads the order and moves it through its lifecycle.
@@ -118,6 +136,12 @@ export default function OrderShow({
     const [amount, setAmount] = useState('')
     const [reason, setReason] = useState('')
     const [errors, setErrors] = useState<Record<string, string>>({})
+
+    /*
+    | La acción que espera la confirmación del personal: el panel abre una
+    | ventana y solo escribe cuando el personal confirma en ella.
+    */
+    const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
 
     /*
     | El comprobante de un pago que el comprador recogio por su cuenta: el
@@ -163,10 +187,6 @@ export default function OrderShow({
     }
 
     const rejectReceipt = () => {
-        if (!window.confirm(text.orders.receipt_reject_confirm)) {
-            return
-        }
-
         setPending('receipt')
 
         router.post(
@@ -227,6 +247,26 @@ export default function OrderShow({
     }
 
     /*
+    | La ventana de confirmación escribe lo que el personal confirmó: el
+    | cambio de estado del pedido o el rechazo del comprobante.
+    */
+    const confirm = () => {
+        if (confirmation === null) {
+            return
+        }
+
+        setConfirmation(null)
+
+        if (confirmation.kind === 'move') {
+            move(confirmation.transition.value)
+
+            return
+        }
+
+        rejectReceipt()
+    }
+
+    /*
     | Las unidades del pedido: lo que el comprador se lleva.
     */
     const units = order.items.reduce((total, item) => total + item.quantity, 0)
@@ -254,13 +294,31 @@ export default function OrderShow({
                                 order.date ?? '—',
                             )}
                         </p>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+                            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                {text.orders.status}
+
+                                <StatusBadge state={order.status} />
+                            </span>
+
+                            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                {text.orders.payment}
+
+                                <StatusBadge state={order.payment} />
+                            </span>
+                        </div>
+
+                        <PaymentStateLine payment={order.payment} />
                     </div>
 
                     {transitions.length > 0 ? (
                         <MoveFlow
                             transitions={transitions}
                             pending={pending}
-                            onMove={move}
+                            onRequest={(transition) =>
+                                setConfirmation({ kind: 'move', transition })
+                            }
                         />
                     ) : null}
                 </header>
@@ -303,6 +361,7 @@ export default function OrderShow({
                         {payment ? (
                             <PaymentCard
                                 payment={payment}
+                                state={order.payment}
                                 locale={locale}
                             />
                         ) : null}
@@ -321,7 +380,9 @@ export default function OrderShow({
                                 onPaidReference={setPaidReference}
                                 onPaidNote={setPaidNote}
                                 onApprove={approvePayment}
-                                onReject={rejectReceipt}
+                                onReject={() =>
+                                    setConfirmation({ kind: 'receipt' })
+                                }
                             />
                         ) : null}
 
@@ -329,7 +390,9 @@ export default function OrderShow({
                             <ActionsCard
                                 transitions={transitions}
                                 pending={pending}
-                                onMove={move}
+                                onRequest={(transition) =>
+                                    setConfirmation({ kind: 'move', transition })
+                                }
                             />
                         ) : null}
 
@@ -350,6 +413,18 @@ export default function OrderShow({
                         locale={locale}
                     />
                 ) : null}
+
+                <ConfirmDialog
+                    confirmation={confirmation}
+                    order={order}
+                    pending={pending}
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            setConfirmation(null)
+                        }
+                    }}
+                    onConfirm={confirm}
+                />
             </div>
         </PanelLayout>
     )
@@ -402,11 +477,11 @@ function CopyNumber({ value }: { value: string }) {
 function MoveFlow({
     transitions,
     pending,
-    onMove,
+    onRequest,
 }: {
     transitions: State[]
     pending: string | null
-    onMove: (status: string) => void
+    onRequest: (transition: State) => void
 }) {
     return (
         <div className="flex flex-wrap items-center gap-1.5">
@@ -422,16 +497,18 @@ function MoveFlow({
                             />
                         ) : null}
 
-                        <button
+                        <Button
                             type="button"
+                            variant="secondary"
+                            size="sm"
                             disabled={pending !== null}
-                            onClick={() => onMove(transition.value)}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${moveFill[transition.tone]}`}
+                            onClick={() => onRequest(transition)}
+                            className={`cursor-pointer rounded-full px-3 ${moveFill[transition.tone]}`}
                         >
                             <Icon className="size-4" aria-hidden="true" />
 
                             {transition.label}
-                        </button>
+                        </Button>
                     </div>
                 )
             })}
@@ -459,6 +536,109 @@ const moveFill: Record<Tone, string> = {
     success: 'bg-success text-success-foreground hover:bg-success/90',
     warning: 'bg-warning text-warning-foreground hover:bg-warning/90',
     danger: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+}
+
+/**
+ * Whether the order is paid, said with words.
+ *
+ * The badge of the payment says the state it is in; this line says the answer
+ * to the question the staff asks first: is this order paid or not?
+ */
+function PaymentStateLine({ payment }: { payment: State }) {
+    const { text } = usePage<PanelSharedProps>().props
+
+    const paid = payment.value === 'paid' || payment.value === 'partially_refunded'
+
+    return (
+        <p
+            className={`flex items-center gap-2 text-sm font-medium ${
+                paid ? 'text-success' : 'text-warning'
+            }`}
+        >
+            {paid ? (
+                <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
+            ) : (
+                <Clock className="size-4 shrink-0" aria-hidden="true" />
+            )}
+
+            {paid ? text.orders.paid_yes : text.orders.paid_no}
+        </p>
+    )
+}
+
+/**
+ * The window that asks before a change of state is written.
+ *
+ * Every move of an order and the rejection of a receipt are confirmed here:
+ * the panel says what is going to happen and only writes when the staff
+ * confirms it.
+ */
+function ConfirmDialog({
+    confirmation,
+    order,
+    pending,
+    onOpenChange,
+    onConfirm,
+}: {
+    confirmation: Confirmation | null
+    order: OrderDetail
+    pending: string | null
+    onOpenChange: (open: boolean) => void
+    onConfirm: () => void
+}) {
+    const { text } = usePage<PanelSharedProps>().props
+
+    const transition = confirmation?.kind === 'move' ? confirmation.transition : null
+
+    const dangerous = transition?.tone === 'danger'
+
+    return (
+        <Dialog open={confirmation !== null} onOpenChange={onOpenChange}>
+            <DialogContent closeLabel={text.orders.move_confirm_cancel}>
+                <DialogHeader>
+                    <DialogTitle>
+                        {transition === null
+                            ? text.orders.receipt_reject_confirm_title
+                            : text.orders.move_confirm_title}
+                    </DialogTitle>
+
+                    <DialogDescription>
+                        {transition === null
+                            ? text.orders.receipt_reject_confirm
+                            : text.orders.move_confirm_body
+                                  .replace(':number', order.number)
+                                  .replace(':status', transition.label)}
+                    </DialogDescription>
+                </DialogHeader>
+
+                {dangerous ? (
+                    <p className="text-sm text-destructive">
+                        {text.orders.move_confirm_warning}
+                    </p>
+                ) : null}
+
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={pending !== null}
+                        onClick={() => onOpenChange(false)}
+                    >
+                        {text.orders.move_confirm_cancel}
+                    </Button>
+
+                    <Button
+                        type="button"
+                        variant={dangerous ? 'destructive' : 'default'}
+                        disabled={pending !== null}
+                        onClick={onConfirm}
+                    >
+                        {text.orders.move_confirm_accept}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
 }
 
 /**
@@ -592,55 +772,71 @@ function ProductsCard({
                 </CardTitle>
             </CardHeader>
 
-            <Table className="min-w-[560px]">
-                <TableHeader className="bg-muted/40">
-                    <TableRow>
-                        <TableHead className="w-10">
-                            {text.orders.line_number}
-                        </TableHead>
-
-                        <TableHead>{text.orders.product}</TableHead>
-
-                        <TableHead className="text-right">
-                            {text.orders.quantity}
-                        </TableHead>
-
-                        <TableHead className="text-right">
-                            {text.orders.price}
-                        </TableHead>
-
-                        <TableHead className="text-right">
-                            {text.orders.line_total}
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
-
-                <TableBody>
+            {/*
+            | Las líneas del pedido no son una tabla: una tabla obliga a
+            | desplazarse en horizontal cuando el nombre del producto es largo.
+            | Cada línea es una fila que se apila y el nombre manda.
+            */}
+            <CardContent className="px-6 pb-2">
+                <ul className="divide-y divide-border">
                     {order.items.map((item, index) => (
-                        <TableRow key={`${item.name}-${index}`}>
-                            <TableCell className="text-muted-foreground">
-                                {index + 1}
-                            </TableCell>
+                        <li
+                            key={`${item.name}-${index}`}
+                            className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between"
+                        >
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <span className="font-medium break-words">
+                                    {item.product_name ?? item.name}
+                                </span>
 
-                            <TableCell className="font-medium">
-                                {item.name}
-                            </TableCell>
+                                {item.variant_label || item.sku ? (
+                                    <span className="text-sm break-words text-muted-foreground">
+                                        {item.variant_label
+                                            ? `${text.orders.variant}: ${item.variant_label}`
+                                            : null}
 
-                            <TableCell className="text-right">
-                                {item.quantity}
-                            </TableCell>
+                                        {item.variant_label && item.sku ? ' · ' : null}
 
-                            <TableCell className="text-right">
-                                {money(item.unit_price, locale)}
-                            </TableCell>
+                                        {item.sku
+                                            ? `${text.orders.sku}: ${item.sku}`
+                                            : null}
+                                    </span>
+                                ) : null}
+                            </div>
 
-                            <TableCell className="text-right">
-                                {money(item.line_total, locale)}
-                            </TableCell>
-                        </TableRow>
+                            <dl className="grid grid-cols-3 gap-4 text-sm sm:shrink-0 sm:text-right">
+                                <div className="flex flex-col gap-0.5">
+                                    <dt className="text-xs text-muted-foreground">
+                                        {text.orders.quantity}
+                                    </dt>
+
+                                    <dd className="font-medium">{item.quantity}</dd>
+                                </div>
+
+                                <div className="flex flex-col gap-0.5">
+                                    <dt className="text-xs text-muted-foreground">
+                                        {text.orders.price}
+                                    </dt>
+
+                                    <dd className="font-medium">
+                                        {money(item.unit_price, locale)}
+                                    </dd>
+                                </div>
+
+                                <div className="flex flex-col gap-0.5">
+                                    <dt className="text-xs text-muted-foreground">
+                                        {text.orders.line_total}
+                                    </dt>
+
+                                    <dd className="font-medium">
+                                        {money(item.line_total, locale)}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </li>
                     ))}
-                </TableBody>
-            </Table>
+                </ul>
+            </CardContent>
 
             <CardContent className="px-6 pb-6 pt-4">
                 <dl className="ml-auto grid w-full gap-2 text-sm sm:max-w-xs">
@@ -750,7 +946,7 @@ function RefundCard({
             </CardHeader>
 
             <CardContent className="flex flex-col gap-5 px-6 pb-6">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-4">
                     {canRefund ? (
                         <Field
                             label={text.orders.refund_amount}
@@ -897,9 +1093,11 @@ function BuyerCard({ order }: { order: OrderDetail }) {
  */
 function PaymentCard({
     payment,
+    state,
     locale,
 }: {
     payment: NonNullable<OrderDetail['payment_detail']>
+    state: State
     locale: string
 }) {
     const { text } = usePage<PanelSharedProps>().props
@@ -919,6 +1117,16 @@ function PaymentCard({
 
             <CardContent className="px-6 pb-6">
                 <dl className="grid gap-2.5 text-sm">
+                    <div className="flex items-center justify-between gap-6">
+                        <dt className="text-muted-foreground">
+                            {text.orders.payment_state}
+                        </dt>
+
+                        <dd>
+                            <StatusBadge state={state} />
+                        </dd>
+                    </div>
+
                     <div className="flex items-center justify-between gap-6">
                         <dt className="text-muted-foreground">
                             {text.orders.payment_reference}
@@ -1231,11 +1439,11 @@ function ReceiptCard({
 function ActionsCard({
     transitions,
     pending,
-    onMove,
+    onRequest,
 }: {
     transitions: State[]
     pending: string | null
-    onMove: (status: string) => void
+    onRequest: (transition: State) => void
 }) {
     const { text } = usePage<PanelSharedProps>().props
 
@@ -1260,7 +1468,7 @@ function ActionsCard({
                         variant="default"
                         className={moveFill[transition.tone]}
                         disabled={pending !== null}
-                        onClick={() => onMove(transition.value)}
+                        onClick={() => onRequest(transition)}
                     >
                         {transition.label}
                     </Button>
@@ -1332,9 +1540,15 @@ function HistoryCard({ timeline }: { timeline: OrderHistoryEntry[] }) {
                                 </div>
 
                                 {entry.payment ? (
-                                    <Badge tone={entry.payment_tone}>
-                                        {entry.payment}
-                                    </Badge>
+                                    <div className="flex shrink-0 flex-col items-end gap-1">
+                                        <span className="text-xs text-muted-foreground">
+                                            {text.orders.timeline_payment}
+                                        </span>
+
+                                        <Badge tone={entry.payment_tone}>
+                                            {entry.payment}
+                                        </Badge>
+                                    </div>
                                 ) : null}
                             </li>
                         )

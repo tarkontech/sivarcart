@@ -284,6 +284,26 @@
             ]
         },
         {
+            "name": "dialog",
+            "type": "registry:ui",
+            "title": "Dialog",
+            "description": "El componente dialog del panel de SivarCart, con tokens semanticos.",
+            "dependencies": [
+                "@base-ui/react",
+                "class-variance-authority",
+                "clsx",
+                "lucide-react",
+                "tailwind-merge"
+            ],
+            "files": [
+                {
+                    "path": "resources/js/admin/components/ui/dialog.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/dialog.tsx"
+                }
+            ]
+        },
+        {
             "name": "sheet",
             "type": "registry:ui",
             "title": "Sheet",
@@ -660,6 +680,11 @@
                     "path": "resources/js/admin/components/ui/sheet.tsx",
                     "type": "registry:component",
                     "target": "resources/js/sivarcart/components/ui/sheet.tsx"
+                },
+                {
+                    "path": "resources/js/admin/components/ui/dialog.tsx",
+                    "type": "registry:component",
+                    "target": "resources/js/sivarcart/components/ui/dialog.tsx"
                 },
                 {
                     "path": "resources/js/admin/components/ui/tooltip.tsx",
