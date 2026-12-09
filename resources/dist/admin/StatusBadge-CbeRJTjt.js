@@ -1,0 +1,1 @@
+import{t as e}from"./badge-DT92pkIA.js";import{t}from"./admin.js";var n=t();function r({state:t}){return(0,n.jsx)(e,{tone:t.tone,children:t.label})}export{r as t};

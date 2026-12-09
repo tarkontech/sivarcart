@@ -1,1 +1,0 @@
-import{i as e,t}from"./storefront.js";import{c as n,l as r}from"./Flash-DIcoH1VZ.js";var i=t();function a({href:t,variant:a=`default`,size:o=`default`,className:s,children:c}){return(0,i.jsx)(e,{href:t,className:r(n({variant:a,size:o}),s),children:c})}export{a as t};
