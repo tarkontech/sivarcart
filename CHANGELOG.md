@@ -1,6 +1,26 @@
 # Release Notes
 
-## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.1.0...main)
+## [Unreleased](https://github.com/tarkontech/sivarcart/compare/v0.2.0...main)
+
+## [v0.2.0](https://github.com/tarkontech/sivarcart/tree/v0.2.0) - 2026-12-09
+
+### El detalle del pedido muestra los productos y confirma los cambios
+
+- **cada línea del pedido muestra el producto del catálogo**: el nombre del producto, la variante que se compró y el SKU de la línea. Cuando el producto ya no está en el catálogo, se queda el nombre con el que se vendió la línea
+- **cambiar el estado del pedido se confirma**: un diálogo dice a qué estado va a pasar el pedido y advierte que el cambio no se puede deshacer. Rechazar un comprobante pide su propia confirmación
+- **el estado del pago se aclara**: la tarjeta de pago dice si la orden está pagada o no, y la línea de tiempo muestra cómo estaba el pago en ese momento
+- **el panel trae un componente `Dialog`**: vive en el registro de shadcn del paquete y usa tokens semánticos como el resto del panel
+
+### Mantenimiento
+
+- **el job de frontend vuelve a correr**: apuntaba a un SHA de `actions/setup-node` que no existe, y ahora instala con pnpm. `pnpm-lock.yaml` queda como único lockfile y `package-lock.json` se elimina. Ese job está en verde
+- **el workbench corre en Laravel 12 y 13**: el modelo de usuario declara `$fillable` y `$hidden` en lugar de los atributos que solo existen en Laravel 13
+- **el análisis estático exige larastan 3.15 y phpstan 2.3**, y el type coverage su plugin 4.0.6 o 5.1 y su motor 2.5.1
+- **los assets del panel y de la tienda se recompilan** con las dependencias que fija `pnpm-lock.yaml`
+
+### Pendiente
+
+- **la matriz de PHP sigue en rojo**: sus 24 lanes fallan por causas que no vienen de este release. Una carrera de PHPStan en Windows al escribir `bootstrap/cache/services.php` en paralelo, el arranque del workbench en Windows, `BadMethodCallException` con las versiones mínimas y cuatro pruebas que fallan en Ubuntu `prefer-stable`: `AdminOverrideTest` en todas las versiones de PHP, y `FrontendLanguageTest`, `OrderNotificationTest` y `AccountNotificationsTest` en PHP 8.3. La suite completa pasa en local
 
 ## [v0.1.0](https://github.com/tarkontech/sivarcart/tree/v0.1.0) - 2026-12-07
 
